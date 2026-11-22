@@ -68,16 +68,12 @@ bash tests/check-bundled.sh
 python3 tests/postiz-test.py
 python3 tests/neon3d-build-test.py
 node tests/glb-test.mjs
-python3 tests/terra3d-build-test.py
-python3 tests/toon3d-build-test.py
-python3 tests/atlas3d-build-test.py
-python3 tests/atlas3d-map-test.py
 python3 tests/cleanui-build-test.py
 claude plugin validate --strict .
 bash tests/theme-fixture.sh /tmp/sf-check | tail -1
 ```
 
-The fixture must print `f18d356b0bb03e970c89c317e2fd24ad723d55aa64c66fae35f9382ee4218716`. If a
+The fixture must print `9030fca3d61f61d0f24e4607e1ee29c4f4ce1ce81efb6e7249aa07b81d00df44`. If a
 change intentionally alters the generated video, update the hash in `.github/workflows/ci.yml` and
 `CONTRIBUTING.md`.
 

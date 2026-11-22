@@ -118,13 +118,6 @@ Then choose the structure the story needs. Do not force one formula:
   - Câu 11-12: Aftermath, điều đã thay đổi
   ```
 
-- Then list the caption keywords, one or two per beat, the words worth a highlight color:
-
-  ```text
-  # Từ khóa phụ đề
-  - Câu 1: vượt mặt
-  ```
-
 - Never start a sentence line with `#`, `-`, `>`, or `|`; those lines are notes and are skipped.
 
 ## Length
