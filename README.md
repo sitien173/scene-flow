@@ -119,7 +119,7 @@ Trình cài đặt tự thêm plugin cho các agent nó tìm thấy. Muốn tự
 | agy | `git clone https://github.com/sitien173/scene-flow` rồi `agy plugin install scene-flow` |
 | Antigravity IDE | `git clone https://github.com/sitien173/scene-flow` rồi chạy `python install-agy-ide.py` trong thư mục vừa tải. Xem [README.EN.md](README.EN.md#antigravity-ide) |
 
-Các lệnh và agent hỗ trợ ở phần dưới chỉ chạy trong Claude Code.
+Các lệnh ở phần dưới chỉ chạy trong Claude Code. Các agent hỗ trợ cũng chạy trong agy, Antigravity IDE và Codex.
 
 ## Dựng kênh TikTok nhiều video
 

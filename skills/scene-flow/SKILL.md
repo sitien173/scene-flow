@@ -25,7 +25,7 @@ Two jobs, in this order:
 
 ## Where to look and what to invoke
 
-Read the reference before the step. In Claude Code, delegate to the listed sub-agent (`scene-flow:<name>`, shipped in this plugin's `agents/` folder). On other hosts, follow the reference yourself.
+Read the reference before the step. In Claude Code, delegate to the listed sub-agent (`scene-flow:<name>`, shipped in this plugin's `agents/` folder). In agy and the Antigravity IDE, delegate to the plugin agent `<name>`. In Codex, delegate to the custom agent `scene-flow-<name>`. On other hosts, such as Pi, follow the reference yourself.
 
 | Task | Read | Invoke |
 |---|---|---|

@@ -119,7 +119,7 @@ The installer adds the plugin for each agent it finds. To add it yourself, insta
 | agy | `git clone https://github.com/sitien173/scene-flow` then `agy plugin install scene-flow` |
 | Antigravity IDE | `git clone https://github.com/sitien173/scene-flow` then run `python install-agy-ide.py` from the clone folder; see [Antigravity IDE](#antigravity-ide) |
 
-The commands and helper agents below work only in Claude Code.
+The commands below work only in Claude Code. The helper agents also run in agy, the Antigravity IDE, and Codex.
 
 #### Antigravity IDE
 

@@ -22,8 +22,9 @@ skills/scene-flow/colab/        server.py for Whisper ASR and VieNeu-TTS on a Co
 skills/scene-flow/assets/       fonts, logos, audio, 3D kits; licenses in SOURCES.md
 skills/scene-flow-channel/      skill that sets up a channel folder; templates/ holds new-video.sh and new-video.ps1
 skills/<other>/                 bundled third-party skills, unmodified from upstream
-agents/                         Claude Code sub-agents (topic-scout, script-writer, ...)
+agents/                         Claude Code sub-agents (topic-scout, script-writer, ...); the source for the agy and Codex copies
 commands/                       Claude Code slash commands, invoked as /scene-flow:<name>
+convert-agents.py               writes agy agent files and Codex TOML from agents/; installers and updaters run it
 install.sh, install.ps1         end-user installers for macOS/Linux and Windows
 update.sh, update.ps1           end-user updaters for agents that already have the plugin
 USER-GUIDE.md                   step-by-step guide for non-programmers
@@ -51,8 +52,10 @@ tests/                          CI checks; see "Checks"
   `SKILL.md`, references, `scripts/render-colab.py`, `commands/render.md`, and both installers.
   Change every match of `grep -rl 0.8.140 .` together. Minimum tool versions in `SKILL.md` and the
   installers must also agree.
-- `agents/` and `commands/` work only in Claude Code. Skill text must still work on hosts without
-  them.
+- `commands/` work only in Claude Code. `agents/*.md` stays in Claude format; `convert-agents.py`
+  makes the agy and Codex copies. Skill text must still work on hosts without agents.
+- Root `agents/*.md` fails `agy plugin validate`, so agy installs only the staged copy from
+  `install-agy-ide.py --stage`.
 - Add only assets you may redistribute, and record each in `assets/SOURCES.md`.
 - `install.ps1` and `update.ps1` must stay ASCII and must not call `exit`, because users run them through `iex`.
 
