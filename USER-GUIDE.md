@@ -92,7 +92,6 @@ Select one of four audio sources:
 - Video clips to insert at specific sentences.
 - URLs of public web pages to capture.
 - Brand logo image and slogan for the end card.
-- Specific keyword for the comment CTA box.
 - Mascot video (optional, if you have one; no mascot ships with the skill): your own transparent `.webm` clip for the opening hook.
 - Extra sound effects or music from Freesound. Apply for a free API key at https://freesound.org/apiv2/apply/ and add the line `FREESOUND_API_KEY=<key>` to `~/.config/scene-flow/.env`, the same file the Postiz key goes in, and run `chmod 600` on it. Never paste the key into the chat. Claude proposes CC0 or CC BY sounds and downloads one only after you approve it. CC BY sounds need a credit line in the post caption.
 
@@ -105,11 +104,10 @@ Tạo video tiktok về <chủ đề>. Đây là file âm thanh nói: "recording
 1. Phải có logo của các công cụ xuất hiện trong video.
 2. Hạn chế chữ, dùng video / hình ảnh để giải thích.
 3. Đoạn đầu dùng video này: "clips/intro.mp4"
-4. Phần comment dùng từ khóa CHATBOT.
 Kịch bản:
 <dán kịch bản, mỗi câu một dòng>
 ```
-*(English gloss: Create a TikTok video about topic. Voice file: "recordings/voice.wav". 1. Include product logos. 2. Use visuals/recordings instead of text. 3. Use intro.mp4 for the opening. 4. Use keyword CHATBOT in the comment CTA. Script: one sentence per line.)*
+*(English gloss: Create a TikTok video about topic. Voice file: "recordings/voice.wav". 1. Include product logos. 2. Use visuals/recordings instead of text. 3. Use intro.mp4 for the opening. Script: one sentence per line.)*
 
 There is no default theme. Before creating each project, Claude asks which theme to use and suggests the previous project's theme. To answer up front, include `--theme neon3d`, `--theme terra3d`, `--theme toon3d`, `--theme atlas3d`, or `--theme cleanui` in your prompt.
 

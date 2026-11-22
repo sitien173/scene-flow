@@ -104,7 +104,7 @@ No mascot ships. The author may add a transparent `.webm`; its size and placemen
 
    | File | Settings |
    |---|---|
-   | `scripts/build.py` | `SC` scene cuts, `CTA_WORD` comment keyword, `STEPS` step counter, `BRAND_NAME`, `BRAND_LOGO`, `SLOGAN` |
+   | `scripts/build.py` | `SC` scene cuts, `STEPS` step counter, `BRAND_NAME`, `BRAND_LOGO`, `SLOGAN` |
    | `scripts/karaoke.py` | captions: `SIDES`, `DARK`, `SKIP` |
    | `scripts/add-sfx.py` | cues: `RISER`, `LASER`, `CLICK`, `POP`, `EXTRA`; gains are constants at the top of the file |
 

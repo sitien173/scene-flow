@@ -182,7 +182,7 @@ Lệnh tắt: `/scene-flow:topic <lĩnh vực và người xem>`. Claude trả v
 
 ```text
 Viết kịch bản khoảng 60 giây về chủ đề số 2. Nguồn: <link>.
-Mở đầu bằng một câu hỏi, giọng nói chuyện, kết bằng lời kêu gọi comment từ khóa CHATBOT.
+Mở đầu bằng một câu hỏi, giọng nói chuyện, kết bằng một câu trả lời cho câu hỏi đó.
 ```
 
 Nếu đã có kịch bản, dán thẳng vào tin nhắn. Sau đó nhờ Claude kiểm tra:
