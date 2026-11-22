@@ -4,7 +4,7 @@ This guide is designed for creators and non-programmers. Follow the steps in seq
 
 ## 1. Installation
 
-Run the one-line installer from the [README](../README.EN.md#install). You need at least one coding agent installed first: Claude Code, Codex, Pi, agy, or the Antigravity IDE. The installer does not install an agent. It checks Git, Python, Node.js, FFmpeg, and the Python packages, offers optional Blender for detailed 3D models, then adds the scene-flow plugin to each agent it finds, and asks before installing anything. When it finishes, open a new terminal and start your agent.
+Run the one-line installer from the [README](README.EN.md#install). You need at least one coding agent installed first: Claude Code, Codex, Pi, agy, or the Antigravity IDE. The installer does not install an agent. It checks Git, Python, Node.js, FFmpeg, and the Python packages, offers optional Blender for detailed 3D models, then adds the scene-flow plugin to each agent it finds, and asks before installing anything. When it finishes, open a new terminal and start your agent.
 
 ## 2. Preparing Content
 
@@ -113,15 +113,15 @@ Kịch bản:
 
 There is no default theme. Before creating each project, Claude asks which theme to use and suggests the previous project's theme. To answer up front, include `--theme neon3d`, `--theme terra3d`, `--theme toon3d`, `--theme atlas3d`, or `--theme cleanui` in your prompt.
 
-The neon3d theme shows short neon 3D scenes with one idea each. Each scene starts on a spoken word you choose and moves to the next with a cut, a camera dive, or a short flash. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains AI reward hacking. See [the neon3d theme guide](../skills/scene-flow/references/themes/neon3d.md).
+The neon3d theme shows short neon 3D scenes with one idea each. Each scene starts on a spoken word you choose and moves to the next with a cut, a camera dive, or a short flash. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains AI reward hacking. See [the neon3d theme guide](skills/scene-flow/references/themes/neon3d.md).
 
-The terra3d theme shows short daylight 3D scenes for engineering, geography, and history topics. Each scene is a hard cut on a spoken word, and captions show one word at a time. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. See [the terra3d theme guide](../skills/scene-flow/references/themes/terra3d.md).
+The terra3d theme shows short daylight 3D scenes for engineering, geography, and history topics. Each scene is a hard cut on a spoken word, and captions show one word at a time. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. See [the terra3d theme guide](skills/scene-flow/references/themes/terra3d.md).
 
-The toon3d theme shows short toon-shaded 3D explainers with thin black outlines and a steep, high-angle camera. Each scene is a hard cut on a spoken sentence, and captions show two to four words at a time, with each word lit as it is spoken. Words you list under `# Từ khóa phụ đề` in `SCRIPT.md` turn red. The sample project explains rooftop solar installation. See [the toon3d theme guide](../skills/scene-flow/references/themes/toon3d.md).
+The toon3d theme shows short toon-shaded 3D explainers with thin black outlines and a steep, high-angle camera. Each scene is a hard cut on a spoken sentence, and captions show two to four words at a time, with each word lit as it is spoken. Words you list under `# Từ khóa phụ đề` in `SCRIPT.md` turn red. The sample project explains rooftop solar installation. See [the toon3d theme guide](skills/scene-flow/references/themes/toon3d.md).
 
-The cleanui theme shows a light 2D stage for AI tools and apps. Rounded cards and icon tiles appear one by one, captions sit in the top band and light up word by word, and an original teal mascot appears in each chapter. The project has a `cues.json` file that sets the timing of each beat. See [the cleanui theme guide](../skills/scene-flow/references/themes/cleanui.md).
+The cleanui theme shows a light 2D stage for AI tools and apps. Rounded cards and icon tiles appear one by one, captions sit in the top band and light up word by word, and an original teal mascot appears in each chapter. The project has a `cues.json` file that sets the timing of each beat. See [the cleanui theme guide](skills/scene-flow/references/themes/cleanui.md).
 
-For history, geography, and economics shorts on an old-style map, include `--theme atlas3d` in your prompt. The camera pans across a shared parchment world map between scenes, with 3D country territories, chibi toon figures, props, serif map labels, and photo backdrops. The project has a `vignettes.json` file, map data, and code files in `vignettes/`. The starter project is a nine-vignette sample about the Louisiana Purchase of 1803, with a sourced polygon for the purchase territory and one photo backdrop. See [the atlas3d theme guide](../skills/scene-flow/references/themes/atlas3d.md).
+For history, geography, and economics shorts on an old-style map, include `--theme atlas3d` in your prompt. The camera pans across a shared parchment world map between scenes, with 3D country territories, chibi toon figures, props, serif map labels, and photo backdrops. The project has a `vignettes.json` file, map data, and code files in `vignettes/`. The starter project is a nine-vignette sample about the Louisiana Purchase of 1803, with a sourced polygon for the purchase territory and one photo backdrop. See [the atlas3d theme guide](skills/scene-flow/references/themes/atlas3d.md).
 
 If you have not recorded audio yet, omit the audio file path. Claude offers the voice options above. To synthesize voice via Colab, state: `Dùng giọng AI từ Colab`.
 
@@ -230,6 +230,6 @@ Projects created before this feature do not have the publisher. Copy `scripts/po
 
 | Symptom | Resolution |
 |---|---|
-| `motion-doctrine not found` | The plugin is incomplete. Run the [updater](../README.EN.md#update), or run `claude plugin update scene-flow@scene-flow`, then restart Claude Code. |
-| `ffmpeg` / `node` / `python` not found | Run the [installer](../README.EN.md#install) again, then open a new terminal. |
+| `motion-doctrine not found` | The plugin is incomplete. Run the [updater](README.EN.md#update), or run `claude plugin update scene-flow@scene-flow`, then restart Claude Code. |
+| `ffmpeg` / `node` / `python` not found | Run the [installer](README.EN.md#install) again, then open a new terminal. |
 | ASR alignment match rate low (< 90%) | Ask Claude to run alignment using a larger Whisper model (`medium` or `large-v3`). |
