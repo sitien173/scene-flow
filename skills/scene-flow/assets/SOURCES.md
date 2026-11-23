@@ -23,6 +23,7 @@ Licenses belong to each file's original creator: verify individual licenses befo
 ## Fonts: `assets/fonts/`
 
 - **Be Vietnam Pro:** from Google Fonts via Fontsource, split into latin / latin-ext / vietnamese subsets, woff2, weights 600, 700, and 800. Files: `BeVietnamPro-{latin,latin-ext,vietnamese}-{600,700,800}.woff2`. SIL Open Font License 1.1: [fonts/BeVietnamPro-OFL.txt](fonts/BeVietnamPro-OFL.txt).
+- **Caveat:** handwriting font for the stickman-line-art theme. Copyright 2014 The Caveat Project Authors, SIL Open Font License 1.1: [fonts/OFL-Caveat.txt](fonts/OFL-Caveat.txt). Source: `assets/fonts/Caveat.ttf` (Version 2.000, SHA-256 `0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988`) in the skill `directing-stickman-videos` of `kaomei/stickman-video-director` at commit `7e6dd4241a73abc1e97341136c36cbff73c22458` (MIT). Subset made with `pyftsubset Caveat.ttf --unicodes-file=<the 452 codepoints of Latin-1, Latin Extended-A and -B, Vietnamese, and common punctuation> --layout-features='*' --flavor=woff2`. The weight axis (400 to 700) is kept. File: `Caveat-latin-vietnamese.woff2`, SHA-256 `e17a7051341b27ff7bed400b685f2e12bb04ba231490898e5a49349e810c1144`. Caveat lacks 80 precomposed Vietnamese letters, listed in [themes/stickman-line-art.md](../references/themes/stickman-line-art.md).
 
 ## Logos: `assets/logos/`
 

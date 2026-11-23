@@ -72,11 +72,13 @@ python3 tests/postiz-test.py
 python3 tests/neon3d-build-test.py
 node tests/glb-test.mjs
 python3 tests/cleanui-build-test.py
+python3 tests/stickman-line-art-build-test.py
 claude plugin validate --strict .
 bash tests/theme-fixture.sh /tmp/sf-check | tail -1
 ```
 
-The fixture must print `9030fca3d61f61d0f24e4607e1ee29c4f4ce1ce81efb6e7249aa07b81d00df44`. If a
+The fixture must print `9030fca3d61f61d0f24e4607e1ee29c4f4ce1ce81efb6e7249aa07b81d00df44`. The cleanui and
+stickman-line-art fixtures print their own hashes, listed in `CONTRIBUTING.md`. If a
 change intentionally alters the generated video, update the hash in `.github/workflows/ci.yml` and
 `CONTRIBUTING.md`.
 

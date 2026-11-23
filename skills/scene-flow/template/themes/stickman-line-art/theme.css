@@ -1,0 +1,52 @@
+      /* the look colours (paper, ink, yellow, ...) are written by build.py from look.json. The figures are plain
+         pen strokes: every line is ink, every prop fill is a look colour. */
+      :root {
+        --font:"Be Vietnam Pro","Segoe UI",sans-serif;
+        --hand:"Caveat","Be Vietnam Pro",cursive;
+      }
+      html, body { width:1080px; height:1920px; margin:0; padding:0; overflow:hidden; background:var(--paper); }
+      body { color:var(--ink); font-family:var(--font); -webkit-font-smoothing:antialiased; }
+      #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--paper); }
+
+      /* the paper grid is written by build.py from look.json "background" */
+      #bg { position:absolute; inset:0; }
+
+      .scene { position:absolute; inset:0; z-index:1; }
+      .wrap { position:absolute; inset:0; will-change:transform, opacity; }
+      .pg { position:absolute; left:0; top:0; width:1080px; height:1920px; overflow:visible; }
+
+      /* pen: round-ended ink strokes; the head line is a little heavier than the limbs */
+      .ln { fill:none; stroke:var(--ink); stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
+      .ln-head { stroke-width:6; }
+      .ln-thin { stroke-width:4; }
+      .ln-fill { fill:var(--ink); }
+      .ink-f { fill:var(--ink); stroke:none; }
+
+      /* props: flat colour inside the pen line (later rules win over .ln fill:none) */
+      .fy { fill:var(--yellow); }
+      .fr { fill:var(--red); }
+      .fg { fill:var(--green); }
+      .fw { fill:var(--surface); }
+
+      /* marker accents: a tick, an arrow, the question mark; drawn on with a dash (pathLength 1) */
+      .ln-mark { fill:none; stroke-width:12; stroke-linecap:round; stroke-linejoin:round; }
+      .sg { stroke:var(--green); }
+      .sr { stroke:var(--red); }
+      .qm { fill:none; stroke:var(--ink); stroke-width:10; stroke-linecap:round; stroke-linejoin:round; }
+
+      /* handwritten labels: the focal text of a scene. Caveat covers only part of Vietnamese; a glyph it lacks
+         falls back to Be Vietnam Pro, so keep labels to the letters the sample uses (see the theme guide). */
+      .hand { position:absolute; text-align:center; font-family:var(--hand); font-weight:700; line-height:1; white-space:nowrap; color:var(--ink); }
+
+      /* captions: top band, y 300 to 460, above the figures; unread grey, read ink, no halo.
+         A scene may move the band to y 980 (cues.json "band": "mid"); timeline.js sets it per scene. */
+      #kara { position:absolute; z-index:21; inset:0; pointer-events:none; }
+      .kc { position:absolute; left:72px; right:72px; top:300px; height:160px; line-height:1.25; text-align:center; }
+      .kin { display:block; color:var(--ink); font-size:54px; font-weight:700; line-height:1.25; white-space:nowrap; opacity:0; }
+      .kw { position:relative; display:inline-block; padding:0 6px; margin:0; }
+      .kb { position:relative; color:var(--caption-unlit); }
+
+      /* end card: the house mark, brand and slogan */
+      #ec-logo { position:absolute; top:548px; left:420px; display:block; width:240px; height:240px; object-fit:contain; }
+      #ec-brand { position:absolute; top:850px; left:72px; width:936px; color:var(--ink); font-size:72px; font-weight:800; line-height:1.15; text-align:center; }
+      #ec-slogan { position:absolute; top:960px; left:84px; width:912px; color:var(--ink); font-size:44px; font-weight:600; line-height:1.4; text-align:center; }

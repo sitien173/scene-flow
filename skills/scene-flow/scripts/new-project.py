@@ -3,7 +3,7 @@
 # fonts, brand marks) — everything the series uses, in the places the scripts expect.
 #
 # usage:
-#   python "<skill>/scripts/new-project.py" <project-folder> [--name "Video title"] [--voice "<recording>"] --theme neon3d|cleanui
+#   python "<skill>/scripts/new-project.py" <project-folder> [--name "Video title"] [--voice "<recording>"] --theme neon3d|cleanui|stickman-line-art
 #
 # Then, from inside the project folder, follow SKILL.md (voice first): put the script in SCRIPT.md,
 # one sentence per line, and run the alignment chain. Nothing here overwrites an existing file unless
@@ -37,8 +37,9 @@ ASSETS = [
 NEON3D_ASSETS = [("assets/vendor/three", "assets/vendor/three"), ("assets/neon3d", "assets/neon3d")]
 # neon3d only: the vignette list and modules live at the project root, read by build.py and the page
 NEON3D_ROOT = ("vignettes.json", "vignettes", "SCRIPT.md", "look.json")
-# cleanui only: the scene list, beats and sounds live at the project root, read by build.py
-CLEANUI_ROOT = ("cues.json", "SCRIPT.md", "look.json")
+# cleanui and stickman-line-art: the scene list, beats and sounds live at the project root, read by build.py
+CUE_THEMES = ("cleanui", "stickman-line-art")
+CUE_ROOT = ("cues.json", "SCRIPT.md", "look.json")
 CLEANUI_ASSETS = [("assets/cleanui", "assets/cleanui")]   # the mascot and starburst art the scenes reference
 
 
@@ -65,7 +66,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("dest")
 ap.add_argument("--name", default=None)
 ap.add_argument("--voice", default=None)
-ap.add_argument("--theme", choices=["neon3d", "cleanui"], required=True)
+ap.add_argument("--theme", choices=["neon3d", "cleanui", "stickman-line-art"], required=True)
 ap.add_argument("--force", action="store_true")
 a = ap.parse_args()
 
@@ -83,7 +84,7 @@ for entry in os.listdir(os.path.join(SKILL, "template")):
     if entry != "themes":  # the chosen theme goes into parts/ below
         put(os.path.join(SKILL, "template", entry), os.path.join(dest, entry), a.force)
 for entry in os.listdir(THEME_DIR):
-    if (a.theme == "neon3d" and entry in NEON3D_ROOT) or (a.theme == "cleanui" and entry in CLEANUI_ROOT):
+    if (a.theme == "neon3d" and entry in NEON3D_ROOT) or (a.theme in CUE_THEMES and entry in CUE_ROOT):
         target = os.path.join(dest, entry)
         # the theme's sample script replaces the shared one, never an author's script
         fresh = entry == "SCRIPT.md" and io.open(target, encoding="utf-8").read() == \

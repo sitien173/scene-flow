@@ -1,0 +1,12 @@
+      <div id="bg" aria-hidden="true"></div>
+      <svg style="position:absolute; width:0; height:0; overflow:hidden" aria-hidden="true">
+        <defs>
+          <marker id="sk-arrow" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L12 6 L0 12 z" style="fill:var(--red)"/>
+          </marker>
+          <symbol id="sk-qmark" viewBox="0 0 120 200">
+            <path d="M22 52 Q22 12 60 12 Q98 12 98 52 Q98 84 60 104 L60 136"/>
+            <circle cx="60" cy="176" r="10" style="fill:var(--navy); stroke:none"/>
+          </symbol>
+        </defs>
+      </svg>

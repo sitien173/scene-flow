@@ -1,0 +1,23 @@
+{
+  "palette": {
+    "paper": "#FDFDFC",
+    "surface": "#FFFFFF",
+    "ink": "#1B1D22",
+    "unread": "#A7ABB3",
+    "yellow": "#F7C948",
+    "red": "#E4572E",
+    "green": "#4CAF6A",
+    "navy": "#23406E",
+    "line": "#F7F7F7"
+  },
+  "background": {
+    "kind": "grid",
+    "color": "line",
+    "to": "paper",
+    "pitch": 54
+  },
+  "caption": {
+    "lit": "ink",
+    "unlit": "unread"
+  }
+}

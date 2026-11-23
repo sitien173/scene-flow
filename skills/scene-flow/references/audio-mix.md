@@ -45,11 +45,12 @@ per-project edit is those lists.
 The cascade rule matters: three pops 0.7s apart at full level read as three
 interruptions; 4 dB down they read as one gesture.
 
-### Swoosh exceptions (cleanui)
+### Swoosh exceptions (cleanui, stickman-line-art)
 
-Every ledger row gets a swoosh unless the row sets `"swoosh": false`. Cleanui sets it false on its slide and
-fade seams, so a swoosh plays only on its hard cuts. The rule is in
-[themes/cleanui.md](themes/cleanui.md#theme-rule-swoosh-only-on-hard-cuts).
+Every ledger row gets a swoosh unless the row sets `"swoosh": false`. Cleanui and stickman-line-art set it false on their
+slide and fade seams, so a swoosh plays only on their hard cuts. The rules are in
+[themes/cleanui.md](themes/cleanui.md#theme-rule-swoosh-only-on-hard-cuts) and
+[themes/stickman-line-art.md](themes/stickman-line-art.md#theme-rule-swoosh-only-on-hard-cuts).
 
 ## Sounds outside the house set: Freesound
 

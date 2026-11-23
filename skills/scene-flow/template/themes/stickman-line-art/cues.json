@@ -1,0 +1,39 @@
+{
+  "scenes": [
+    {"id": "hook"},
+    {"id": "split", "in": "slide", "at": {"sentence": 2, "word": "chia"}},
+    {"id": "first", "in": "cut", "at": {"sentence": 3, "word": "Phần"}},
+    {"id": "rest", "in": "fade", "at": {"sentence": 4, "word": "Chỉ"}},
+    {"id": "second", "in": "cut", "at": {"sentence": 5, "word": "Phần"}},
+    {"id": "done", "in": "slide", "at": {"sentence": 6, "word": "Mỗi"}},
+    {"id": "three", "in": "fade", "at": {"sentence": 7, "word": "Thử"}},
+    {"id": "ask", "in": "cut", "at": {"sentence": 8, "word": "Bạn"}}
+  ],
+  "beats": {
+    "hook-pile": {"sentence": 1, "word": "việc"},
+    "hook-no": {"sentence": 1, "word": "bỏ"},
+    "split-arrow": {"sentence": 2, "word": "chia"},
+    "split-parts": {"sentence": 2, "word": "phần"},
+    "first-card": {"sentence": 3, "word": "Phần"},
+    "first-write": {"sentence": 3, "word": "viết"},
+    "rest-clock": {"sentence": 4, "word": "mười"},
+    "rest-tick": {"sentence": 4, "word": "xong"},
+    "second-num": {"sentence": 5, "word": "Phần"},
+    "second-rest": {"sentence": 5, "word": "nghỉ"},
+    "done-shrink": {"sentence": 6, "word": "nhỏ"},
+    "done-check": {"sentence": 6, "word": "xong"},
+    "done-grin": {"sentence": 6, "word": "bạn"},
+    "three-days": {"sentence": 7, "word": "ba"},
+    "three-cheer": {"sentence": 7, "word": "liền"},
+    "ask-point": {"sentence": 8, "word": "Bạn"},
+    "ask-query": {"sentence": 8, "word": "chưa"}
+  },
+  "sfx": [
+    {"beat": "hook-pile", "sound": "pop"},
+    {"beat": "split-parts", "sound": "pop"},
+    {"beat": "first-card", "sound": "click"},
+    {"beat": "rest-tick", "sound": "click"},
+    {"beat": "done-check", "sound": "pop"},
+    {"beat": "three-days", "sound": "click"}
+  ]
+}
