@@ -85,6 +85,15 @@ jobs:
           echo "$got"
           test "$got" = 39bc782741276be81af58063b5740fba5bf178eb72e3195b48cbe611825b9a71
 
+      - name: Stickman Minimal Line Art build checks
+        run: python3 tests/stickman-line-art-build-test.py
+
+      - name: Stickman Minimal Line Art fixture hash
+        run: |
+          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-stickman-line-art" --theme stickman-line-art | tail -1)"
+          echo "$got"
+          test "$got" = c0eb9e7778e15f3164ee23b74dc1563af98752a654b6e29cf0a8b1133e144231
+
   actionlint:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

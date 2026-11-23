@@ -24,6 +24,11 @@ SPEC = {
         "background": {"kind": "kind", "color": "color", "to": "color", "pitch": "pitch"},
         "caption": {"lit": "color", "unlit": "color"},
     },
+    "stickman-line-art": {
+        "palette": dict.fromkeys(("paper", "surface", "ink", "unread", "yellow", "red", "green", "navy", "line"), "color"),
+        "background": {"kind": "kind", "color": "color", "to": "color", "pitch": "pitch"},
+        "caption": {"lit": "color", "unlit": "color"},
+    },
 }
 
 

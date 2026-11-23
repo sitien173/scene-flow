@@ -21,6 +21,7 @@ python3 "$SKILL/scripts/new-project.py" "$OUT/demo" --name "Demo" "${ARGS[@]}" >
 cd "$OUT/demo"
 VOICE_SECONDS=81.00
 if [[ "$THEME" == "cleanui" ]]; then VOICE_SECONDS=36.50; fi  # the cleanui sample SCRIPT.md has 89 words, the last ends at 35.8 s
+if [[ "$THEME" == "stickman-line-art" ]]; then VOICE_SECONDS=34.50; fi  # the stickman-line-art sample SCRIPT.md has 84 words, the last ends at 33.8 s
 # PCM WAV content keeps the probed duration exact on every ffmpeg version; MP3 padding is not.
 ffmpeg -v error -y -f lavfi -i anullsrc=r=44100:cl=mono -t "$VOICE_SECONDS" -c:a pcm_s16le -f wav assets/audio/voiceover.mp3
 python3 - <<'PY'

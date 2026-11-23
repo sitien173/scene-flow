@@ -20,9 +20,11 @@ import unicodedata
 import look
 
 THEME = json.load(io.open("meta.json", encoding="utf-8")).get("theme", "neon3d")
+# the 2D themes share one cue flow (cues.json scenes, beats and sounds). The helpers keep the cleanui names.
+CUE_THEMES = ("cleanui", "stickman-line-art")
 if THEME in ("dark", "paper", "world3d", "terra3d", "toon3d", "atlas3d"):
-    raise SystemExit("theme %s was removed; only neon3d and cleanui are supported" % THEME)
-if THEME not in ("neon3d", "cleanui"):
+    raise SystemExit("theme %s was removed; only neon3d, cleanui and stickman-line-art are supported" % THEME)
+if THEME not in ("neon3d",) + CUE_THEMES:
     raise SystemExit("unknown theme: " + THEME)
 LOOK = look.load(THEME)   # colours and background from look.json (scripts/look.py)
 
@@ -344,8 +346,8 @@ def resolve_cleanui():
             "sfx": sorted(sfx, key=lambda c: (c["t"], c["sound"]))}
 
 
-CLEANUI = resolve_cleanui() if THEME == "cleanui" else {}
-if THEME == "cleanui":
+CLEANUI = resolve_cleanui() if THEME in CUE_THEMES else {}
+if THEME in CUE_THEMES:
     SC = CLEANUI["scenes"]
     START = dict(SC)
     END = round(SC[-1][1] + EC_DUR, 2)
@@ -375,17 +377,17 @@ def cleanui_seams():
     return seams, slides
 
 
-if THEME == "cleanui":
+if THEME in CUE_THEMES:
     CLEANUI_SEAMS, CLEANUI_SLIDES = cleanui_seams()
 
 def look_css():
     """The look as CSS: --<role> per palette colour, --bg-<key> per background colour, --caption-<key> per caption colour.
-    cleanui also gets its page pattern (#bg) from background.kind; neon3d draws its background from --bg-* in theme.css."""
+    The 2D themes also get their page pattern (#bg) from background.kind; neon3d draws its background from --bg-* in theme.css."""
     def vars_of(section, prefix=""):
         return " ".join("--%s%s:%s;" % (prefix, k, v) for k, v in LOOK[section].items() if isinstance(v, str) and look.HEX.fullmatch(v))
     rules = ["      :root {", "        " + vars_of("palette"), "        " + vars_of("background", "bg-"),
              "        " + vars_of("caption", "caption-"), "      }"]
-    if THEME == "cleanui":
+    if THEME in CUE_THEMES:
         bg, pitch = LOOK["background"], LOOK["background"]["pitch"]
         if bg["kind"] == "dots":
             body = ("background-image:radial-gradient(circle, var(--bg-color) 3px, transparent 3.5px); "
@@ -429,7 +431,7 @@ for sid in START:
     html = html.replace("@@start:%s@@" % sid, "%.2f" % START[sid])
     html = html.replace("@@dur:%s@@" % sid, "%.2f" % DUR[sid])
 html = html.replace("@@vo@@", "%.2f" % min(VO, START["ec"])).replace("@@end@@", "%.2f" % END)   # trailing silence stops at the end card
-if THEME == "cleanui":
+if THEME in CUE_THEMES:
     for name, t in CLEANUI["beats"].items():
         html = html.replace("@@t:%s@@" % name, "%.3f" % t)
     assert html.count("@@slides@@") == 1
@@ -441,9 +443,9 @@ assert "@@" not in html, "unfilled token: " + html[html.index("@@") - 40: html.i
 assert "<!-- @" not in html and "/* @" not in html, "unfilled placeholder"
 io.open("index.html", "w", encoding="utf-8").write(html)
 
-# the seam ledger: every cut is a Z blur push, except cleanui's slides and hard cuts (cleanui_seams)
+# the seam ledger: every cut is a Z blur push, except the 2D themes' slides and hard cuts (cleanui_seams)
 seams = []
-if THEME == "cleanui":
+if THEME in CUE_THEMES:
     seams = CLEANUI_SEAMS
 else:
     for k in range(1, len(SC)):
@@ -452,7 +454,7 @@ else:
                       "exit": {"selector": "#w-" + a, "axis": "z", "dir": 1},
                       "entry": {"selector": "#w-" + b, "axis": "z", "dir": 1}})
 ledger = {"fps": 30, "seams": seams}
-if THEME == "cleanui":  # add-sfx.py reads these: each beat sound, at its recorded time
+if THEME in CUE_THEMES:  # add-sfx.py reads these: each beat sound, at its recorded time
     ledger["cues"] = CLEANUI["sfx"]
 if THEME == "neon3d":  # vignette transitions live inside the theme's 3D scene: not HyperFrames seams, no sound cue
     ledger["vignettes"] = [{k: v[k] for k in ("id", "t", "end", "in")} for v in VIGNETTES]

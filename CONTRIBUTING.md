@@ -29,11 +29,14 @@ python3 tests/postiz-test.py
 python3 tests/neon3d-build-test.py
 node tests/glb-test.mjs
 python3 tests/cleanui-build-test.py
+python3 tests/stickman-line-art-build-test.py
 claude plugin validate --strict .
 bash tests/theme-fixture.sh /tmp/sf-check | tail -1
+bash tests/theme-fixture.sh /tmp/sf-check-cleanui --theme cleanui | tail -1
+bash tests/theme-fixture.sh /tmp/sf-check-stickman-line-art --theme stickman-line-art | tail -1
 ```
 
-The last command must print `9030fca3d61f61d0f24e4607e1ee29c4f4ce1ce81efb6e7249aa07b81d00df44`. If your change intentionally alters the generated video, say so in the pull request and update the hash in `.github/workflows/ci.yml` and this file.
+The last command must print `9030fca3d61f61d0f24e4607e1ee29c4f4ce1ce81efb6e7249aa07b81d00df44`. The cleanui fixture must print `39bc782741276be81af58063b5740fba5bf178eb72e3195b48cbe611825b9a71`, and the stickman-line-art fixture must print `c0eb9e7778e15f3164ee23b74dc1563af98752a654b6e29cf0a8b1133e144231`. If your change intentionally alters the generated video, say so in the pull request and update the hash in `.github/workflows/ci.yml` and this file.
 
 ## Commit messages
 

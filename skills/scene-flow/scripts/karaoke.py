@@ -39,7 +39,7 @@ COMPOUNDS = [
 ]
 THEME = json.load(io.open("meta.json", encoding="utf-8")).get("theme", "neon3d")
 if THEME in ("dark", "paper", "world3d", "terra3d", "toon3d", "atlas3d"):
-    raise SystemExit("theme %s was removed; only neon3d and cleanui are supported" % THEME)
+    raise SystemExit("theme %s was removed; only neon3d, cleanui and stickman-line-art are supported" % THEME)
 THEME_SETTINGS = {
     "neon3d": {
         "maxu": 5, "maxc": 30, "maxc_side": 30,
@@ -48,6 +48,11 @@ THEME_SETTINGS = {
     },
     # light page: unread words grey, the word being read turns ink and stays ink ("sticky": read words keep the lit colour)
     "cleanui": {
+        "maxu": 6, "maxc": 40, "maxc_side": 40,
+        "lit_shadow": "LIT", "unlit_shadow": "LIT",
+        "minu": 1, "sticky": True,
+    },
+    "stickman-line-art": {
         "maxu": 6, "maxc": 40, "maxc_side": 40,
         "lit_shadow": "LIT", "unlit_shadow": "LIT",
         "minu": 1, "sticky": True,
