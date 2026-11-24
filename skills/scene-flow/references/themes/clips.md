@@ -104,3 +104,6 @@ in [verification.md](../verification.md).
 - Only A1 and A7 have prompt packs. Both were tested upstream at 16:9 only.
 - A7 was accepted upstream with a kitchen reference image that is not bundled, so text-only clips may drift.
 - Video tools may not output 1080x1920. Lower sizes are scaled up and look softer.
+`palette.on-canvas` is optional and defaults to `ink`. It colours text drawn on the canvas: the end-card brand and
+slogan, and callout labels. The default `ink` is white, so set `on-canvas` to a dark colour on a light canvas.
+

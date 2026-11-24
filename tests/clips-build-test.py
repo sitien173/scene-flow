@@ -99,6 +99,20 @@ class ClipsBuild(unittest.TestCase):
         open(p, "w", encoding="utf-8").write(text)
         self.rejects(d, "banned API")
 
+    def test_end_card_text_on_canvas_falls_back_to_ink(self):
+        d = self.project()
+        self.assertEqual(self.run_in(d, "build.py").returncode, 0)
+        page = open(os.path.join(d, "index.html"), encoding="utf-8").read()
+        self.assertIn("--on-canvas:#FFFFFF;", page)
+        self.assertIn("width:936px; color:var(--on-canvas);", page)   # the brand
+        self.assertIn("width:912px; color:var(--on-canvas);", page)   # the slogan
+        p = os.path.join(d, "look.json")
+        data = json.load(open(p, encoding="utf-8"))
+        data["palette"].update({"canvas": "#F4EFE6", "on-canvas": "#1A2B4C"})
+        json.dump(data, open(p, "w", encoding="utf-8"))
+        self.assertEqual(self.run_in(d, "build.py").returncode, 0)
+        self.assertIn("--on-canvas:#1A2B4C;", open(os.path.join(d, "index.html"), encoding="utf-8").read())
+
     def test_page_has_one_tail_pin_and_muted_clips(self):
         d = self.project()
         self.edit_cues(d, lambda c: self.clip(c, "toss").update({"from": 1.25}))
