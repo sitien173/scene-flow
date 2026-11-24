@@ -128,7 +128,7 @@ No mascot ships. The author may add a transparent `.webm`; its size and placemen
     ```bash
     npx --yes hyperframes@0.9.84 render --browser-gpu -o renders/<name>.mp4
     ```
-    Add `--player-ready-timeout 180000`. The summary's second line must say `hardware gpu`; `software gpu` means the capture ran on the CPU.
+    Add `--player-ready-timeout 180000`. The summary's second line must say `hardware gpu`; `software gpu` means the capture ran on the CPU. If render says "Chrome not found" while snapshot works, see the `~/.cache` entry in [traps.md](references/traps.md).
 11. **Publish only when the author asks.** See [Publishing via Postiz](#publishing-via-postiz).
 
 ## Voice sources
