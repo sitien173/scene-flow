@@ -44,7 +44,7 @@ Read the reference before the step. In Claude Code, delegate to the listed sub-a
 | Build cleanui cards, tiles, and the mascot | [cleanui.md](references/themes/cleanui.md) | none |
 | Build stickman scenes from the kit drawings | [stickman.md](references/themes/stickman.md) | none |
 | Place generated or filmed clips on the voice | [clips.md](references/themes/clips.md) | none |
-| Write prompts for stickman clips from a video model | [stickman-styles/](references/stickman-styles/) | none |
+| Write prompts for clips from an image or video model | [clips.md](references/themes/clips.md#prompt-packs) | none |
 | Snapshot, preview, render | [verification.md](references/verification.md) | skill `hyperframes-cli` |
 | Mix audio | [audio-mix.md](references/audio-mix.md) | none |
 | Write post caption and hashtags | none | sub-agent `caption-writer` |
