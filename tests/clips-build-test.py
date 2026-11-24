@@ -150,6 +150,16 @@ class ClipsBuild(unittest.TestCase):
         self.assertEqual(self.run_in(d, "build.py").returncode, 0)
         self.assertIn("--on-canvas:#1A2B4C;", open(os.path.join(d, "index.html"), encoding="utf-8").read())
 
+    def test_audit_sync_says_nothing_to_audit(self):
+        d = self.project()
+        self.assertEqual(self.run_in(d, "build.py").returncode, 0)
+        align = {"sentences": [{"oldA": 0.3, "oldB": 4.0, "newA": 0.3, "newB": 4.0, "text": "x"}]}
+        json.dump(align, open(os.path.join(d, "vo-alignment.json"), "w", encoding="utf-8"))
+        r = self.run_in(d, "audit-sync.py")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(len(r.stdout.strip().splitlines()), 1, r.stdout)
+        self.assertIn("nothing to audit", r.stdout)
+
     def test_page_has_one_tail_pin_and_muted_clips(self):
         d = self.project()
         self.edit_cues(d, lambda c: self.clip(c, "toss").update({"from": 1.25}))
