@@ -99,6 +99,43 @@ class ClipsBuild(unittest.TestCase):
         open(p, "w", encoding="utf-8").write(text)
         self.rejects(d, "banned API")
 
+    def test_callouts_render_on_their_beat(self):
+        d = self.project()
+        self.edit_cues(d, lambda c: c.update({"callouts": [
+            {"beat": "fix-crease", "text": "Nếp & gấp", "x": 540, "y": 1100, "arrow": "down", "hold": 1.5},
+            {"beat": "fix-crease", "text": "Hai", "x": 300, "y": 900}]}))
+        r = self.run_in(d, "build.py")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        page = open(os.path.join(d, "index.html"), encoding="utf-8").read()
+        self.assertIn('<div class="co" id="co0" style="left:540px;top:1100px;"><div class="co-pill co-down">Nếp &amp; gấp</div></div>', page)
+        self.assertIn('<div class="co" id="co1" style="left:300px;top:900px;"><div class="co-pill">Hai</div></div>', page)
+        # the fix-crease beat is at 5.5 s; without hold the second callout lasts until toss starts
+        toss = dict((s["id"].split("->")[1], s["cut"]) for s in json.load(open(os.path.join(d, "ledger.json")))["seams"])["toss"]
+        self.assertIn('var CALLOUTS = [["#co0",5.5,7.0],["#co1",5.5,%s]];' % toss, page)
+        self.assertNotIn("@@", page)
+
+    def test_no_callouts_leaves_an_empty_layer(self):
+        d = self.project()
+        self.assertEqual(self.run_in(d, "build.py").returncode, 0)
+        page = open(os.path.join(d, "index.html"), encoding="utf-8").read()
+        self.assertIn('<div id="callouts" data-layout-allow-overlap="true"></div>', page)
+        self.assertIn("var CALLOUTS = [];", page)
+
+    def test_rejects_callout_unknown_beat(self):
+        d = self.project()
+        self.edit_cues(d, lambda c: c.update({"callouts": [{"beat": "fix-nope", "text": "x", "x": 540, "y": 900}]}))
+        self.rejects(d, "unknown beat")
+
+    def test_rejects_callout_past_its_scene(self):
+        d = self.project()
+        self.edit_cues(d, lambda c: c.update({"callouts": [{"beat": "fix-crease", "text": "x", "x": 540, "y": 900, "hold": 30}]}))
+        self.rejects(d, "callout outside its scene")
+
+    def test_rejects_callout_bad_arrow(self):
+        d = self.project()
+        self.edit_cues(d, lambda c: c.update({"callouts": [{"beat": "fix-crease", "text": "x", "x": 540, "y": 900, "arrow": "in"}]}))
+        self.rejects(d, "invalid callout")
+
     def test_end_card_text_on_canvas_falls_back_to_ink(self):
         d = self.project()
         self.assertEqual(self.run_in(d, "build.py").returncode, 0)

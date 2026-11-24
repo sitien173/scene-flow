@@ -47,6 +47,35 @@ The clip plays from `from` for the scene's whole length. `build.py` raises these
 | `missing clip` | The file does not exist. |
 | `clip hash mismatch` | `sha256` is missing or wrong. The message prints the file's actual hash. Check the clip is the right one, then paste the hash in. |
 | `clip too short` | The clip ends before the scene does. Use a longer clip, an earlier `from`, or a shorter scene. |
+### Callouts
+
+An optional top-level `callouts` list puts a short label over the clip on a beat, such as the name of a part
+when the narrator says it. Keep text out of the clips themselves; models draw it badly. Labels go here instead.
+
+| Key | Meaning |
+|---|---|
+| `beat` | A name from `beats`. The label appears at that beat's time. |
+| `text` | The label, one line. |
+| `x`, `y` | The label's centre in frame pixels: `x` from 0 to 1080, `y` from 0 to 1920. |
+| `arrow` | Optional. `up`, `down`, `left`, or `right` adds a pointer on that side of the label. |
+| `hold` | Optional. Seconds on screen. Default: until the beat's scene ends. |
+
+```json
+"callouts": [{"beat": "fix-crease", "text": "Crease", "x": 540, "y": 1100, "arrow": "down", "hold": 1.5}]
+```
+
+The label is a pill with a `canvas` fill, an `accent` border and pointer, and `on-canvas` text, 46 px bold. It
+rises in on its beat and fades out as its hold ends. It sits below the captions. Keep it clear of the caption band
+and the platform's buttons: `npm run check` reports `outside_safe_zone` for a label too near the frame edge. In
+testing, a label at `y` 1300 got that warning and one at `y` 1100 did not.
+
+| Error | Cause |
+|---|---|
+| `unknown beat` | `beat` is not in `beats`. The message lists the beat names. |
+| `invalid callout` | An entry is not an object, `text` is empty, `x` or `y` is outside the frame, `arrow` is not one of the four, or `hold` is not above 0. |
+| `callout outside its scene` | `hold` runs past the end of the beat's scene. Shorten `hold`. |
+| `invalid callouts` | `callouts` is not a list, or `parts/` lacks the `@@callouts@@` token. A project made before callouts needs the `#callouts` layer from the template's `scenes.part` and the `CALLOUTS` block from its `timeline.js`. |
+
 
 ## Scene markup
 
