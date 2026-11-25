@@ -1,7 +1,7 @@
 # Bundled Asset Sources
 
 Assets in `assets/` are shared across projects. `scripts/new-project.py` copies them into each new project.
-The neon3d theme uses Be Vietnam Pro and the Soi Repo mark.
+The neon3d theme uses Be Vietnam Pro and the Soi Repo mark. The toon3d theme uses Be Vietnam Pro.
 Each project records its own source material (snapshots, clips, logos) in `assets/logos/SOURCES.md`.
 
 ## Audio: `assets/audio/`

@@ -103,6 +103,15 @@ jobs:
           echo "$got"
           test "$got" = 859f52fc37b4ece58d5cb641db76d8b95647219f03c87c0447fb7c5a421b9564
 
+      - name: Toon3d build checks
+        run: python3 tests/toon3d-build-test.py
+
+      - name: Toon3d fixture hash
+        run: |
+          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-toon3d" --theme toon3d | tail -1)"
+          echo "$got"
+          test "$got" = 208c8a42a433714db49aa3a795aeeaed9feebf66815e0c6469e56e59b1c4bb14
+
   actionlint:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

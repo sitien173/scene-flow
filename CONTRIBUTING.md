@@ -31,11 +31,14 @@ node tests/glb-test.mjs
 python3 tests/cleanui-build-test.py
 python3 tests/stickman-build-test.py
 python3 tests/clips-build-test.py
+python3 tests/toon3d-build-test.py
 claude plugin validate --strict .
 bash tests/theme-fixture.sh /tmp/sf-check | tail -1
 ```
 
 The last command must print `9030fca3d61f61d0f24e4607e1ee29c4f4ce1ce81efb6e7249aa07b81d00df44`. If your change intentionally alters the generated video, say so in the pull request and update the hash in `.github/workflows/ci.yml` and this file.
+
+The toon3d fixture, `bash tests/theme-fixture.sh /tmp/sf-check-toon3d --theme toon3d | tail -1`, must print `208c8a42a433714db49aa3a795aeeaed9feebf66815e0c6469e56e59b1c4bb14`.
 
 ## Commit messages
 
