@@ -36,9 +36,9 @@ claude plugin validate --strict .
 bash tests/theme-fixture.sh /tmp/sf-check | tail -1
 ```
 
-The last command must print `9030fca3d61f61d0f24e4607e1ee29c4f4ce1ce81efb6e7249aa07b81d00df44`. If your change intentionally alters the generated video, say so in the pull request and update the hash in `.github/workflows/ci.yml` and this file.
+The last command must print `83ac11d3373b021424e99d8aad711b8e1d3ee96ad326bf9814767470c7a5f60d`. If your change intentionally alters the generated video, say so in the pull request and update the hash in `.github/workflows/ci.yml` and this file.
 
-The toon3d fixture, `bash tests/theme-fixture.sh /tmp/sf-check-toon3d --theme toon3d | tail -1`, must print `208c8a42a433714db49aa3a795aeeaed9feebf66815e0c6469e56e59b1c4bb14`.
+The toon3d fixture, `bash tests/theme-fixture.sh /tmp/sf-check-toon3d --theme toon3d | tail -1`, must print `b9c236a68d9ff66c5310f6dca9eff1708869da65987ef54f9460e310e5c0fb6c`.
 
 ## Commit messages
 

@@ -40,6 +40,10 @@ External product logos are trademarks of their respective owners, used solely fo
 
 Icons in `template/parts/head.part` come from [Lucide](https://lucide.dev) (ISC license). Custom icons for PDF, laptop, teacup were drawn specifically for this project.
 
+## Vendored GSAP
+
+`vendor/gsap/gsap.min.js` was copied byte-identically from `dist/gsap.min.js` in the GSAP `3.14.2` npm tarball (`https://registry.npmjs.org/gsap/-/gsap-3.14.2.tgz`), so renders load it from the project instead of a CDN. GSAP ships under the Standard "No Charge" GSAP License (`https://gsap.com/standard-license`), which allows use and reproduction on websites and web apps and forbids use in no-code visual animation builders that compete with Webflow. The file keeps its licence header unaltered, as the licence requires.
+
 ## Vendored Three.js loader addons
 
 `GLTFLoader.js`, `BufferGeometryUtils.js`, and `SkeletonUtils.js` were copied byte-identically from the Three.js `0.187.0` npm tarball (`https://registry.npmjs.org/three/-/three-0.187.0.tgz`). The package's MIT licence is `assets/vendor/three/LICENSE`.

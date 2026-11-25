@@ -33,6 +33,7 @@ ASSETS = [
     ("assets/audio", "assets/audio"),
     ("assets/fonts", "assets/fonts"),
     ("assets/logos", "assets/logos"),
+    ("assets/vendor/gsap", "assets/vendor/gsap"),
 ]
 NEON3D_ASSETS = [("assets/vendor/three", "assets/vendor/three"), ("assets/neon3d", "assets/neon3d")]
 TOON3D_ASSETS = [("assets/vendor/three", "assets/vendor/three"), ("assets/toon3d", "assets/toon3d")]
