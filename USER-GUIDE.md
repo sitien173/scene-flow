@@ -111,7 +111,7 @@ Kịch bản:
 
 There is no default theme. Before creating each project, Claude asks which theme to use and suggests the previous project's theme. To answer up front, include `--theme neon3d`, `--theme toon3d`, `--theme cleanui`, `--theme stickman`, or `--theme clips` in your prompt.
 
-Claude also asks for the format: 9:16 for TikTok, Reels, and YouTube Shorts, or 16:9 for a regular YouTube video of 5 to 15 minutes or longer. 16:9 works with every theme except stickman. A 16:9 video gets plain subtitles at the bottom instead of word-by-word captions. Each project keeps one format.
+Claude also asks for the format: 9:16 for TikTok, Reels, and YouTube Shorts, or 16:9 for a regular YouTube video of 5 to 15 minutes or longer. 16:9 works with every theme. A 16:9 video gets plain subtitles at the bottom instead of word-by-word captions. Each project keeps one format.
 
 The neon3d theme shows short neon 3D scenes with one idea each. Each scene starts on a spoken word you choose and moves to the next with a cut, a camera dive, or a short flash. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains AI reward hacking. See [the neon3d theme guide](skills/scene-flow/references/themes/neon3d.md).
 

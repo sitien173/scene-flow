@@ -280,13 +280,6 @@ class CleanuiBuild16x9(unittest.TestCase):
         self.edit_cues(d, lambda c: c["scenes"][6].update({"band": "mid"}))
         self.rejects(d, "remove band")
 
-    def test_new_project_refuses_theme_without_16x9_layout(self):
-        out = os.path.join(TMP, "stick16")
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "skills", "scene-flow", "scripts", "new-project.py"), out,
-                            "--theme", "stickman", "--format", "16x9"], capture_output=True, text=True)
-        self.assertNotEqual(r.returncode, 0, r.stdout)
-        self.assertIn("has no 16x9 layout", r.stderr)
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -358,7 +358,7 @@ Each project has one format. `new-project.py --format` sets it once and writes i
 | Format | Frame | For | Themes |
 |---|---|---|---|
 | `9x16` | 1080 x 1920 | TikTok, Reels, YouTube Shorts | all |
-| `16x9` | 1920 x 1080 | YouTube long-form, 5 to 15 minutes or longer | cleanui, clips, neon3d, toon3d |
+| `16x9` | 1920 x 1080 | YouTube long-form, 5 to 15 minutes or longer | every theme |
 
 The rest of this file was written for 9:16. The rules below override it for 16:9.
 
