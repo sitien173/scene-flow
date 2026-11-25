@@ -5,7 +5,7 @@ import { compressor } from "./compressor/compressor.js";
 export async function build(kit) {
   const { THREE } = kit;
   const world = await kit.world("compressor", k => {
-    const scene = k.stage({ size: 24 });
+    const scene = k.stage({ yard: 9 });
     const unit = compressor(k, { cutaway: true });
     scene.add(unit.group);
     return { scene, unit };

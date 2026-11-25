@@ -3,7 +3,7 @@
 import { fridge } from "./fridge/fridge.js";
 
 export function benchWorld(kit) {
-  const scene = kit.stage({ size: 30 });
+  const scene = kit.stage({ yard: 7 });
   const box = fridge(kit, {});
   scene.add(box.group);
   return { scene, box };

@@ -5,7 +5,7 @@
 //   - scene: a THREE.Scene, usually a shared world: const world = await kit.world("kitchen", k => buildKitchen(k));
 //     kit.world(key, factory) runs factory(kit) once per page and returns the same { scene, update?(time) } to every
 //     vignette that asks for key; update(time) of a world gets the film time. factory may return a Scene alone.
-//     Vignettes on the same world fly into each other on a "move"; different worlds pass through a near-surface fill.
+//     Vignettes on the same world fly into each other on a "move"; different worlds pass through a wall surface.
 //   - objects only this vignette shows go into kit.group (the stage adds it to scene and shows it only while the
 //     vignette is on screen or in a flight from or to it); shared objects go into the world.
 //   - camera: kit.camera({ pos, look, fov }); its pose after update(0) is the start pose a "move" flies to.
@@ -15,7 +15,8 @@
 //   build with kit.toon(color) materials and call kit.ink(group) once so every mesh gets the outline and shadows.
 //
 // Look: PALETTE, PRESETS, toon(color, { map, emissive }), ink(object, { width = 2.5, color, shadows = true }),
-//   windowMaterial(day, lit?), paperTexture(repeat), stage({ ground, size, shadow, color, repeat, direction }),
+//   windowMaterial(day, lit?), paperTexture(repeat), stage({ ground, size, shadow, color, repeat, direction,
+//   surroundings = true, yard = 6, clear = 6, seed = 7 }), surroundings({ yard, clear, seed }), SETTING,
 //   lightRig(), canvasTexture(w, h, draw).
 // Camera (pose = { pos, look, fov }): camera(pose), setPose(cam, pose), blendPose(a, b, x, arc),
 //   fly(cam, t, { from, to, start, dur = 25 f, ease: "inOut" | "stop" | "open" | "drift", arc }),
@@ -39,9 +40,10 @@ import { makeCamera, setPose, blendPose, fly, drift, crane, push, orbit } from "
 import { beads, popIn, popSeq, counter, pxToWorld, timeOfDay } from "./fx.js";
 import { createOverlay, screenOf } from "./overlay.js";
 import { loadGlb, validateClip, cloneGlb, clipPose } from "./glb.js";
+import { surroundings, SETTING, passSurface, PASS_EDGE } from "./setting.js";
 
 // for the stage (template stage.part)
-export { applyLight, timeOfDay, PRESETS, flight, FLIGHT_PEAK, ease };
+export { applyLight, timeOfDay, PRESETS, flight, FLIGHT_PEAK, ease, passSurface, PASS_EDGE };
 
 const WORLDS = new Map();
 
@@ -51,7 +53,7 @@ export function createKit({ id, beats = {}, layer }) {
   group.name = "toon3d-vignette-" + id;
   const kit = {
     THREE, LOOK, PALETTE, PRESETS, id, layer, group,
-    toon, ink, windowMaterial, paperTexture, stage, lightRig, canvasTexture,
+    toon, ink, windowMaterial, paperTexture, stage, lightRig, canvasTexture, surroundings, SETTING,
     clamp01, lerp, ease, flight, overshoot, progress, frames, pop, hash, rand, viNumber,
     camera: makeCamera, setPose, blendPose, fly, drift, crane, push, orbit,
     beads, popIn, popSeq, counter, pxToWorld, timeOfDay,

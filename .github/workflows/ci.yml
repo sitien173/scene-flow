@@ -110,7 +110,7 @@ jobs:
         run: |
           got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-toon3d" --theme toon3d | tail -1)"
           echo "$got"
-          test "$got" = b9c236a68d9ff66c5310f6dca9eff1708869da65987ef54f9460e310e5c0fb6c
+          test "$got" = 1c34da749a8dcd975eb07201cf907afcb9eda627337bad7b3ac290be6b109f75
 
   actionlint:
     runs-on: ubuntu-24.04

@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { rand } from "./motion.js";
+import { surroundings } from "./setting.js";
 
 const SAVED = globalThis.SF_LOOK || {};
 const DEFAULT_PALETTE = {
@@ -61,6 +62,14 @@ export function windowMaterial(day = PALETTE.glass, lit = null) {
   const material = new THREE.MeshBasicMaterial({ color: day });
   material.userData.toonWindow = { day: new THREE.Color(day), lit: lit ? new THREE.Color(lit) : null };
   WINDOWS.add(material);
+  return material;
+}
+
+// Sky domes (setting.js): a vertex-coloured gradient whose colour applyLight sets to the preset sky every frame.
+const SKIES = new Set();
+export function skyMaterial(map = null) {
+  const material = new THREE.MeshBasicMaterial({ vertexColors: true, map, side: THREE.BackSide, depthWrite: false, fog: false });
+  SKIES.add(material);
   return material;
 }
 
@@ -172,15 +181,21 @@ export function lightRig({ shadow = 12, direction = [-6, 10, 5] } = {}) {
   return { group, ambient, sun };
 }
 
-// A scene with the paper sky colour, the light rig and, unless ground is false, a paper ground of size x size.
-export function stage({ ground = true, size = 80, shadow = 12, color = PALETTE.ground, repeat = 10, direction } = {}) {
+// A scene with the paper sky colour, the light rig and, unless ground is false, a paper ground. With surroundings
+// (the default) the paper ground is a yard of half-size yard inside the neighbourhood of setting.js: parapet, lawn,
+// street, houses, poles, trees, fences and a sky dome; nothing but the parapet stands within yard + clear units of
+// the origin. surroundings: false keeps the bare paper ground of size x size.
+export function stage({ ground = true, size = 80, shadow = 12, color = PALETTE.ground, repeat = 10, direction,
+  surroundings: around = true, yard = 6, clear = 6, seed = 7 } = {}) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PRESETS.day.sky);
   const rig = lightRig({ shadow, direction });
   scene.add(rig.group);
   scene.userData.toonRig = rig;
+  if (ground && around) scene.add(surroundings({ yard, clear, seed }));
   if (ground) {
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), toon(color, { map: paperTexture(repeat) }));
+    const side = around ? 2 * yard : size;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(side, side), toon(color, { map: paperTexture(repeat * side / 80) }));
     mesh.rotation.x = -Math.PI / 2;
     mesh.receiveShadow = true;
     mesh.name = "toon3d-ground";
@@ -199,6 +214,7 @@ export function applyLight(scene, state) {
     rig.sun.color.copy(base.sun).multiply(scale);
   }
   if (scene.background && scene.background.isColor && !scene.userData.fixedSky) scene.background.copy(state.sky).multiplyScalar(state.dim);
+  for (const material of SKIES) material.color.copy(state.sky).multiplyScalar(state.dim);
   for (const material of WINDOWS) {
     const w = material.userData.toonWindow;
     const lit = w.lit || state.window;

@@ -67,6 +67,19 @@ that group only while its vignette is on screen or in a flight from or to it. Sh
 world. Export the world factory from one module and import it in the others, as the sample's `food.js`
 imports `kitchenWorld` from `open.js`.
 
+## Setting
+
+`kit.stage()` builds the reference neighbourhood around every world by default: a paper yard of half-size
+`yard`, 6 by default, inside a pink parapet with a cream cap and a gate toward the camera, a lawn, a street
+with pavements and a dashed centre line behind the yard, rows of houses with framed windows, power poles with
+sagging wires, picket fences, trees, and a sky dome that fades from white at the horizon to blue overhead.
+Nothing but the parapet stands within `yard + clear` units of the origin, with `clear` 6 by default, so set
+`yard` to cover the set and its apron; the sample uses 11 for the kitchen, 9 for the compressor, and 7 for
+the bench. `seed` reshuffles the houses and trees. House windows are `windowMaterial`s, so they light at
+dusk and night, and the sky dome follows the preset sky. `stage({ surroundings: false })` keeps the bare
+paper ground of `size`. `kit.surroundings({ yard, clear, seed })` returns the setting as a group, and
+`kit.SETTING` holds its sampled colours.
+
 ## Transitions
 
 Each `in` is an object with a `kind`. Durations are in seconds and were measured on the reference at 30 fps.
@@ -74,14 +87,15 @@ Each `in` is an object with a `kind`. Durations are in seconds and were measured
 | Kind | Fields | Behavior |
 |---|---|---|
 | `cut` | none | Hard cut on the anchor word. The voice must have a quiet 20 ms window below -45 dBFS in the 0.4 s before the anchor. |
-| `move` | `dur` 0.43 to 1.37, default 25 frames (0.83 s); `ease` `inOut` (default) or `stop`; `occlude`; `light` | In the same world, the camera flies from the outgoing vignette's pose at the seam to the incoming vignette's start pose. Between different worlds, the camera dives into the outgoing world, a near-surface fill covers about 3 frames at mid-flight, and the camera backs out into the new world. |
+| `move` | `dur` 0.43 to 1.37, default 25 frames (0.83 s); `ease` `inOut` (default) or `stop`; `occlude`; `light` | In the same world, the camera flies from the outgoing vignette's pose at the seam to the incoming vignette's start pose. Between different worlds, the camera dives into the outgoing world, a near-surface fill covers about 3 frames at mid-flight, and the camera backs out into the new world. Each fill is the pass-through surface: a lit wall slab with a white-framed paper window and an inked edge that slides across the lens, under the scene's light. |
 | `move` with `open: true` | `dur` 1.0 to 3.0, default 76 frames (2.53 s) | First vignette only. A crane from high above down onto the first pose. The default shortens to 60% of a short first vignette. |
 | `light` | `to` `day`, `dusk` or `night`; `dim` 0.3 to 1.0; `dur` 0.27 to 1.2, default 0.6 | A time-of-day change with `inOut` easing. It needs `to` or `dim`. |
 
 - `ease: "stop"` puts the speed peak late, so the camera decelerates hard onto the new pose. The speed
   peaks are 45% for `inOut`, 70% for `stop`, and 10% for the opening crane.
-- `occlude` on a same-world `move` adds the near-surface fill at mid-flight: `true` uses `palette.wall`,
-  or give a `#RRGGBB` colour. On a move between worlds it only sets the fill colour.
+- `occlude` on a same-world `move` adds the pass-through surface at mid-flight: `true` uses `palette.wall`,
+  or give a `#RRGGBB` colour. On a move between worlds it only sets the wall colour. The surface covers the
+  whole frame for about 3 frames and its edges show on the frame before and after.
 - `light` on a `move` changes the time of day along the flight.
 - The light state carries over: each vignette ramps from the state before its transition to the state after it.
 - A `move` or `light` longer than 60% of its own vignette stops the build. Moves and light changes play
@@ -143,7 +157,7 @@ names the key.
 | `look.json` key | Default | Drives |
 |---|---|---|
 | `palette.paper` | `#D8D8C8` | `PALETTE.paper`, paper surfaces. |
-| `palette.ground` | `#D6D2C7` | `PALETTE.ground`, the default `stage()` ground. |
+| `palette.ground` | `#D6D2C7` | `PALETTE.ground`, the default `stage()` yard. |
 | `palette.grass` | `#9BD06B` | `PALETTE.grass`. |
 | `palette.wall` | `#EFC7AD` | `PALETTE.wall`, walls and the default near-surface fill of a `move`. |
 | `palette.shade` | `#9F88A5` | `PALETTE.shade`, the shadow tint. |
@@ -170,7 +184,7 @@ converts 30 fps frames to seconds.
 | Group | Members |
 |---|---|
 | World | `world(key, factory)`, `group`, `beat(name)` |
-| Look | `PALETTE`, `PRESETS`, `toon(color, { map, emissive })`, `ink(object, { width = 2.5, color, shadows = true })`, `windowMaterial(day, lit?)`, `paperTexture(repeat)`, `stage({ ground, size, shadow, color, repeat, direction })`, `lightRig()`, `canvasTexture(w, h, draw)` |
+| Look | `PALETTE`, `PRESETS`, `toon(color, { map, emissive })`, `ink(object, { width = 2.5, color, shadows = true })`, `windowMaterial(day, lit?)`, `paperTexture(repeat)`, `stage({ ground, size, shadow, color, repeat, direction, surroundings, yard, clear, seed })`, `surroundings({ yard, clear, seed })`, `SETTING`, `lightRig()`, `canvasTexture(w, h, draw)` |
 | Camera | `camera({ pos, look, fov })`, `setPose(cam, pose)`, `blendPose(a, b, x, arc)`, `fly(cam, t, { from, to, start, dur = 25 f, ease: "inOut" \| "stop" \| "open" \| "drift", arc })`, `drift(cam, t, { from, to, start, dur = 40 f })`, `crane(cam, t, { pos, look, height, start, dur })`, `push(cam, t, { pos, look, amount, start, dur })`, `orbit(cam, t, { center, radius, height, angle, speed })` |
 | Motion | `clamp01`, `lerp`, `ease(x, "in" \| "out" \| "inOut" \| "linear")`, `flight(x, peak)`, `overshoot(x, { over, at })`, `progress(t, start, dur)`, `frames(n)`, `pop(t, start, dur)`, `hash(n)`, `rand(seed)`, `viNumber(value, decimals)` |
 | Effects | `beads(points, { distance, fov, color, glow, start, end, closed, speed, spacing, reverse })` returns `{ group, update(t) }`; `popIn(object, t, start, { dur })`; `popSeq(objects, t, start, { span = 62 f, dur })`; `counter({ from, to, start, dur, steps, decimals, prefix, suffix })` returns `value(t)`; `pxToWorld(px, distance, fov)`; `timeOfDay(from, to, x, { fromDim, toDim })` |

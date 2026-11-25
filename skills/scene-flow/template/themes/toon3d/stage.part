@@ -12,13 +12,13 @@
       </script>
       <script type="module">
         import * as THREE from "three";
-        import { createKit, applyLight, timeOfDay, flight, FLIGHT_PEAK, ease } from "toon3d/kit";
+        import { createKit, applyLight, timeOfDay, flight, FLIGHT_PEAK, ease, passSurface, PASS_EDGE } from "toon3d/kit";
 
         // Resolved by build.py from vignettes.json: [{ id, t, end, in: { kind, dur, ... }, beats, light: { from, to } }], seconds.
         const VIGNETTES = @@vignettes@@;
         const WIDTH = 1080;
         const HEIGHT = 1920;
-        const FILL = 1.5 / 30;      // a pass-through fills the frame for about 3 frames (measured 1-4) around mid-flight
+        const FILL = 1.5 / 30;      // a pass-through's near surface fills the frame for about 3 frames (measured 1-4) around mid-flight
         const PUSH = 3;             // world units the camera dives in and backs out on a pass-through between worlds
         const RISE = 6;             // the opening crane starts this many units above the first pose
         const canvas = document.getElementById("toon3d-canvas");
@@ -35,10 +35,11 @@
         let contextLost = false;
         canvas.addEventListener("webglcontextlost", () => { contextLost = true; });
 
+        // the near surface a pass-through sweeps across the lens (kit setting.js passSurface)
+        const pass = passSurface();
         const slots = [];
         let ready = false;
         let shown = -1;
-        const fillColor = new THREE.Color();
         const pose = () => ({ position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), fov: 40 });
         const from = pose(), to = pose();
         const forward = new THREE.Vector3();
@@ -99,10 +100,10 @@
           if (moving && sameWorld) {
             // fly from the outgoing pose at the seam to the incoming camera, measured speed profile
             place(camera, from, to, flight(u, FLIGHT_PEAK[tr.ease] || FLIGHT_PEAK.inOut));
-            if (tr.occlude && Math.abs(u - 0.5) * tr.dur < FILL) fill = typeof tr.occlude === "string" ? tr.occlude : slot.kit.PALETTE.wall;
+            if (tr.occlude && Math.abs(u - 0.5) * tr.dur < FILL * (1 + PASS_EDGE)) fill = typeof tr.occlude === "string" ? tr.occlude : slot.kit.PALETTE.wall;
           } else if (moving) {
             // different worlds: dive into the outgoing world, a near surface fills the frame, back out into the new one
-            if (Math.abs(u - 0.5) * tr.dur < FILL) fill = typeof tr.occlude === "string" ? tr.occlude : slot.kit.PALETTE.wall;
+            if (Math.abs(u - 0.5) * tr.dur < FILL * (1 + PASS_EDGE)) fill = typeof tr.occlude === "string" ? tr.occlude : slot.kit.PALETTE.wall;
             if (u < 0.5) {
               scene = prev.scene;
               view = prev.camera;
@@ -126,14 +127,19 @@
           // light: ramps from the previous state over the transition; a move ramps with its flight
           const lx = tr.kind === "light" ? ease(u, "inOut") : tr.kind === "move" ? flight(u, FLIGHT_PEAK[tr.ease] || FLIGHT_PEAK.inOut) : 1;
           const light = v.light || { from: { time: "day", dim: 1 }, to: { time: "day", dim: 1 } };
-          applyLight(scene, timeOfDay(light.from.time, light.to.time, lx, { fromDim: light.from.dim, toDim: light.to.dim }));
+          const state = timeOfDay(light.from.time, light.to.time, lx, { fromDim: light.from.dim, toDim: light.to.dim });
+          applyLight(scene, state);
           renderer.info.reset();
           renderer.setRenderTarget(null);
+          renderer.render(scene, view);
           if (fill) {
-            renderer.setClearColor(fillColor.set(fill), 1);
-            renderer.clear();
-          } else {
-            renderer.render(scene, view);
+            // the near surface: covers the frame while |s| <= 1, its edges show for PASS_EDGE more on each side
+            pass.set((u - 0.5) * tr.dur / FILL, fill);
+            applyLight(pass.scene, state);
+            renderer.autoClear = false;
+            renderer.clearDepth();
+            renderer.render(pass.scene, pass.camera);
+            renderer.autoClear = true;
           }
           slot.kit.draw(time - v.t, camera);
           if (view !== camera) {
@@ -182,6 +188,7 @@
               throw new Error("toon3d: vignette " + VIGNETTES[k].id + ": " + error.message);
             }
           }
+          await renderer.compileAsync(pass.scene, pass.camera);
           ready = true;
           renderAt(0);
           const pixel = new Uint8Array(4);

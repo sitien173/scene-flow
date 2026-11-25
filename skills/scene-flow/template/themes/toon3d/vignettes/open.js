@@ -6,7 +6,7 @@ import { fridge } from "./fridge/fridge.js";
 import { food } from "./food/food.js";
 
 export function kitchenWorld(kit) {
-  const scene = kit.stage({ size: 40 });
+  const scene = kit.stage({ yard: 11 });
   const room = kitchen(kit, {});
   scene.add(room.group);
   const box = fridge(kit, {});
