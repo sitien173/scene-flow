@@ -236,6 +236,46 @@ Phong cách chỉ quyết định màu, ánh sáng, góc máy và chuyển độ
 
 [Hướng dẫn sử dụng](USER-GUIDE.md) giải thích chi tiết từng bước: các cách có giọng đọc, góp ý, đăng bài và xử lý sự cố. Hướng dẫn hiện chỉ có bản tiếng Anh.
 
+### Prompt mẫu trọn gói
+
+Muốn Claude làm cả quy trình trong một lần thì ghi đủ yêu cầu ngay từ đầu. Claude vẫn dừng ở từng bước để bạn duyệt, và hỏi lại những gì prompt còn thiếu, ví dụ phong cách hoặc giọng đọc.
+
+**Video TikTok từ kịch bản có sẵn, khung 9:16**
+
+```text
+Tạo video tiktok dựa theo kịch bản sau:
+<dán kịch bản ở bất kỳ dạng nào: transcript, mỗi câu một dòng, hoặc một đoạn liền>
+Yêu cầu:
+1. Phải có logo của các công cụ xuất hiện trong video nếu có.
+2. Sử dụng hình ảnh thực tế tham khảo trên internet. Dùng công cụ tạo hình ảnh hoặc video nếu cần thiết.
+3. Hạn chế chữ, dùng video và hình ảnh để giải thích.
+4. Định dạng video 9:16.
+```
+
+**Video YouTube dài, khung 16:9**
+
+```text
+Làm video YouTube khoảng 10 phút về <chủ đề>, định dạng 16:9, phong cách cleanui.
+Chia kịch bản thành 4 đến 5 chương, mỗi chương mở bằng một tiêu đề.
+Nguồn: <link>. Dùng giọng AI miễn phí.
+```
+
+**Video với giọng tự thu**
+
+```text
+Tạo video stickman 9:16 từ kịch bản sau:
+<dán kịch bản>
+File giọng đọc: recordings/voice.wav
+Giữ hình đơn giản, mỗi câu một hành động của nhân vật.
+```
+
+**Bắt đầu từ một ý tưởng**
+
+```text
+Tôi muốn làm video 60 giây về <ý tưởng>, người xem là <đối tượng>.
+Tìm góc kể hay nhất, viết kịch bản, kiểm chứng thông tin, rồi dựng video neon3d 9:16 với giọng Vibi.
+```
+
 ## Lệnh
 
 Trong Claude Code, gõ các lệnh sau để chạy từng bước:
