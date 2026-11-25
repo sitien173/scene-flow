@@ -96,7 +96,7 @@ Then choose the structure the story needs. Do not force one formula:
   - `[calm]` for low, slow, weighty delivery.
   On `eleven_v3`, `tts.py` sends `[tense]` and `[calm]` as audio tags and drops `[normal]`; VieNeu-TTS ignores all three. Alignment and captions never see them.
 - For a dramatic silence, put `[pause:0.6s]` alone on the line after the sentence. It replaces the normal gap between the two sentences for every voice source.
-- After the last sentence, record the structure for the storyboard, every line starting with `-`: the format, the core promise, and one line per beat. Mark the payoff sentence. Never write `->` in this section, because `scriptmd.py` reads a `-` line with `->` as a respelling.
+- After the last sentence, record the structure for the storyboard, every line starting with `-`: the format, the core promise, and one line per beat. Mark the payoff sentence.
 
   ```text
   # Cấu trúc
