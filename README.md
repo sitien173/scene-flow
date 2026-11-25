@@ -252,6 +252,8 @@ Yêu cầu:
 4. Định dạng video 9:16.
 ```
 
+Khi dùng hình ảnh lấy từ internet, ghi credit tác giả ngay trên hình, hoặc đưa ảnh vào dưới dạng snapshot của trang nguồn để người xem thấy nguồn. Ưu tiên ảnh có giấy phép cho phép dùng lại, vì ghi credit không thay cho quyền sử dụng.
+
 **Video YouTube dài, khung 16:9**
 
 ```text

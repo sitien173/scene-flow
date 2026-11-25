@@ -287,6 +287,8 @@ Requirements:
 4. Use the 9:16 format.
 ```
 
+When you use images from the internet, credit the author on screen, or show the image as a snapshot of its source page so viewers see where it came from. Prefer images whose license allows reuse, because a credit does not replace permission.
+
 **Long YouTube video, 16:9**
 
 ```text
