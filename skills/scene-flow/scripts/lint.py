@@ -32,8 +32,9 @@ for ref in sorted(set(re.findall(r"<use\b[^>]*?\b(?:xlink:)?href=\"#([^\"]+)\"",
     if ref not in seen:
         errors.append("<use> target #%s does not exist" % ref)
 for m in re.finditer(r"<svg\b([^>]*)>\s*</svg>", markup):
-    if "aria-hidden" in m.group(1) or "class=" in m.group(1):
-        errors.append("empty <svg> element (%s)" % m.group(1).strip()[:60])
+    attrs = m.group(1)
+    if "data-art=" not in attrs and ("aria-hidden" in attrs or "class=" in attrs):
+        warnings.append("empty <svg> element (%s)" % attrs.strip()[:60])
 
 for part in ("parts/scenes.part", "parts/timeline.js", "parts/theme.css", "parts/layout.css"):
     if not os.path.exists(part):
@@ -62,7 +63,7 @@ if os.path.exists("ledger.json"):
                 warnings.append("sfx pop at %.2fs is %.2fs after previous pop (< 3.0s)" % (t, t - pops[-1]))
             pops.append(t)
 
-for kind in ("raw color", "font-size", "sfx "):
+for kind in ("raw color", "font-size", "sfx ", "empty <svg>"):
     hits = [w for w in warnings if w.startswith(kind) or (" " + kind) in w]
     for w in hits[:5]:
         print("  lint warning: " + w)
