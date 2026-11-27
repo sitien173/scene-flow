@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.0](https://github.com/sitien173/scene-flow/compare/v0.8.5...v0.9.0) (2026-11-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* the freesound skill is removed. Use media-use with Openverse for sounds outside the house set.
+
+### Features
+
+* replace freesound with Openverse, bundle real-sfx, keep skills in plugin scope ([#68](https://github.com/sitien173/scene-flow/issues/68)) ([570fd83](https://github.com/sitien173/scene-flow/commit/570fd83e04bccff5df8432f2ce964af62e3aac6f))
+
 ## [0.8.5](https://github.com/sitien173/scene-flow/compare/v0.8.4...v0.8.5) (2026-11-26)
 
 
