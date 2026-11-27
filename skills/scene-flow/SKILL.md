@@ -37,7 +37,8 @@ Read the reference before the step. In Claude Code, delegate to the listed sub-a
 | Plan scenes and visuals | [style.md §3 to §6](references/style.md), theme guide | sub-agent `storyboard` |
 | Align voice to script | [alignment.md](references/alignment.md) | none |
 | Get stock, images, icons, cutouts | [style.md §5](references/style.md#5-real-media) | skill `media-use` |
-| Add a sound outside the house set | [audio-mix.md](references/audio-mix.md#sounds-outside-the-house-set-freesound) | skill `freesound` |
+| Add a sound outside the house set | [audio-mix.md](references/audio-mix.md#sounds-outside-the-house-set-openverse) | skill `media-use` |
+| Find each moment in a render and place a real recorded sound effect on its exact frame | [audio-mix.md](references/audio-mix.md#real-recorded-sounds-on-each-moment-real-sfx) | skill `real-sfx` |
 | Compose scenes in `parts/` | theme guide, [traps.md](references/traps.md) | skills `hyperframes` and `motion-doctrine`, which routes to `cut-the-curve`, `seam-craft`, `oversized-cursor` |
 | Build or reuse a 3D character or object for neon3d or toon3d | theme guide, "Models" section: [neon3d.md](references/themes/neon3d.md), [toon3d.md](references/themes/toon3d.md) | sub-agent `model-builder`, which uses skill `3dviz-pro-max` |
 | Compose 3D vignettes for neon3d or toon3d | theme guide, [traps.md](references/traps.md) | sub-agent `scene-composer` |

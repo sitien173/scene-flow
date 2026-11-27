@@ -298,7 +298,7 @@ character and is not cloned.
 
 ## Sound map
 
-Sounds come from the house set in `assets/audio/` only. No Freesound clips are used.
+Sounds come from the house set in `assets/audio/` only. No Openverse clips are used.
 
 | Sound | Use | Level |
 |---|---|---|

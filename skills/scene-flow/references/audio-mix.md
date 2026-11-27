@@ -54,29 +54,27 @@ Every ledger row gets a swoosh unless the row sets `"swoosh": false`. Cleanui se
 fade seams, so a swoosh plays only on its hard cuts. The rule is in
 [themes/cleanui.md](themes/cleanui.md#theme-rule-swoosh-only-on-hard-cuts).
 
-## Sounds outside the house set: Freesound
+## Sounds outside the house set: Openverse
 
-When no house cue fits a moment (glass breaking, a crowd, a door, a different bed), search
-Freesound through the bundled `freesound` skill. Its CLI needs `FREESOUND_API_KEY` in the
-environment or in `~/.config/scene-flow/.env` (mode 600, shared with Postiz); the author applies for the key at
-https://freesound.org/apiv2/apply/ and sets it outside the chat. Read the `freesound` skill's
-rules before the first call.
+When no house cue fits a moment (glass breaking, a crowd, a door), search
+Openverse through the bundled `media-use` skill. Openverse needs no account or key. Anonymous use
+allows 20 searches a minute and 200 a day. Read `media-use`'s `audio/references/sfx.md` and
+`references/resolve.md` before the first call.
 
-House license rule: **CC0 and CC BY only**. `--commercial-safe` filters exactly those two.
-Freesound's free API terms cover non-commercial use; that is separate from each sound's license,
-so tell the author once when the channel earns money.
+House license rule: **CC0 and CC BY only**. media-use accepts only those two from Openverse.
+media-use lists HeyGen before Openverse when the author is signed in to HeyGen, and falls back to its
+bundled library when Openverse is offline or rate limited.
 
 ```bash
-FS="<freesound skill>/scripts/freesound.js"
-node "$FS" search "glass break" --commercial-safe --duration-max 3 --limit 10
-node "$FS" sound 123456                                   # license, creator, URL, gen_ai_preference
-node "$FS" download-preview 123456 --quality hq --format mp3 --output assets/audio/freesound
-#   prints the plan only; add --yes after the author approves that sound
+npx hyperframes media-use resolve --type sfx --intent "glass break" --candidates --project .   # reuse first
+npx hyperframes media-use resolve --type sfx --intent "glass break" --project . --json
+#   → .media/audio/sfx/sfx_001.mp3
 ```
 
-The HQ MP3 preview is enough for a short; originals need an OAuth token. Every download
-updates `assets/audio/freesound/ATTRIBUTION.md` and `attribution.json`: keep both with the
-project.
+Name the sound concretely (`glass shatter`, not `dramatic sound`). On `media-use: low-confidence
+match`, listen first or resolve again with other words. Show the author the sound and its license
+before you place it. Each CC BY download is credited in `.media/audio/sfx/CREDITS.md`: keep it with
+the project.
 
 Then place it like a house cue:
 
@@ -87,9 +85,16 @@ Then place it like a house cue:
 3. In `scripts/add-sfx.py` add `DURATION["<name>"] = <seconds>` and a row
    `(t, "<name>", gain)` to `EXTRA`.
 
-**Credit.** A CC BY sound must be credited where viewers see it: put
-`node "$FS" attribution <id> ... --format text` into the post caption (`caption` in
-`postiz.json` when publishing through Postiz). CC0 needs no credit; keep its record anyway.
+**Credit.** A CC BY sound must be credited where viewers see it: put its line from
+`.media/audio/sfx/CREDITS.md` into the post caption (`caption` in `postiz.json` when publishing
+through Postiz). CC0 needs no credit; keep its record anyway.
+
+## Real recorded sounds on each moment: real-sfx
+
+For a full sound-design pass, or for moments the house set does not cover, use the bundled `real-sfx` skill. It
+finds the moments in the render or the HyperFrames project, places real recordings on the exact frame, and returns a
+new MP4 and a separate SFX track. Its state lives in `~/.config/scene-flow/real-sfx/`. When its library lacks a kind,
+it takes the sound from Openverse through `media-use`. Read its `references/scene-flow.md` first.
 
 ## Levels (older recorded-voice projects)
 

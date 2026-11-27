@@ -93,7 +93,7 @@ Select one of four audio sources:
 - URLs of public web pages to capture.
 - Brand logo image and slogan for the end card.
 - Mascot video (optional, if you have one; no mascot ships with the skill): your own transparent `.webm` clip for the opening hook.
-- Extra sound effects or music from Freesound. Apply for a free API key at https://freesound.org/apiv2/apply/ and add the line `FREESOUND_API_KEY=<key>` to `~/.config/scene-flow/.env`, the same file the Postiz key goes in, and run `chmod 600` on it. Never paste the key into the chat. Claude proposes CC0 or CC BY sounds and downloads one only after you approve it. CC BY sounds need a credit line in the post caption.
+- Extra sound effects from Openverse. No account or key is needed. Claude uses only CC0 or CC BY sounds and places one only after you approve it. CC BY sounds need a credit line in the post caption.
 
 ## 3. Creating a Video Project
 
@@ -181,7 +181,7 @@ This section is optional. The script uploads a finished render to your own Posti
 1. **Connect the channels.** In your Postiz instance, connect the TikTok, Instagram, and YouTube accounts you want to post to.
 2. **Create an API key.** In Postiz, go to **Settings → Developers → Public API** and create a key.
 3. **Save the address and key.** `POSTIZ_URL` is the base address of your Postiz instance. Use `https`; plain `http` is accepted only for `localhost` and `127.0.0.1`. The address must not contain a username or password. The script adds the `/public/v1` paths itself.
-   Add both to `~/.config/scene-flow/.env`, the file that also holds your Freesound key, and make the file readable only by you. The script refuses the file otherwise. The commands below append, so an existing Freesound line stays.
+   Add both to `~/.config/scene-flow/.env`, and make the file readable only by you. The script refuses the file otherwise. The commands below append, so existing lines stay.
    ```bash
    mkdir -p ~/.config/scene-flow
    cat >> ~/.config/scene-flow/.env <<'EOF'

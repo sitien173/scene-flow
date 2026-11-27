@@ -1,0 +1,66 @@
+# real-sfx in scene-flow
+
+scene-flow ships real-sfx as a plugin skill. Claude Code names it `scene-flow:real-sfx`. Do not copy it to
+`~/.claude/skills`: a second copy there would shadow or duplicate the plugin's copy.
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Scripts, references, the uisfx pack | the skill folder inside the plugin. Read-only: a plugin update replaces it |
+| `config.json`, `library_index.json`, `taste.json`, `taste_ratings.json`, `kind_map.json`, `styles/`, embeddings, `listening_log.json`, `ambience_steady.json` | `~/.config/scene-flow/real-sfx/` |
+| `venv/`, `models/` (`listen.py install`), `venv-audiolm/` (`hear.py install`) | `~/.config/scene-flow/real-sfx/` |
+| Working files of one video | the video project: `work/`, `result/` |
+
+The `REAL_SFX_*` variables still override each path. The selftest uses them.
+
+## First run
+
+```bash
+RS="<real-sfx skill folder>/scripts"
+python "$RS/setup.py" init --uisfx          # writes ~/.config/scene-flow/real-sfx/config.json; uisfx is already bundled
+python "$RS/setup.py" check
+```
+
+Add the author's own libraries with `setup.py add-library NAME PATH --index` (README, "Add your sounds").
+
+## Fill a missing kind from Openverse
+
+real-sfx never synthesizes. When the plan leaves a moment quiet because no library sound fits, fetch a real recording
+from Openverse with the bundled `media-use` skill, then add it to a shared fallback library.
+
+1. Plan the cues and read which kinds stay quiet:
+   `python "$RS/mix.py" work/cues.json --out result/film_sfx.mp4 --plan`.
+2. Ask the author before the first download. Name `media-use` and Openverse, as `references/handoff.md` requires.
+3. For each missing kind, resolve one sound from the video project:
+   ```bash
+   npx hyperframes media-use resolve --type sfx --intent "glass shatter" --project . --json
+   ```
+   Name the sound concretely. Keep the result only when `source` is `openverse` and `license` is `cc0` or `by`.
+   A `local` result comes from media-use's bundled fallback set: do not add it to the library.
+4. Copy the file into the shared folder, under a folder named for the kind, so the index can read the kind from the
+   path:
+   ```bash
+   LIB=~/.config/scene-flow/real-sfx/openverse
+   mkdir -p "$LIB/glass"
+   cp .media/audio/sfx/sfx_001.mp3 "$LIB/glass/glass-shatter-openverse.mp3"
+   ```
+5. Copy the sound's line from `.media/audio/sfx/CREDITS.md` into `$LIB/CREDITS.md`. A CC BY sound needs that line in
+   the post caption of every video that uses it.
+6. Register the folder once, then index it:
+   ```bash
+   python "$RS/setup.py" add-library openverse ~/.config/scene-flow/real-sfx/openverse --tier extra --index
+   python "$RS/build_index.py"               # after later additions
+   ```
+7. Run `from_cues.py` and `mix.py` again.
+
+`--tier extra` keeps the author's own main library first. Openverse anonymous use allows 20 searches a minute and 200
+a day.
+
+## With the scene-flow mix
+
+scene-flow places its house sounds with `scripts/add-sfx.py`. Use real-sfx for a full sound-design pass on a render,
+or for moments the house set does not cover. Do not give one moment a house sound and a real-sfx sound.
+
+For sounds that must survive a re-render, follow `references/handoff.md`, "The source was made in HyperFrames",
+option 2.

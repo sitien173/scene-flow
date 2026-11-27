@@ -308,7 +308,7 @@ Claude lưu lại góp ý của bạn để không lặp lại lỗi cũ. Sở t
 
 ## Giấy phép
 
-Mã nguồn và tài liệu dùng giấy phép [Apache-2.0](LICENSE), xem thêm [NOTICE](NOTICE). Font dùng SIL Open Font License, icon lấy từ [Lucide](https://lucide.dev), logo thuộc về chủ sở hữu. Kiểm tra giấy phép của âm thanh và video nền trong [SOURCES.md](skills/scene-flow/assets/SOURCES.md) trước khi dùng cho mục đích thương mại. Âm thanh tải từ Freesound là CC0 hoặc CC BY; với CC BY, hãy ghi nguồn trong bài đăng.
+Mã nguồn và tài liệu dùng giấy phép [Apache-2.0](LICENSE), xem thêm [NOTICE](NOTICE). Font dùng SIL Open Font License, icon lấy từ [Lucide](https://lucide.dev), logo thuộc về chủ sở hữu. Kiểm tra giấy phép của âm thanh và video nền trong [SOURCES.md](skills/scene-flow/assets/SOURCES.md) trước khi dùng cho mục đích thương mại. Âm thanh tải từ Openverse là CC0 hoặc CC BY; với CC BY, hãy ghi nguồn trong bài đăng.
 
 ## Đóng góp
 
