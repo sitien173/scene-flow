@@ -367,12 +367,12 @@ these rows are the numbers behind it.
 |---|---|---|
 | 1080 x 1920; 1920 x 1080 with `--format 16x9` | The page, canvas, and stage renderer size; the kit's `kit.W` and `kit.H`. Without a page the kit uses 1080 x 1920. | `theme.css`, `16x9/layout.css`, `build.py` `@@width@@` and `@@height@@`, `kit/frame.js`; `tests/toon3d-build-test.py` checks the 16:9 page |
 | 30 fps | `kit.frames(n)` is `n / 30` seconds; the ledger `fps`. | `kit/motion.js` `FPS`, `build.py` ledger |
-| Caption band at top: 179 px, height 108 px, left: 24 px and right: 24 px | The 9:16 caption line. | `theme.css` `.kc` |
-| Captions 80 px / 800; one line of 3 to 5 words, at most 22 characters; 0.10 s gap between lines; hard cut; read words stay lit | The 9:16 caption type and grouping. | `theme.css` `.kin`; `karaoke.py` `THEME_SETTINGS["toon3d"]` |
+| Caption band at top: 288 px, height 108 px, left: 192 px and right: 192 px | The 9:16 caption line, inside the safe zone at x 192 to 888. | `theme.css` `.kc` |
+| Captions 80 px / 800; one line of 3 to 5 words, at most 15 characters; 0.10 s gap between lines; hard cut; read words stay lit | The 9:16 caption type and grouping. | `theme.css` `.kin`; `karaoke.py` `THEME_SETTINGS["toon3d"]` |
 | Subtitles 44 px / 600 at bottom: 56 px, inside left: 160 px and right: 160 px; the line sits at y 960 to 1024 | The 16:9 subtitle line, white on a dark box, no word lighting. | `16x9/layout.css` `.kc` and `.kin`; `karaoke.py` 16x9 path; style.md §10 |
 | 9:16 safe zone: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens | Every word and key item stays inside it; outside it goes only texture or decoration. | `npm run check`, `outside_safe_zone`; the hyperframes skill's `references/types/vertical.md`, "The platform's own UI" |
 | 16:9 safe area x 160 to 1760, y 80 to 900 | Where subjects and overlays stay in 16:9. | style.md section 10; no automated check, so check it on the contact sheet |
-| Pill zone y 362 to 864 in 9:16, y 80 to 860 in 16:9 | The kit clamps each pill centre so the pill stays in this band, clear of the captions or subtitles. | `kit/overlay.js` `ZONE` |
+| Pill zone y 471 to 864 in 9:16, y 80 to 860 in 16:9 | The kit clamps each pill centre so the pill stays in this band, clear of the captions or subtitles. | `kit/overlay.js` `ZONE` |
 | Pill 120 px high, at most 994 px wide, 43 px from the frame edge; pill text 62 px / 800 | The callout pill box; longer text ends in an ellipsis. | `kit/overlay.js` `PILL_H`, `MAX_W`, `MARGIN`; `theme.css` `.tv-pill` |
 | Type floors 104 px / 800 for big text, 62 px / 800 for a key label or number, 44 px / 600 for a body line | style.md §3 floors the theme relies on. Card titles are 62 px, card bodies 56 px. | style.md §3; `theme.css` `.tv-pill`, `.tv-card-h`, `.tv-card-b`; `bigText` and `label` `size` defaults. No check rejects a smaller `size`. |
 | `callout({ text, anchor, at = 0, hold = 1.5, gap = 230, place = null, dx = 0 })` | Pill `gap` px above the anchor; `place: { x, y }` fixes the pill centre. | `kit/overlay.js` |

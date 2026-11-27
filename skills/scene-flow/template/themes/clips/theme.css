@@ -14,9 +14,9 @@
       .shot { position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; }
 
       /* captions over footage: white words with a dark halo (karaoke.py), the word being read turns accent.
-         Top band y 170 to 330, from build.py CLEANUI_BANDS; a scene may set "band": "mid" (y 980). */
+         Top band y 290 to 450, x 192 to 888, from build.py CLEANUI_BANDS; a scene may set "band": "mid" (y 980, x 120 to 780). */
       #kara { position:absolute; z-index:21; inset:0; pointer-events:none; }
-      .kc { position:absolute; left:72px; right:72px; top:170px; height:160px; line-height:1.25; text-align:center; }
+      .kc { position:absolute; left:192px; right:192px; top:290px; height:160px; line-height:1.25; text-align:center; }
       .kin { display:block; color:var(--caption-unlit); font-size:50px; font-weight:800; line-height:1.25; white-space:nowrap; opacity:0; }
       .kw { position:relative; display:inline-block; padding:0 6px; margin:0; }
       .kb { position:relative; color:var(--caption-unlit); }

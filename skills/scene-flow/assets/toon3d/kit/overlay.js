@@ -6,7 +6,7 @@ import { clamp01, ease, overshoot, progress, frames } from "./motion.js";
 import { W, H } from "./frame.js";
 
 const MARGIN = 43;               // pills keep 43 px from the frame edge
-const ZONE = H > W ? [362, 864] : [80, 860];   // pills sit between these y, clear of the caption band above or the subtitles below
+const ZONE = H > W ? [471, 864] : [80, 860];   // pills sit between these y, clear of the caption band above or the subtitles below
 const PILL_H = 120;              // outer height at 62 px text (measured 87 px at 45 px, scaled by 62/45)
 const MAX_W = 994;
 const p = new THREE.Vector3();

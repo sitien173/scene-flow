@@ -166,9 +166,9 @@ calls, and fails the build on a match. The kit draws each slot once at load, and
 | 1080 x 1920 | the 9:16 frame | `theme.css` `html, body, #root`; style.md §10 |
 | 1920 x 1080 | the 16:9 frame | `16x9/layout.css`; `stickman-build-test.py` `test_page_is_1920x1080_with_plain_subtitles` |
 | `band`: `top` or `mid`, default `top` | 9:16 caption band per scene | `build.py` `resolve_cleanui` |
-| `top` = y 170, `mid` = y 980 | the caption box's top edge in each band, set at each scene start | `build.py` `CLEANUI_BANDS`, the `BANDS` block of `timeline.js` |
-| caption box: left 72 px, right 72 px, 160 px high | 9:16 caption area | `theme.css` `.kc` |
-| caption 54 px / 700, at most 6 words or 40 characters a window | 9:16 caption type and length; above the style.md §3 body floor of 44 px / 600 | `theme.css` `.kin`; `karaoke.py` `THEME_SETTINGS["stickman"]` |
+| `top` = y 290, left 192 px, right 192 px; `mid` = y 980, left 120 px, right 300 px | the caption box's top edge and sides in each band, set at each scene start; the top box spans x 192 to 888, the mid box x 120 to 780 inside the narrower safe zone below 840 px | `build.py` `CLEANUI_BANDS`, the `BANDS` block of `timeline.js` |
+| caption box: 160 px high | 9:16 caption area | `theme.css` `.kc` |
+| caption 54 px / 700, at most 6 words or 20 characters a window | 9:16 caption type and length; above the style.md §3 body floor of 44 px / 600 | `theme.css` `.kin`; `karaoke.py` `THEME_SETTINGS["stickman"]` |
 | no `band` in 16:9 | 16:9 subtitles always sit at the bottom | `build.py` `resolve_cleanui` rejects a `band` |
 | 9:16 safe zone: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens | Every word and key item stays inside it; outside it goes only texture or decoration. | `npm run check`, `outside_safe_zone`; the hyperframes skill's `references/types/vertical.md`, "The platform's own UI" |
 | x 160 to 1760, y 80 to 900 | 16:9 safe area for drawings; a hand or arm may enter from the frame edge | style.md section 10; no automated check |

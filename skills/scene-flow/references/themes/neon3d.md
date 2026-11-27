@@ -270,7 +270,7 @@ guide is guidance.
 |---|---|---|
 | Frame 1080 x 1920 for `9x16`, 1920 x 1080 for `16x9` | Page, `#root`, canvas, and renderer size. The kit falls back to 1080 x 1920 without a page. | `build.py` `FORMATS`, `theme.css`, `16x9/layout.css`, `kit/frame.js`; `neon3d-build-test.py` `test_page_is_1920x1080_with_plain_subtitles` |
 | Frame margin 24 px | Hero and typed-label rectangles stay at least this far from each frame edge. | `tests/neon3d-check.mjs` `EDGE`, measured on the 9:16 frame |
-| 9:16 caption band: `.kc` at `bottom: 640px` | Hero and labels must not intersect the `#kara .kc` caption rectangle. | `theme.css` `.kc`; `tests/neon3d-check.mjs` |
+| 9:16 caption band: `.kc` at `bottom: 684px`, `left: 120px`, `right: 300px`, one line of at most 22 characters, so the caption stays above y 1248 and inside x 120 to 780 | Hero and labels must not intersect the `#kara .kc` caption rectangle. | `theme.css` `.kc`; `tests/neon3d-check.mjs` |
 | 9:16 watermarks `#watermark-top` and `#watermark-bottom` | Hero and labels must not intersect them. | `theme.css`; `tests/neon3d-check.mjs` |
 | 9:16 safe zone: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens | Every word and key item stays inside it; outside it goes only texture or decoration. | `npm run check`, `outside_safe_zone`; the hyperframes skill's `references/types/vertical.md`, "The platform's own UI" |
 | 16:9 safe zone x 160 to 1760, y 80 to 900 | Subjects and overlays stay inside it. | style.md section 10; no automated check |

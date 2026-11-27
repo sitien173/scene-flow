@@ -17,9 +17,9 @@
         tl.fromTo(s.entry, { filter: "blur(" + s.blur + "px)" }, { filter: "blur(0px)", duration: s.enDur, ease: "power4.out", immediateRender: false }, s.cut);
       });
 
-      /* caption band per scene: y 170 (top) or y 980 (mid), from build.py CLEANUI_BANDS. The band is set at the scene's start time. */
+      /* caption box per scene: top, left and right of the top or mid band, from build.py CLEANUI_BANDS. The band is set at the scene's start time. */
       var BANDS = @@bands@@;
-      BANDS.forEach(function (b) { tl.set(".kc", { top: b[1] }, b[0]); });
+      BANDS.forEach(function (b) { tl.set(".kc", b[1], b[0]); });
 
       /* hook: the man stands, the dark phone pops in on its word, then lights up */
       pop("#hook-phone", @@t:hook-phone@@, 0.5);

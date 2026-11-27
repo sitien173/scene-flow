@@ -105,7 +105,7 @@ Each scene in `scenes.part` is a `div.scene.clip` with id `sc-<id>` and a wrappe
 (`pop`, `show`, `bump`, `tl`). Three tokens come from `build.py`:
 
 - `@@slides@@` holds the blur and fade seams. `timeline.js` adds the blur or opacity tweens for each one.
-- `@@bands@@` holds the caption band per scene, and `timeline.js` sets `.kc` top at each scene start.
+- `@@bands@@` holds the caption band per scene, and `timeline.js` sets the `.kc` top, left, and right at each scene start.
 - `@@media@@` holds the media cards and their start times, and `timeline.js` plays each card's entry.
 
 `timeline.js` must end with the tail pin `tl.set({}, {}, @@end@@);`, because `karaoke.py` requires exactly one.
@@ -262,8 +262,8 @@ Lay out each scene from its content. The sample's inline positions fit the sampl
 
 - Hierarchy: one subject gets the largest area. That is the main mark, tile, card, panel, or media card. Names,
   chips, bursts, and the mascot are smaller and sit around it.
-- Centering: center every visual on the frame's vertical axis, which is also the caption axis. Leave no extra
-  right margin.
+- Centering: center every visual on the frame's vertical axis, which is also the top-band caption axis. Leave no
+  extra right margin. The mid-band caption sits left of that axis, clear of TikTok's action rail; see Contracts.
 - Fill the content band: the main content fills the space between the caption bottom and the footer row, centred
   in that space. Scale cards and tiles up until the widest one nearly reaches the edge of the 9:16 safe zone in
   Contracts. Keep every word and key item inside the safe zone; only texture or decoration goes outside it.
@@ -377,10 +377,10 @@ Values that code or a check enforces, or that the agent must pass exactly. Every
 |---|---|---|
 | 1080 x 1920 | 9:16 frame | `build.py` `FORMATS`; `theme.css` `html, body` and `#root` |
 | 1920 x 1080 | 16:9 frame | `build.py` `FORMATS`; `layout.css`; `cleanui-build-test.py` `test_page_is_1920x1080_with_plain_subtitles` |
-| `band` `top`: y 170 | Top edge of the caption box in the top band | `build.py` `CLEANUI_BANDS`; `theme.css` `.kc` |
-| `band` `mid`: y 980 | Top edge of the caption box in the mid band; the default for a media scene | `build.py` `CLEANUI_BANDS`; `cleanui-build-test.py` `test_media_video_card` |
-| 160 px high, left 72 px, right 72 px | The 9:16 caption box `.kc`, centred on x 540. The top band ends at y 330. | `theme.css` `.kc` |
-| `maxu` 6, `maxc` 40 | Caption units and characters per line in 9:16 | `karaoke.py` cleanui settings |
+| `band` `top`: y 290, left 192 px, right 192 px | Caption box in the top band: y 290 to 450, x 192 to 888, centred on x 540 | `build.py` `CLEANUI_BANDS`; `theme.css` `.kc` |
+| `band` `mid`: y 980, left 120 px, right 300 px | Caption box in the mid band: y 980 to 1140, x 120 to 780, inside the narrower safe zone below 840 px; the default for a media scene | `build.py` `CLEANUI_BANDS`; `cleanui-build-test.py` `test_media_video_card` |
+| 160 px high | The 9:16 caption box `.kc`; `timeline.js` sets its top, left, and right from the band at each scene start | `theme.css` `.kc`; `timeline.js` `BANDS` |
+| `maxu` 6, `maxc` 20 | Caption units and characters per line in 9:16 | `karaoke.py` cleanui settings |
 | 9:16 safe zone: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens | Every word and key item stays inside it; outside it goes only texture or decoration. | `npm run check`, `outside_safe_zone`; the hyperframes skill's `references/types/vertical.md`, "The platform's own UI" |
 | x 160 to 1760, y 80 to 900, centred on x = 960 | 16:9 safe zone | style.md section 10; no automated check |
 | y 960 to 1024, bottom 56 px, 44 px text, at most 56 characters | 16:9 subtitle line: one plain line, no word lighting | style.md section 10; `karaoke.py` `SUBTITLES`; `layout.css` `.kc` and `.kin` |
@@ -441,7 +441,5 @@ Facts from the build are above. These items are open or differ from the SPEC:
 - Voice-under-music level in LUFS. The reference level is not measured, so the 12 dB setting is a proposal.
 - Fade curve. The dissolve is an opacity tween with the eases in `timeline.js`. It is not a measured curve.
 - Dot pitch. The reference pitch was read from one frame and is not confirmed.
-- Safe areas. The top caption band from `build.py` sits above the top edge of the 9:16 safe zone in Contracts, so
-  `npm run check` may warn `outside_safe_zone` on top-band captions. The band is unchanged; the author should decide.
 - Text review: the sample no longer repeats captions as headlines. The author should confirm this in the
   preview before the first real video.

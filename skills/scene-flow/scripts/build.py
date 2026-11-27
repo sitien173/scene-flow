@@ -393,14 +393,15 @@ if VIGNETTED:
 # recorded time of its anchor word, with its `in` kind. A beat is a named anchor word the timeline reads as @@t:name@@;
 # it is named <scene>-<what> and must sit inside its scene. Beat sounds go to the ledger as cues (add-sfx.py).
 # in kind -> seam: a slide goes left (blurred), a fade dissolves (blur-free opacity), a cut is hard (type "hard": visibility only).
-# A band is where the caption sits: "top" is y 170, "mid" is y 980 (between a tile above and a panel below).
+# A band is where the caption box sits, inside the 9:16 safe zone: "top" is y 290, x 192 to 888, centred;
+# "mid" is y 980 (between a tile above and a panel below), x 120 to 780, because the safe zone ends at x 780 below y 840.
 # A 16:9 frame has no bands; its subtitles always sit at the bottom.
 CLEANUI_IN = {
     "slide": {"kind": "slide", "axis": "x", "dir": -1, "exit": 0.20, "dur": 0.47, "swoosh": False, "blur": 8, "technique": "slide left, blur"},
     "fade": {"kind": "fade", "axis": "x", "dir": -1, "exit": 0.23, "dur": 0.27, "swoosh": False, "blur": 0, "technique": "dissolve"},
     "cut": {"kind": "cut", "axis": "x", "dir": -1, "swoosh": True, "blur": 0, "technique": "hard cut"},
 }
-CLEANUI_BANDS = {"top": 170, "mid": 980}
+CLEANUI_BANDS = {"top": {"top": 290, "left": 192, "right": 192}, "mid": {"top": 980, "left": 120, "right": 300}}
 
 
 def cues_error(problem, detail):

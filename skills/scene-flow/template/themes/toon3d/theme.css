@@ -45,10 +45,10 @@
       #watermark-top { top:312px; left:42px; }
       #watermark-bottom { right:42px; bottom:48px; }
 
-      /* captions: top band, cap centre y 232, baseline y 261; Be Vietnam Pro 800 80 px; 3 px white outline and a soft
+      /* captions: top band, cap centre y 341, baseline y 370; Be Vietnam Pro 800 80 px; 3 px white outline and a soft
          white glow (karaoke.py sets the glow); unread words grey, read words ink, keys red; one line, hard cuts */
       #kara { position:absolute; z-index:21; inset:0; pointer-events:none; }
-      .kc { position:absolute; left:24px; right:24px; top:179px; height:108px; text-align:center; }
+      .kc { position:absolute; left:192px; right:192px; top:288px; height:108px; text-align:center; }
       .kin { display:block; color:var(--caption-unlit); font-size:80px; font-weight:800; line-height:108px; text-transform:none; white-space:nowrap; opacity:0; }
       .kw { position:relative; display:inline-block; padding:0 4px; margin:0 -2px; }
       .kb { position:relative; color:var(--caption-unlit); -webkit-text-stroke:6px #FFFFFF; paint-order:stroke fill;
