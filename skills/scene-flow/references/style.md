@@ -13,6 +13,12 @@ Rules live in three tiers. When two tiers disagree, the more specific one wins.
 
 Never write an author's feedback into this file. Record it as [SKILL.md](../SKILL.md#recording-feedback) describes.
 
+Theme guides teach a theme's look, motion grammar and composition, so each video lays out its scenes for its own
+content. Exact values live in code: `template/themes/<theme>/theme.css`, its `16x9/layout.css`, `stage.part` and
+`timeline.js`, the kit under `assets/<theme>/` when the theme has one, and `scripts/build.py`. Use them through
+class names, tokens and kit functions. Each guide lists the values that code or a check enforces in its Contracts
+section. The numbers in this file are floors and safe areas for every theme, not a layout.
+
 ---
 
 ## 1. Workflow
@@ -46,8 +52,8 @@ the same time; see [§10](#10-formats). Then read the selected guide in [themes/
 
 ## 2. Bookends
 
-The bookends are part of the template. Each theme ships its end card in
-`template/themes/<theme>/timeline.js`. Use the selected theme's brand inputs; its
+The bookends are part of the template. Each theme ships its end card, the `ec` scene, in
+`template/themes/<theme>/scenes.part`, styled by its `theme.css`. Use the selected theme's brand inputs; its
 guide lists the bundled mark and defaults.
 
 No mascot ships. The author may supply a transparent `.webm`; its size and placement are author
@@ -81,6 +87,9 @@ voice. Transcribe them as spoken; never correct them.
 
 Anything below 40px reads as a mistake on a phone.
 
+These are floors, not a layout. Each theme's exact sizes live in its `theme.css` and its guide's Contracts
+section. Size and place each element for the scene's content, never below these minimums.
+
 ---
 
 ## 4. What each scene needs
@@ -102,8 +111,8 @@ avatar on every answer panel, beside a file type the scene is about.
 **The opening is a picture, not a title.** The first five seconds decide the view. They need the
 product logo, one picture that states the promise, and something moving. The captions already
 carry the words; the opening's own text is a small series pill plus at most one or two words
-inside the picture, such as a price on a tag. The selected theme guide gives the opening
-recipe. Before handing it over:
+inside the picture, such as a price on a tag. The selected theme guide describes how its
+opening looks and moves. Before handing it over:
 - **Nothing covers the logo, at any moment.** Snapshot the hook at 5 to 8 times. Product footage
   zooms and pans, so a spot that is clear at 1 s can sit on the logo at 4 s.
 - **Never crop footage that zooms.** A crop tuned to the wide phase cuts the zoomed one off at
@@ -153,9 +162,9 @@ screen recordings beat any simulation. When one arrives, delete the mock-up it r
   through more than one position. Step through it at 0.05 s before trusting a blur box.
 
 **Capture public pages with `npx hyperframes capture <url>`**, not the browser pane, whose
-~800px viewport scales up blurry. `capture` writes 1920×1080 PNGs. Crop to the two sentences
-that carry the claim, at a width that lands near 1:1 in the frame. A whole help page shrunk to
-888px proves a document exists and lets nobody read it.
+small viewport scales up blurry. `capture` shoots the page in a 1920-wide viewport. Crop to the two
+sentences that carry the claim, at a width that lands near 1:1 in the frame. A whole help page shrunk
+to fit a card proves a document exists and lets nobody read it.
 
 **Never screenshot the author's own logged-in account.** A Claude or ChatGPT sidebar lists every
 conversation title, and a published video exposes them. Use a public page, a UI simulation, or
@@ -236,7 +245,7 @@ and for a generated picture the full prompt.
 
 | mark | project file | how it renders |
 |---|---|---|
-| OpenAI / ChatGPT | `assets/logos/openai.svg` (its path in `openai-path.txt`, read by build.py) | black on a white tile; `filter:invert(1)` for white |
+| OpenAI / ChatGPT | `assets/logos/openai.svg` (its path in `openai-path.txt`, read by build.py) | black on a white tile; for white, set the path's `fill` |
 | Claude | `assets/logos/claude.svg` | white on a `#D97757` terracotta tile |
 | GitHub | `assets/logos/github-mark.svg` | black on white |
 | Google | `assets/logos/google-g.png` | as-is |
@@ -358,7 +367,7 @@ Each project has one format. `new-project.py --format` sets it once and writes i
 The rest of this file was written for 9:16. The rules below override it for 16:9.
 
 **Safe zone.** Keep the subject and all text in x 160 to 1760 and y 80 to 900. The subtitle line
-sits at y 960 to 1024.
+sits at y 960 to 1024. Each theme's `16x9/layout.css` keeps its parts inside these bounds.
 
 **Subtitles, not karaoke.** `karaoke.py` reads the format from `meta.json`. In 16:9 it writes one
 plain line of white text on a dark box at the bottom, at most 56 characters, with no word lighting.

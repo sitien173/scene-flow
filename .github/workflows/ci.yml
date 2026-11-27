@@ -41,6 +41,9 @@ jobs:
       - name: Agent Skills spec
         run: python3 tests/spec-check.py
 
+      - name: Theme guides teach style, not pixels
+        run: python3 tests/guide-style-check.py
+
       # Tests skills/scene-flow/scripts/postiz.py; ffmpeg and ffprobe come from Install tools.
       - name: Postiz publisher tests
         run: python3 tests/postiz-test.py

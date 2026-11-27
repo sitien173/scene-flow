@@ -40,6 +40,10 @@ tests/                          CI checks; see "Checks"
   `tests/check-bundled.sh` fails on any other change.
 - Never edit version numbers or `CHANGELOG.md`. release-please sets the version in all five
   manifests from Conventional Commit messages.
+- A theme guide in `references/themes/` teaches the look, the motion grammar, and the composition in words.
+  Exact values live in code: `theme.css`, the kit, `build.py`. A guide states a pixel value or a fixed coordinate
+  only in its `## Contracts` table, with the file or check that enforces it. `tests/guide-style-check.py` fails
+  otherwise.
 - There is no default theme. `new-project.py` requires `--theme`, and the agent asks the author.
 - Style rules have three tiers: `references/style.md` holds rules for every author; author
   preferences live in the user's projects folder, never in the plugin; per-video feedback lives
@@ -66,6 +70,7 @@ Run from the repository root. These match CI:
 
 ```bash
 python3 tests/spec-check.py
+python3 tests/guide-style-check.py
 python3 tests/agy-ide-install-test.py
 bash tests/check-versions.sh
 bash tests/check-bundled.sh

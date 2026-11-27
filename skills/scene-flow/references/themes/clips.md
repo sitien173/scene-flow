@@ -1,9 +1,9 @@
 # Clips theme
 
 Clips plays one video clip per scene, full screen, on the voiceover's sentence times. The clips come from outside
-the composition: made by a video model, filmed, or screen-recorded. Captions sit on top with a dark halo. Spoken
-words turn the accent colour, unread words are white. Select it with `--theme clips` when creating a project.
-It supports both formats; see [16:9 layout](#169-layout).
+the composition: made by a video model, filmed, or screen-recorded. Captions sit on top with a dark halo. The word
+being spoken turns the accent colour, the others are white. Select it with `--theme clips` when creating a project.
+It supports both formats; see [Composition](#composition) and [Contracts](#contracts).
 
 Use it for videos whose scenes come from a video model. A prompt pack gives the fixed prompt text for one look;
 see [Prompt packs](#prompt-packs).
@@ -18,6 +18,9 @@ cd "<folder>"
 The project root gets `cues.json`, `look.json`, and the sample `SCRIPT.md`, about a paper airplane. The theme
 ships no assets: put one MP4 per scene in `assets/video/`. The alignment, caption, seam, and sound steps are the
 standard ones in `scripts/make.sh`.
+
+For 16:9, add `--format 16x9`. `new-project.py` then copies `themes/clips/16x9/layout.css` into `parts/`, and
+`build.py` adds it after the theme CSS. Read [style.md §10](../style.md#10-formats) first.
 
 ## `cues.json` and clips
 
@@ -56,7 +59,7 @@ when the narrator says it. Keep text out of the clips themselves; models draw it
 |---|---|
 | `beat` | A name from `beats`. The label appears at that beat's time. |
 | `text` | The label, one line. |
-| `x`, `y` | The label's centre in frame pixels: `x` from 0 to 1080, `y` from 0 to 1920; in 16:9, `x` from 0 to 1920, `y` from 0 to 1080. |
+| `x`, `y` | The label's centre in frame pixels, inside the frame. The ranges are in [Contracts](#contracts). |
 | `arrow` | Optional. `up`, `down`, `left`, or `right` adds a pointer on that side of the label. |
 | `hold` | Optional. Seconds on screen. Default: until the beat's scene ends. |
 
@@ -64,10 +67,8 @@ when the narrator says it. Keep text out of the clips themselves; models draw it
 "callouts": [{"beat": "fix-crease", "text": "Crease", "x": 540, "y": 1100, "arrow": "down", "hold": 1.5}]
 ```
 
-The label is a pill with a `canvas` fill, an `accent` border and pointer, and `on-canvas` text, 46 px bold. It
-rises in on its beat and fades out as its hold ends. It sits below the captions. Keep it clear of the caption band
-and the platform's buttons: `npm run check` reports `outside_safe_zone` for a label too near the frame edge. In
-testing, a label at `y` 1300 got that warning and one at `y` 1100 did not.
+`build.py` writes each label as a `.co` element holding a `.co-pill`, with a `.co-<arrow>` class for the pointer.
+Its look is in [Look](#look), its placement in [Composition](#composition).
 
 | Error | Cause |
 |---|---|
@@ -78,9 +79,10 @@ testing, a label at `y` 1300 got that warning and one at `y` 1100 did not.
 
 ## Scene markup
 
-`parts/scenes.part` holds one `div.scene` per scene with a muted `<video>` filled from `cues.json`. The video is
-scaled with `object-fit: cover`, so a 720x1280 clip fills 1080x1920 and a 16:9 clip is cropped at the sides.
-Clip audio is never played. The end card is `#sc-ec`.
+`parts/scenes.part` holds one `div.scene` per scene. Inside it, the wrapper `#w-<id>` holds a muted `<video>` with the
+classes `clip shot`, filled from `cues.json`. Clip audio is never played. The end card is `#sc-ec`, with `#ec-logo`,
+`#ec-brand`, and `#ec-slogan`. The `#callouts` layer sits above the scenes and `#kara`, the caption layer, above
+the callouts.
 
 ## Generating clips
 
@@ -154,29 +156,75 @@ every frame before making any clip.
 
 ## Look
 
-`look.json` sets `palette.canvas`, `ink`, `unread`, `accent`, the `background`, and `caption.lit` and
-`caption.unlit`. The canvas shows behind a slide or fade and behind the end card. Match it to the clips' page
-colour.
+Footage is the look. Each clip fills the frame edge to edge through `.shot`, which covers the frame and crops the
+clip's centre. The composition adds no surface, frame, or card around a clip. All depth, light, and texture come
+from the clips, so the look of a video is set in its [prompt pack](#prompt-packs), not in CSS.
 
-`palette.on-canvas` is optional and defaults to `ink`. It colours text drawn on the canvas: the end-card brand and
-slogan, and callout labels. The default `ink` is white, so set `on-canvas` to a dark colour on a light canvas.
+`look.json` sets the colours. `build.py` writes each palette role as a CSS variable of the same name.
 
-## 16:9 layout
+| Role | Token | Carries |
+|---|---|---|
+| `palette.canvas` | `--canvas` | The page behind a slide or fade and behind the end card, and the callout pill fill. Match it to the clips' page colour. |
+| `palette.ink` | `--ink` | Body text colour, and the fallback for `on-canvas`. |
+| `palette.unread` | `--unread` | Required by `look.py`. No clips class uses it. |
+| `palette.accent` | `--accent` | The word being spoken, and the callout border and pointer. |
+| `palette.on-canvas` | `--on-canvas` | Optional. Text drawn on the canvas: the end-card brand and slogan, and callout labels. Set it to a dark colour on a light canvas, since the default `ink` is white. |
+| `background` | `#bg` | The page pattern under the scenes. Plain `canvas` by default. |
+| `caption.lit`, `caption.unlit` | `--caption-lit`, `--caption-unlit` | The spoken word and the other caption words. The defaults are `accent` and `ink`. |
 
-`new-project.py ... --theme clips --format 16x9` copies `themes/clips/16x9/layout.css` into `parts/`. `build.py`
-adds it after the theme CSS. Read [style.md §10](../style.md#10-formats) first.
+Shapes. The only drawn shape is the callout: a rounded pill, `.co-pill`, with a heavy accent border, and an
+optional triangular accent pointer, `.co-up`, `.co-down`, `.co-left`, or `.co-right`. The pill stays flat, with no
+shadow.
 
-- Each clip fills 1920 x 1080 with `object-fit: cover`. Use landscape clips, 1280x720 or 1920x1080. A vertical clip
-  loses most of its height. Ask the video model for 16:9.
-- Keep callout labels in x 160 to 1760 and y 80 to 900, clear of the subtitle line at y 960 to 1024.
-- Subtitles replace the captions below: one plain white line on a dark box at the bottom, with no word lighting
-  and no `band`.
-- The end card is centred in the landscape frame.
+Captions. Words are heavy, white, and centred, with a dark halo from `karaoke.py` instead of a panel, so they read
+over any footage. They use `.kc`, `.kin`, `.kw`, and `.kb`. Only the word being spoken is lit; it returns to white
+after it is read. In 16:9, `.kin` becomes one plain white subtitle line on a dark rounded box, with no word lighting.
 
-## Captions
+Type. One family, `--font`: Be Vietnam Pro. Captions, callout labels, and the brand are extra bold. The slogan is
+lighter. All sizes are in `theme.css` and `16x9/layout.css`.
 
-Captions are 50 px, white with a dark halo, so they read over any footage. They sit in the top band unless a scene
-sets `band: "mid"`. Keep important action out of the caption band when writing prompts.
+Density. One clip per scene. On top of it, at most one caption group and a few short callout labels. Nothing else
+is drawn over the footage.
+
+## Motion grammar
+
+The composition has no camera. Camera moves and action live inside each clip and come from the pack's motion
+prompts. The composition adds only the seams between clips, the caption lighting, and the callouts.
+
+| Move | Character | Use it for | Made by |
+|---|---|---|---|
+| Blur slide | The outgoing clip leaves to the left and blurs out fast; the incoming clip arrives and clears from a blur into a soft settle. No swoosh. | The next step in the same story, a steady forward beat. | `"in": "slide"`; `seam-stamp` moves `#w-<id>`, the `SLIDES` block in `timeline.js` adds the blur. |
+| Dissolve | The outgoing clip fades out and the incoming one fades in. Opacity only, no blur, no movement. No swoosh. | A soft change of time or mood, or two clips that share a framing. | `"in": "fade"`; a `hard` ledger row and the `SLIDES` opacity tweens. |
+| Hard cut | Visibility only, no motion, with a swoosh. | A new subject, a turn in the story, or a punch line. The end card always opens this way. | `"in": "cut"`; a `hard` ledger row. |
+| Caption lighting | Each word turns accent when it is spoken and back when the next word starts. Groups change on cue. | Every scene. | `karaoke.py` |
+| Callout entry | The label rises in on its beat and fades out as its hold ends. | Naming a part at the moment the narrator says it. | `callouts` in `cues.json`; the `CALLOUTS` block in `timeline.js`. |
+
+The timings and eases live in `build.py` (`CLEANUI_IN`) and `timeline.js`. Choose a move by its character, not by
+its length. Each hard cut adds a swoosh.
+
+A slide or a dissolve shows the canvas for a moment between the clips, so it works best when the canvas matches
+the clips' page colour.
+
+## Composition
+
+The clip is the hero. It takes the whole frame in every scene. Plan the subject inside the clip, not in CSS:
+the pack's Framing section places it clear of the caption band and the platform's buttons.
+
+- Hierarchy: the clip first, the caption second, a callout third. A callout names one thing; it never explains.
+- Caption band: captions sit in the top band. Set `"band": "mid"` on a scene whose subject fills the top of the frame,
+  and write that clip's prompt so the middle of the frame is quiet. Keep important action out of the band used.
+- Callouts: centre each label on the thing it names, then move it into open footage so it covers no key action.
+  Point the arrow at the thing. Keep labels clear of the caption band, the platform's buttons, and the frame edge,
+  and keep them near the middle of the frame. `npm run check` reports `outside_safe_zone` for a label too near the
+  edge. Use a hold that covers the narrator's phrase, not the whole scene, when several labels follow each other.
+- Labels grow with their text and never wrap, so keep each to one or two words.
+- Clip aspect: `.shot` crops to the frame's aspect from the centre. Ask the video model for the frame's aspect, and
+  keep the subject near the centre of the clip so a crop never cuts it. A 720x1280 clip scales up to fill 9:16, and
+  a 1280x720 or 1920x1080 clip fills 16:9.
+- End card: the house mark, brand, and slogan stack centred on the plain canvas in both formats.
+
+In 16:9, a vertical clip loses most of its height. Use landscape clips. Subtitles replace the captions: one plain
+line at the bottom, with no `band`. Keep callouts in the 16:9 safe zone from [Contracts](#contracts).
 
 ## Sound map
 
@@ -188,6 +236,28 @@ on the `fix-crease` beat. `cues.json` `sfx` is the source of truth. Music is the
 Frames depend only on seek time. HyperFrames seeks each video to the frame for that time, and `sha256` pins the
 clip bytes. `build.py` scans `parts/timeline.js` for the same banned APIs as neon3d's vignettes and fails the
 build on a match. Generation happens before the build, never during render.
+
+## Contracts
+
+Clips has no kit. These are the values that code or a check enforces, or that the agent must pass exactly.
+
+| Value | Meaning | Enforced by |
+|---|---|---|
+| `format` `9x16`: 1080 x 1920; `16x9`: 1920 x 1080 | Frame size. 16:9 also needs `parts/layout.css`. | `build.py` `FORMATS`; `theme.css`, `16x9/layout.css`; `clips-build-test.py` `test_page_is_1920x1080_with_plain_subtitles` |
+| Callout `x` 0 to 1080, `y` 0 to 1920 in 9:16; `x` 0 to 1920, `y` 0 to 1080 in 16:9 | The label's centre in frame pixels. | `build.py` `resolve_callouts`, `invalid callout`; `test_callout_bounds_follow_the_frame` |
+| 9:16 callout y 1100 passes, y 1300 warns | Observed in testing on one label; the check's exact limit is not documented here. | `npm run check`, `outside_safe_zone` |
+| 16:9 safe zone x 160 to 1760, y 80 to 900 | Subject, text, and callout labels. | [style.md §10](../style.md#10-formats); `npm run check`, `outside_safe_zone` |
+| 16:9 subtitle line y 960 to 1024 | One plain line on a dark box, bottom 56 px above the frame edge, at most 56 characters, no `band`. | `16x9/layout.css` `.kc`, `.kin`; `karaoke.py` `SUBTITLES`; `build.py` `invalid band` |
+| `band` `top`: caption top edge y 170; `mid`: y 980; default `top` | 9:16 caption band per scene. | `build.py` `CLEANUI_BANDS`, written to `.kc` by the `BANDS` block in `timeline.js` |
+| Caption group: at most 5 units and 24 characters | One 9:16 caption group; a unit is a word or a listed compound. | `karaoke.py` `THEME_SETTINGS["clips"]` |
+| Body line 44 to 46 px, weight 600; nothing under 40 px | [style.md §3](../style.md#3-text-economy) floors. Captions, callout labels, the slogan, and 16:9 subtitles sit at or above the body floor. | `lint.py` warns on a `font-size` under 40 px in `parts/scenes.part`, `theme.css`, `layout.css`; `npm run check` checks rendered text size |
+| `clip.file` under `assets/`; `clip.sha256` the file's SHA-256; `clip.from` 0 or more, default `0` | The pinned clip and its start second. The clip must last `from` plus the scene. | `build.py` `pinned_file`; `clips-build-test.py` |
+| `in`: `slide`, `fade`, `cut`; none on the first scene | Seam into a scene. The end card is always `cut`. | `build.py` `CLEANUI_IN`, `resolve_cleanui`; `test_valid_build_writes_seams_and_cues` |
+| `sfx.sound`: `pop`, `laser`, `click` | Beat sound. | `build.py` `CLEANUI_SOUNDS` |
+| `arrow`: `up`, `down`, `left`, `right`; `hold` above 0, inside the beat's scene | Callout pointer and time on screen. | `build.py` `CALLOUT_ARROWS`, `resolve_callouts` |
+| End card at the later of the last scene plus 2.50 s and the last spoken syllable plus 0.30 s | When `#sc-ec` starts. | `build.py` `resolve_cleanui` |
+| `palette`: `canvas`, `ink`, `unread`, `accent`, optional `on-canvas` defaulting to `ink`; `background.kind`: `dots`, `grid`, `plain`, `gradient`; `background.pitch` 10 to 200 | `look.json` keys. A colour is `#RRGGBB` or a palette role name. | `look.py` `SPEC["clips"]`, `OPTIONAL`; `test_end_card_text_on_canvas_falls_back_to_ink` |
+| No random, `Date`, `performance`, or animation-loop APIs in `parts/timeline.js` | Frames depend on seek time only. | `build.py` `NEON_BANNED` scan; `test_rejects_real_time_api_in_timeline` |
 
 ## Checks
 
@@ -205,3 +275,6 @@ in [verification.md](../verification.md).
   9:16 video with no characters.
 - A7 was accepted upstream with a kitchen reference image that is not bundled, so text-only clips may drift.
 - Video tools may not output 1080x1920. Lower sizes are scaled up and look softer.
+- The comments in `theme.css` and `timeline.js` and the initial `.kc` rule put the top caption band lower than
+  `build.py` does. The `BANDS` block sets `.kc` from `CLEANUI_BANDS` at every scene start, so the value in
+  [Contracts](#contracts) is the one that renders.
