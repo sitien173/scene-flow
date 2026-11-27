@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.10.0](https://github.com/sitien173/scene-flow/compare/v0.9.0...v0.10.0) (2026-11-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* syl-times.py, fix-syl.py, silences.py, sheet.py, install-map.py, resfx.py and word-times.py are removed. Voice-last mode and timing-map.json are removed. Run align-asr.py after plan-beats.py.
+
+### Features
+
+* merge alignment steps, remove voice-last mode ([#70](https://github.com/sitien173/scene-flow/issues/70)) ([fad0eb3](https://github.com/sitien173/scene-flow/commit/fad0eb3fca02bce16602f2a24e8626d755aa9d51))
+
 ## [0.9.0](https://github.com/sitien173/scene-flow/compare/v0.8.5...v0.9.0) (2026-11-27)
 
 
