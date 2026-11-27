@@ -243,10 +243,12 @@ Time each entry to the beat of the word it shows, with `at: kit.beat(name)`.
 - **Vertical bands in 9:16.** The captions own the top band. Callout pills live in a zone just below it. Put the
   hero in the middle and lower part of the frame, so a pill can sit above it with a short leader line.
 - **Point, do not place.** Tie overlays to objects through `anchor`. The kit tracks the anchor on screen every
-  frame and keeps the pill inside its zone and away from the frame edge. Adjust with `gap` and `dx`; use `place`
+  frame and keeps the pill inside its zone and inside the safe zone. Adjust with `gap` and `dx`; use `place`
   only when the anchored position collides with the hero.
 - **Centre text.** `bigText` and `label` centre on the point you give, and their default is the horizontal centre
   of the frame. Write positions as fractions of `kit.W` and `kit.H`, so a vignette works in both formats.
+- **Stay in the safe zone.** The kit moves a card, big text, or label that would cross the safe zone back inside
+  it, and wraps a long text line at the zone's width. A card is centred unless you give `x`.
 - **Let components fit their content.** A pill grows with its text up to a maximum width, then cuts the text with
   an ellipsis, so keep callouts to a few words. A card grows in height with its body, which wraps at line breaks;
   set its `width` to the content.
@@ -372,11 +374,12 @@ these rows are the numbers behind it.
 | Subtitles 44 px / 600 at bottom: 56 px, inside left: 160 px and right: 160 px; the line sits at y 960 to 1024 | The 16:9 subtitle line, white on a dark box, no word lighting. | `16x9/layout.css` `.kc` and `.kin`; `karaoke.py` 16x9 path; style.md §10 |
 | 9:16 safe zone: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens | Every word and key item stays inside it; outside it goes only texture or decoration. | `npm run check`, `outside_safe_zone`; the hyperframes skill's `references/types/vertical.md`, "The platform's own UI" |
 | 16:9 safe area x 160 to 1760, y 80 to 900 | Where subjects and overlays stay in 16:9. | style.md section 10; no automated check, so check it on the contact sheet |
-| Pill zone y 471 to 864 in 9:16, y 80 to 860 in 16:9 | The kit clamps each pill centre so the pill stays in this band, clear of the captions or subtitles. | `kit/overlay.js` `ZONE` |
-| Pill 120 px high, at most 994 px wide, 43 px from the frame edge; pill text 62 px / 800 | The callout pill box; longer text ends in an ellipsis. | `kit/overlay.js` `PILL_H`, `MAX_W`, `MARGIN`; `theme.css` `.tv-pill` |
+| Pill zone y 471 to 840 in 9:16, y 80 to 860 in 16:9 | The kit clamps each pill centre so the pill stays in this band, clear of the captions or subtitles. | `kit/overlay.js` `ZONE` |
+| Pill 120 px high, at most 768 px wide in 9:16 and 1600 px in 16:9; pill text 62 px / 800 | The callout pill box, kept inside the safe zone; longer text ends in an ellipsis. | `kit/overlay.js` `PILL_H`, `MAX_W`, `SAFE`; `theme.css` `.tv-pill` |
 | Type floors 104 px / 800 for big text, 62 px / 800 for a key label or number, 44 px / 600 for a body line | style.md §3 floors the theme relies on. Card titles are 62 px, card bodies 56 px. | style.md §3; `theme.css` `.tv-pill`, `.tv-card-h`, `.tv-card-b`; `bigText` and `label` `size` defaults. No check rejects a smaller `size`. |
 | `callout({ text, anchor, at = 0, hold = 1.5, gap = 230, place = null, dx = 0 })` | Pill `gap` px above the anchor; `place: { x, y }` fixes the pill centre. | `kit/overlay.js` |
-| `card({ title, body = "", at = 0, hold = 2.5, anchor = null, x = 80, y = 400, width = 620 })` | Card top left corner and width in px. | `kit/overlay.js` |
+| `card({ title, body = "", at = 0, hold = 2.5, anchor = null, x = null, y = 400, width = 620 })` | Card top left corner and width in px; `x = null` centres the card. | `kit/overlay.js` |
+| Safe zone for overlays: the 9:16 safe zone above, or the 16:9 safe area | The kit moves each card, big text, and label inside it, and wraps big text and labels at its width. | `kit/overlay.js` `SAFE`, `fit` |
 | `bigText({ text, at = 0, hold = 1.5, x = kit.W / 2, y = 640, size = 104 })`; `label({ text, at = 0, hold = 1.5, x = kit.W / 2, y = 640, size = 62, color = null })` | Text centre and font size in px. | `kit/overlay.js` |
 | `mark({ kind = "check", anchor, at = 0, hold = 1.2, size = 150 })`; `sweep({ at = 0, dur = frames(24) })` | Mark size in px; sweep length. | `kit/overlay.js` |
 | `fly` `dur = 25 f`, `ease = "inOut"`, `arc = 0`; `drift`, `crane`, `push` `dur = 40 f`; `crane` `height = 3`; `push` `amount = 2`; `orbit` `radius = 8`, `height = 3`, `speed = 0.1`; `camera` `fov` 40 | Camera function defaults. | `kit/camera.js` |

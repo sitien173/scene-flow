@@ -115,7 +115,8 @@ screenshot there in a later step, so a slot never carries a third-party image.
 
 Text classes:
 
-- Chapter title: `.h1.chap` with `.bot`. It is one line and it is a short label, not the spoken sentence.
+- Chapter title: `.h1.chap` with `.bot`. It is one line and it is a short label, not the spoken sentence. A
+  title below the action rail line must fit the narrower safe zone there; see Contracts.
 - In-scene headline: `.h1` with a semibold `.top` line and a bold `.bot` line. The sample uses none, because the
   caption already carries every spoken line.
 - Number and step counter: `.num`, in the accent colour.
@@ -132,7 +133,7 @@ The rules come from style.md sections 3 and 4. Each scene shows only what the ca
   `ch2-title` on "kiểm"), a large icon tile that shows the meaning (sparkles for a draft, a search glass for a
   check), a starburst, and the teal mascot.
 - The draft card body is a structure outline, "Mở bài · Thân bài · Kết luận". It is not the spoken line.
-  Below the card, an empty screenshot slot waits for the author's image.
+  Below the card, an empty screenshot slot `.shot.low` waits for the author's image.
 - The checklist is three chips under the ChatGPT tile. They are a picture of the list, not a copy of the sentence.
 - The pick scene shows the two product marks, a starburst with the number "2", a dashed leader, and the label
   "Claude". The label is a product name, not the spoken verb.
@@ -250,7 +251,7 @@ Entries and emphasis inside a scene:
 | Pick | The chosen item grows a little; the other fades to half strength. | A choice between two items. | `bump()` with a factor above 1, and a `tl.to` on `autoAlpha` |
 | Leader draw | A dashed line draws from its start dot to the callout. | Joining a label to a number or a mark. | `#pick-leader` and its mask path `#pick-draw` in `timeline.js` |
 | Ray bloom | Accent rays open behind the marks, then fade away. | The hook, once. | `#hook-radial` in `timeline.js` |
-| Terminal slide | The panel slides in from the left out of a blur. | A command and its result. | `#done-term` in `timeline.js` |
+| Terminal slide | The panel slides in a short way from the left out of a blur and stays inside the safe zone. | A command and its result. | `#done-term` in `timeline.js` |
 | Ring turn | The dashed ring of the download glyph turns. | A save or download. | `#done-glyph circle` in `timeline.js` |
 | Media entry | The card slides in from the right, tilted, enlarged, and blurred, then settles. | Every media card. | `@@media@@` and the `MEDIA` loop in `timeline.js` |
 
@@ -267,13 +268,14 @@ Lay out each scene from its content. The sample's inline positions fit the sampl
 - Fill the content band: the main content fills the space between the caption bottom and the footer row, centred
   in that space. Scale cards and tiles up until the widest one nearly reaches the edge of the 9:16 safe zone in
   Contracts. Keep every word and key item inside the safe zone; only texture or decoration goes outside it.
-- Mid band: when a scene sets `band` `mid`, the caption sits between a smaller element above it and a panel below
-  it, as in the done scene.
+- Mid band: when a scene sets `band` `mid`, the content goes above the caption, because the safe zone leaves no
+  room for a panel below it. The done scene stacks its terminal panel and file tile above the caption.
 - Footer row: a row such as a step dock goes below the main content, near the bottom of the safe zone and still
   inside it.
 - Rows: never hard-code left offsets for a row of two to four nodes, slots, or cards. Wrap the row in `.crow`,
-  which spaces its children evenly across the content width. Put each icon and its label in a `.cslot`, with the
-  label in `.clabel`, so labels wrap and text at the floor never collides across columns.
+  which spaces its children evenly across the content width. Add `.low` when the row's labels reach below the
+  action rail line, so the row keeps to the narrower safe zone there. Put each icon and its label in a `.cslot`,
+  with the label in `.clabel`, so labels wrap and text at the floor never collides across columns.
 - Components scale to content: `.chip` grows with its text between its minimum and maximum width. `.label` sizes
   to its text. `.h1` spans the content width and centres its lines. `.callnum` centres in its own box over a
   `.burst`. Give each `.burst` its own size and rotation with an inline style, so no two bursts look alike.
@@ -295,7 +297,7 @@ above. The safe zone, the subtitle line, and the leader viewBox are in Contracts
 - Keep the main content in the safe zone, centred on the frame's vertical axis.
 - Subtitles are one plain line of white text on a dark box at the bottom. There is no word lighting. Scenes take
   no `band`; `build.py` rejects one.
-- `layout.css` moves titles `.h1` and `.num` to the left edge of the safe zone, and narrows the chat, shot, and
+- `layout.css` moves titles `.h1` and `.num` to the left edge of the safe zone, and sizes the chat, shot, and
   terminal cards so two fit side by side. Tiles, logos, chips, and type keep their 9:16 sizes.
 - The media card is larger and centred above the subtitles. The frosted pill `.capbg` is hidden. A real
   screenshot or photo fills the whole frame.
@@ -387,6 +389,9 @@ Values that code or a check enforces, or that the agent must pass exactly. Every
 | no `band` in 16:9 | A 16:9 scene with `band` fails with `remove band` | `build.py` `resolve_cleanui`; `cleanui-build-test.py` `test_rejects_band` |
 | `viewBox="0 0 1080 1920"`, `viewBox="0 0 1920 1080"` | Leader SVG in 9:16 and in 16:9, so path points are frame pixels | `.leader` size in `theme.css` and `layout.css` |
 | 104px / 800 | Chapter title `.h1.chap .bot` floor | style.md section 3; `theme.css` |
+| at most 480 px wide below 840 px | A chapter title below the action rail line, centred on x 540: about 8 characters at 104 px | `npm run check`, `outside_safe_zone` |
+| `.crow`: left 192 px, right 192 px; `.crow.low`: left 300 px, right 300 px | A centred row across the 9:16 safe zone; `.low` keeps it in x 300 to 780 below 840 px | `theme.css` `.crow` |
+| `.chat`, `.shot`, `.term`, `.media`: left 192 px, 696 px wide; `.shot.low`: left 300 px, 480 px wide | 9:16 cards span the safe zone, so keep them above 840 px; `.shot.low` is the screenshot slot for below 840 px | `theme.css` |
 | 62px / 800 | Key label floor, in a pill: `.label` | style.md section 3; `theme.css` |
 | 44px | Chip text floor: `.chip` | style.md section 3; `theme.css` |
 | 44 to 46px / 600 | Body line floor | style.md section 3 |

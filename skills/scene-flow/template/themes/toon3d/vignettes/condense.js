@@ -18,7 +18,7 @@ export async function build(kit) {
       world.box.update(t, { heat: 1 - 0.6 * kit.ease(kit.progress(t, liquid, 1), "inOut"), frost: 0.6 });
       kit.push(camera, t, { ...pose, amount: 1.2, dur: 4 });
       flow.update(t);
-      kit.card({ title: "Dàn nóng", body: "Tỏa nhiệt ra phòng", at: give, hold: liquid - give - 0.1, y: 440, width: 600 });
+      kit.card({ title: "Dàn nóng", body: "Tỏa nhiệt ra phòng", at: give, hold: liquid - give - kit.frames(18) - 0.1, y: 440, width: 600 });
       kit.label({ text: "Ga hóa lỏng", at: liquid, hold: 1.4, y: 520 });
     },
   };

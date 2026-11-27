@@ -34,17 +34,17 @@
       .logo-openai svg { width:104px; height:106px; fill:var(--ink); }
       .name { position:absolute; width:300px; text-align:center; font-size:44px; font-weight:600; line-height:1.2; color:var(--ink); }
 
-      /* two-line heading: light top line, bold second line; both centred on the 72 px margins */
-      .h1 { position:absolute; left:72px; right:72px; text-align:center; color:var(--ink); }
+      /* two-line heading: light top line, bold second line; both centred in the 9:16 safe zone */
+      .h1 { position:absolute; left:192px; right:192px; text-align:center; color:var(--ink); }
       .h1 .top { display:block; font-size:72px; font-weight:600; line-height:1.15; }
       .h1 .bot { display:block; font-size:88px; font-weight:800; line-height:1.1; }
       .h1.chap .bot { font-size:104px; font-weight:800; line-height:1.05; }   /* chapter title floor, style.md section 3 */
-      .num { position:absolute; left:72px; font-size:104px; font-weight:800; line-height:1; color:var(--accent); }
+      .num { position:absolute; left:0; right:0; text-align:center; font-size:104px; font-weight:800; line-height:1; color:var(--accent); }
       /* number callout: 120 px, white on the accent starburst behind it, centred in its own box (chapter number keeps 104 px accent) */
       .callnum { position:absolute; width:300px; text-align:center; font-size:120px; font-weight:800; line-height:1; color:var(--on-accent); }
 
-      /* chat card: a white panel with a Claude header and an accent send button */
-      .chat { position:absolute; left:72px; width:936px; height:520px; box-sizing:border-box; padding:48px;
+      /* chat card: a white panel with a Claude header and an accent send button; cards span the 9:16 safe zone */
+      .chat { position:absolute; left:192px; width:696px; height:388px; box-sizing:border-box; padding:48px;
               border-radius:36px; background:var(--surface); box-shadow:0 18px 40px rgba(0,0,0,0.14); }
       .chat-head { display:flex; align-items:center; gap:20px; font-size:44px; font-weight:600; color:var(--ink); }
       .chat-mini { width:72px; height:72px; border-radius:20px; background:var(--claude); display:flex;
@@ -59,12 +59,14 @@
       .send-big .ico { stroke:var(--on-accent); width:72px; height:72px; }
 
       /* screenshot slot: an empty styled frame where the author places a screenshot. It holds no image and no text. */
-      .shot { position:absolute; left:72px; width:936px; height:420px; box-sizing:border-box; border-radius:28px;
+      .shot { position:absolute; left:192px; width:696px; height:312px; box-sizing:border-box; border-radius:28px;
               background:var(--surface); border:2px solid var(--line); box-shadow:0 18px 40px rgba(0,0,0,0.10); }
+      /* .low: a slot below 840 px, where TikTok's action rail narrows the safe zone */
+      .shot.low { left:300px; width:480px; height:216px; }
 
-      /* media card: the author's clip or image, 16:9 at 936 x 527, above the mid caption band. Cover-fit, so other
-         aspects are cropped to the centre. */
-      .media { position:absolute; left:72px; top:400px; width:936px; height:527px; border-radius:28px; object-fit:cover;
+      /* media card: the author's clip or image, 16:9 at 696 x 392 across the safe zone, above the mid caption band.
+         Cover-fit, so other aspects are cropped to the centre. */
+      .media { position:absolute; left:192px; top:400px; width:696px; height:392px; border-radius:28px; object-fit:cover;
                background:var(--surface); box-shadow:0 18px 40px rgba(0,0,0,0.14); }
 
       /* checklist chip: white pill, square tick box, 44 px/600 */
@@ -74,7 +76,7 @@
       .chip .box { width:30px; height:30px; flex:none; border-radius:8px; border:3px solid var(--ink); }
 
       /* terminal panel: near-black, rounded 28 px, green text */
-      .term { position:absolute; left:72px; width:936px; height:340px; box-sizing:border-box; padding:44px;
+      .term { position:absolute; left:192px; width:696px; height:252px; box-sizing:border-box; padding:44px;
               border-radius:28px; background:var(--term); color:var(--term-text); font-size:44px; font-weight:600; line-height:1.5;
               box-shadow:0 18px 40px rgba(0,0,0,0.20); }
       .term .dim { color:var(--term-dim); }
@@ -121,7 +123,10 @@
 /* full-frame screenshot: the caption sits on a frosted pill over the content */
 .capbg { position:absolute; left:21px; top:270px; width:1038px; height:110px; border-radius:55px; background:rgba(255,255,255,0.82); backdrop-filter:blur(14px); box-shadow:0 10px 30px rgba(0,0,0,0.12); }
 
-      /* centered horizontal row of nodes/cards + labels (avoids hard-coded left offsets) */
-      .crow { position:absolute; left:72px; right:72px; display:flex; justify-content:space-evenly; align-items:flex-start; gap:24px; }
+      /* centered horizontal row of nodes/cards + labels (avoids hard-coded left offsets), across the 9:16 safe zone;
+         .low narrows a row whose labels sit below 840 px, where TikTok's action rail narrows the safe zone */
+      .crow { position:absolute; left:192px; right:192px; display:flex; justify-content:space-evenly; align-items:flex-start; gap:24px; }
       .cslot { display:flex; flex-direction:column; align-items:center; gap:14px; flex:1; min-width:0; }
+      .crow.low { left:300px; right:300px; }
+      .cslot > .logo, .cslot > .tile { position:static; flex:none; }
       .cslot .clabel { position:static; width:auto; max-width:100%; margin:0; white-space:normal; text-align:center; }

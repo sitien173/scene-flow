@@ -74,7 +74,7 @@ THEME_SETTINGS = {
     },
     # captions over footage: white words with neon3d's dark halo, the word being read lit in the accent colour
     "clips": {
-        "maxu": 5, "maxc": 24, "maxc_side": 24,
+        "maxu": 5, "maxc": 20, "maxc_side": 20,
         "lit_shadow": "DHALO", "unlit_shadow": "DHALO",
         "minu": 3,
     },

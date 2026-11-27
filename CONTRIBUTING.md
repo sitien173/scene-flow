@@ -39,7 +39,7 @@ bash tests/theme-fixture.sh /tmp/sf-check | tail -1
 
 The last command must print `a19efe35c663982de3bf18e9557bf5f97d37341c9c8fb0e97aed0e5e3759667e`. If your change intentionally alters the generated video, say so in the pull request and update the hash in `.github/workflows/ci.yml` and this file.
 
-The toon3d fixture, `bash tests/theme-fixture.sh /tmp/sf-check-toon3d --theme toon3d | tail -1`, must print `b954230b01f39ee9d5a2d3b630bf2bf3ce1226e72d71953381252b58257aa404`.
+The toon3d fixture, `bash tests/theme-fixture.sh /tmp/sf-check-toon3d --theme toon3d | tail -1`, must print `de8050a5256a66fdfb17482ede6fbea42e8c978e0dbd5150eda6d9b45790470c`.
 
 ## Commit messages
 

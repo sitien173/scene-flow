@@ -71,7 +71,7 @@
       var tDoneGlyph = @@t:done-glyph@@;
       pop("#done-glyph", tDoneGlyph, 0.5);
       tl.fromTo("#done-glyph circle", { strokeDashoffset: 0 }, { strokeDashoffset: -38, duration: 0.8, ease: "none" }, tDoneGlyph);
-      tl.fromTo("#done-term", { xPercent: -110, autoAlpha: 0, filter: "blur(8px)" },
+      tl.fromTo("#done-term", { xPercent: -10, autoAlpha: 0, filter: "blur(8px)" },
                               { xPercent: 0, autoAlpha: 1, filter: "blur(0px)", duration: 0.53, ease: "power3.out" }, @@t:done-term@@);
 
       /* ask: the chrome sphere pops in on its word, the send button presses on its word */
