@@ -15,7 +15,7 @@
         tl.fromTo(s.entry, { filter: "blur(" + s.blur + "px)" }, { filter: "blur(0px)", duration: s.enDur, ease: "power4.out", immediateRender: false }, s.cut);
       });
 
-      /* caption band per scene: y 300 (top) or y 980 (mid). The band is set at the scene's start time. */
+      /* caption band per scene: y 170 (top) or y 980 (mid), from build.py CLEANUI_BANDS. The band is set at the scene's start time. */
       var BANDS = @@bands@@;
       BANDS.forEach(function (b) { tl.set(".kc", { top: b[1] }, b[0]); });
 

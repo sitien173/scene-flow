@@ -36,7 +36,7 @@
 
       /* two-line heading: light top line, bold second line; both centred on the 72 px margins */
       .h1 { position:absolute; left:72px; right:72px; text-align:center; color:var(--ink); }
-      .h1 .top { display:block; font-size:72px; font-weight:500; line-height:1.15; }
+      .h1 .top { display:block; font-size:72px; font-weight:600; line-height:1.15; }
       .h1 .bot { display:block; font-size:88px; font-weight:800; line-height:1.1; }
       .h1.chap .bot { font-size:104px; font-weight:800; line-height:1.05; }   /* chapter title floor, style.md section 3 */
       .num { position:absolute; left:72px; font-size:104px; font-weight:800; line-height:1; color:var(--accent); }

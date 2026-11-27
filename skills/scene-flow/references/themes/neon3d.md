@@ -272,9 +272,10 @@ guide is guidance.
 | Frame margin 24 px | Hero and typed-label rectangles stay at least this far from each frame edge. | `tests/neon3d-check.mjs` `EDGE`, measured on the 9:16 frame |
 | 9:16 caption band: `.kc` at `bottom: 640px` | Hero and labels must not intersect the `#kara .kc` caption rectangle. | `theme.css` `.kc`; `tests/neon3d-check.mjs` |
 | 9:16 watermarks `#watermark-top` and `#watermark-bottom` | Hero and labels must not intersect them. | `theme.css`; `tests/neon3d-check.mjs` |
-| 16:9 safe zone x 160 to 1760, y 80 to 900 | Subjects and overlays stay inside it. | style.md §10; comment in `16x9/layout.css`; no check measures it |
+| 9:16 safe zone: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens | Every word and key item stays inside it; outside it goes only texture or decoration. | `npm run check`, `outside_safe_zone`; the hyperframes skill's `references/types/vertical.md`, "The platform's own UI" |
+| 16:9 safe zone x 160 to 1760, y 80 to 900 | Subjects and overlays stay inside it. | style.md section 10; no automated check |
 | 16:9 subtitle line y 960 to 1024 | One plain white line on a dark box, at most 56 characters, no word lighting. | `16x9/layout.css` `.kc` and `.kin`; `karaoke.py` `SUBTITLES`; style.md §10 |
-| Type floors: body line 44 to 46 px / 600; time, number, or key label 62 px / 800; nothing below 40 px | Captions are 50 px / 800 in 9:16 and subtitles 44 px / 600 in 16:9. `kit.type()` defaults to 58 px / 800, so pass `size` of at least 62 for a number or key label. | style.md §3; `theme.css` `.kin` and `.nv-text`; `16x9/layout.css` `.kin`; no check measures it |
+| Type floors: body line 44 to 46 px / 600; time, number, or key label 62 px / 800; nothing below 40 px | Captions are 50 px / 800 in 9:16 and subtitles 44 px / 600 in 16:9. `kit.type()` defaults to 62 px / 800. | style.md §3; `theme.css` `.kin` and `.nv-text`; `16x9/layout.css` `.kin`; `kit/motion.js` `type` default; no build check rejects a smaller `size` |
 | `id` matches `[a-z0-9][a-z0-9_-]*`, unique, with `vignettes/<id>.js` | Vignette id and module. | `build.py` `resolve_vignettes`; `test_missing_module` |
 | First vignette has no `anchor` and starts at 0 | | `build.py` `resolve_vignettes` |
 | Anchors strictly increase and resolve before the voice ends | | `build.py`; `test_anchors_not_increasing`, `test_anchor_at_or_after_voice_end` |
@@ -302,7 +303,7 @@ guide is guidance.
 | `rand(seed = 1)` | Returns a seeded generator. | `kit/motion.js` |
 | `pixels({ color = PALETTE.accent, count = 24, origin, spread = 0.6, height = 2.2, size = 0.07, speed = 0.35, seed = 7 })` | Returns `{ object, update }`. | `kit/motion.js` |
 | `trail(points, { color = PALETTE.accent, radius = 0.05, length = 0.25, speed = 0.3, dim = 0.22, closed = false, segments = 160 })` | Returns `{ object, curve, update }`. | `kit/motion.js` |
-| `type(text, { x = kit.W / 2, y = kit.H * 5 / 32, size = 58, color = PALETTE.ink, glowColor = PALETTE.primary, start = 0, cps = 18, caret = true })` | Default y is 300 in 9:16. Returns `{ element, update }`. | `kit/motion.js` |
+| `type(text, { x = kit.W / 2, y = kit.H * 5 / 32, size = 62, color = PALETTE.ink, glowColor = PALETTE.primary, start = 0, cps = 18, caret = true })` | Default y is 300 in 9:16. Returns `{ element, update }`. | `kit/motion.js` |
 | `clipPose(root, gltf, clipName, { speed = 1, phase = 0, loop = true })` | Returns `{ mixer, clip, pose }`. | `kit/glb.js` |
 
 ## Checks

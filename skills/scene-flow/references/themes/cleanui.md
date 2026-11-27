@@ -116,7 +116,7 @@ screenshot there in a later step, so a slot never carries a third-party image.
 Text classes:
 
 - Chapter title: `.h1.chap` with `.bot`. It is one line and it is a short label, not the spoken sentence.
-- In-scene headline: `.h1` with a light `.top` line and a bold `.bot` line. The sample uses none, because the
+- In-scene headline: `.h1` with a semibold `.top` line and a bold `.bot` line. The sample uses none, because the
   caption already carries every spoken line.
 - Number and step counter: `.num`, in the accent colour.
 - Number callout: `.callnum`, `on-accent` text on a starburst.
@@ -264,12 +264,13 @@ Lay out each scene from its content. The sample's inline positions fit the sampl
   chips, bursts, and the mascot are smaller and sit around it.
 - Centering: center every visual on the frame's vertical axis, which is also the caption axis. Leave no extra
   right margin.
-- Fill the content band: the main content fills the band between the caption bottom and the footer row, centred in
-  that band. Scale cards and tiles up until the widest one nearly reaches the frame edges. The band and the margin
-  are in Contracts.
+- Fill the content band: the main content fills the space between the caption bottom and the footer row, centred
+  in that space. Scale cards and tiles up until the widest one nearly reaches the edge of the 9:16 safe zone in
+  Contracts. Keep every word and key item inside the safe zone; only texture or decoration goes outside it.
 - Mid band: when a scene sets `band` `mid`, the caption sits between a smaller element above it and a panel below
   it, as in the done scene.
-- Footer row: a row such as a step dock goes below the main content.
+- Footer row: a row such as a step dock goes below the main content, near the bottom of the safe zone and still
+  inside it.
 - Rows: never hard-code left offsets for a row of two to four nodes, slots, or cards. Wrap the row in `.crow`,
   which spaces its children evenly across the content width. Put each icon and its label in a `.cslot`, with the
   label in `.clabel`, so labels wrap and text at the floor never collides across columns.
@@ -280,9 +281,9 @@ Lay out each scene from its content. The sample's inline positions fit the sampl
   and the `.mascot`.
 - Full-frame screenshot or photo: a scene or moment built on a real screenshot or photo fills the whole frame, with
   no card border, radius, or shadow. The caption sits on the frosted pill `.capbg`. Pan and zoom the image so each
-  focus point sits below the pill. Fade the pill in and out with the image when the scene has other parts. If the
-  scene carries a scale transform, size the image box to the inverse of that transform so it still covers the
-  frame.
+  focus point sits below the pill and inside the safe zone. Fade the pill in and out with the image when the scene
+  has other parts. If the scene carries a scale transform, size the image box to the inverse of that transform so
+  it still covers the frame.
 
 ## 16:9 layout
 
@@ -380,10 +381,8 @@ Values that code or a check enforces, or that the agent must pass exactly. Every
 | `band` `mid`: y 980 | Top edge of the caption box in the mid band; the default for a media scene | `build.py` `CLEANUI_BANDS`; `cleanui-build-test.py` `test_media_video_card` |
 | 160 px high, left 72 px, right 72 px | The 9:16 caption box `.kc`, centred on x 540. The top band ends at y 330. | `theme.css` `.kc` |
 | `maxu` 6, `maxc` 40 | Caption units and characters per line in 9:16 | `karaoke.py` cleanui settings |
-| y 330 to y 1560 | 9:16 main content band; the widest card or tile leaves about 40 px at each frame edge | This guide only; no script checks it |
-| y 1580 to y 1730 | 9:16 footer row, such as a step dock | This guide only; no script checks it |
-| near y 945 | Focus point of a full-frame image, below `.capbg` | This guide only; no script checks it |
-| x 160 to 1760, y 80 to 900, centred on x = 960 | 16:9 safe zone | style.md section 10; `layout.css` |
+| 9:16 safe zone: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens | Every word and key item stays inside it; outside it goes only texture or decoration. | `npm run check`, `outside_safe_zone`; the hyperframes skill's `references/types/vertical.md`, "The platform's own UI" |
+| x 160 to 1760, y 80 to 900, centred on x = 960 | 16:9 safe zone | style.md section 10; no automated check |
 | y 960 to 1024, bottom 56 px, 44 px text, at most 56 characters | 16:9 subtitle line: one plain line, no word lighting | style.md section 10; `karaoke.py` `SUBTITLES`; `layout.css` `.kc` and `.kin` |
 | no `band` in 16:9 | A 16:9 scene with `band` fails with `remove band` | `build.py` `resolve_cleanui`; `cleanui-build-test.py` `test_rejects_band` |
 | `viewBox="0 0 1080 1920"`, `viewBox="0 0 1920 1080"` | Leader SVG in 9:16 and in 16:9, so path points are frame pixels | `.leader` size in `theme.css` and `layout.css` |
@@ -442,7 +441,7 @@ Facts from the build are above. These items are open or differ from the SPEC:
 - Voice-under-music level in LUFS. The reference level is not measured, so the 12 dB setting is a proposal.
 - Fade curve. The dissolve is an opacity tween with the eases in `timeline.js`. It is not a measured curve.
 - Dot pitch. The reference pitch was read from one frame and is not confirmed.
-- Safe areas. The 9:16 caption bands, content band, and footer row in Contracts have not been checked against
-  platform guidance.
+- Safe areas. The top caption band from `build.py` sits above the top edge of the 9:16 safe zone in Contracts, so
+  `npm run check` may warn `outside_safe_zone` on top-band captions. The band is unchanged; the author should decide.
 - Text review: the sample no longer repeats captions as headlines. The author should confirm this in the
   preview before the first real video.

@@ -215,8 +215,8 @@ the pack's Framing section places it clear of the caption band and the platform'
   and write that clip's prompt so the middle of the frame is quiet. Keep important action out of the band used.
 - Callouts: centre each label on the thing it names, then move it into open footage so it covers no key action.
   Point the arrow at the thing. Keep labels clear of the caption band, the platform's buttons, and the frame edge,
-  and keep them near the middle of the frame. `npm run check` reports `outside_safe_zone` for a label too near the
-  edge. Use a hold that covers the narrator's phrase, not the whole scene, when several labels follow each other.
+  and keep them near the middle of the frame. `npm run check` reports `outside_safe_zone` for a 9:16 label outside
+  the safe zone in [Contracts](#contracts). Use a hold that covers the narrator's phrase, not the whole scene, when several labels follow each other.
 - Labels grow with their text and never wrap, so keep each to one or two words.
 - Clip aspect: `.shot` crops to the frame's aspect from the centre. Ask the video model for the frame's aspect, and
   keep the subject near the centre of the clip so a crop never cuts it. A 720x1280 clip scales up to fill 9:16, and
@@ -245,8 +245,8 @@ Clips has no kit. These are the values that code or a check enforces, or that th
 |---|---|---|
 | `format` `9x16`: 1080 x 1920; `16x9`: 1920 x 1080 | Frame size. 16:9 also needs `parts/layout.css`. | `build.py` `FORMATS`; `theme.css`, `16x9/layout.css`; `clips-build-test.py` `test_page_is_1920x1080_with_plain_subtitles` |
 | Callout `x` 0 to 1080, `y` 0 to 1920 in 9:16; `x` 0 to 1920, `y` 0 to 1080 in 16:9 | The label's centre in frame pixels. | `build.py` `resolve_callouts`, `invalid callout`; `test_callout_bounds_follow_the_frame` |
-| 9:16 callout y 1100 passes, y 1300 warns | Observed in testing on one label; the check's exact limit is not documented here. | `npm run check`, `outside_safe_zone` |
-| 16:9 safe zone x 160 to 1760, y 80 to 900 | Subject, text, and callout labels. | [style.md §10](../style.md#10-formats); `npm run check`, `outside_safe_zone` |
+| 9:16 safe zone: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens | Every word and key item stays inside it; outside it goes only texture or decoration. | `npm run check`, `outside_safe_zone`; the hyperframes skill's `references/types/vertical.md`, "The platform's own UI" |
+| 16:9 safe zone x 160 to 1760, y 80 to 900 | Subject, text, and callout labels. | [style.md section 10](../style.md#10-formats); no automated check |
 | 16:9 subtitle line y 960 to 1024 | One plain line on a dark box, bottom 56 px above the frame edge, at most 56 characters, no `band`. | `16x9/layout.css` `.kc`, `.kin`; `karaoke.py` `SUBTITLES`; `build.py` `invalid band` |
 | `band` `top`: caption top edge y 170; `mid`: y 980; default `top` | 9:16 caption band per scene. | `build.py` `CLEANUI_BANDS`, written to `.kc` by the `BANDS` block in `timeline.js` |
 | Caption group: at most 5 units and 24 characters | One 9:16 caption group; a unit is a word or a listed compound. | `karaoke.py` `THEME_SETTINGS["clips"]` |
@@ -275,6 +275,3 @@ in [verification.md](../verification.md).
   9:16 video with no characters.
 - A7 was accepted upstream with a kitchen reference image that is not bundled, so text-only clips may drift.
 - Video tools may not output 1080x1920. Lower sizes are scaled up and look softer.
-- The comments in `theme.css` and `timeline.js` and the initial `.kc` rule put the top caption band lower than
-  `build.py` does. The `BANDS` block sets `.kc` from `CLEANUI_BANDS` at every scene start, so the value in
-  [Contracts](#contracts) is the one that renders.

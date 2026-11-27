@@ -170,7 +170,8 @@ calls, and fails the build on a match. The kit draws each slot once at load, and
 | caption box: left 72 px, right 72 px, 160 px high | 9:16 caption area | `theme.css` `.kc` |
 | caption 54 px / 700, at most 6 words or 40 characters a window | 9:16 caption type and length; above the style.md §3 body floor of 44 px / 600 | `theme.css` `.kin`; `karaoke.py` `THEME_SETTINGS["stickman"]` |
 | no `band` in 16:9 | 16:9 subtitles always sit at the bottom | `build.py` `resolve_cleanui` rejects a `band` |
-| x 160 to 1760, y 80 to 900 | 16:9 safe area for drawings; a hand or arm may enter from the frame edge | style.md §10 rule; no automated check |
+| 9:16 safe zone: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens | Every word and key item stays inside it; outside it goes only texture or decoration. | `npm run check`, `outside_safe_zone`; the hyperframes skill's `references/types/vertical.md`, "The platform's own UI" |
+| x 160 to 1760, y 80 to 900 | 16:9 safe area for drawings; a hand or arm may enter from the frame edge | style.md section 10; no automated check |
 | one line, at most 56 characters, white 44 px / 600 on a dark box, bottom 56 px, so about y 960 to 1024 | 16:9 subtitle line, no word lighting; meets the style.md §3 body floor | `karaoke.py` `SUBTITLES`; `16x9/layout.css` `.kc`, `.kin`; `stickman-build-test.py` checks there is no `.kw` |
 | scene `id`: lowercase letters and digits, unique, not `ec` | scene names | `build.py` `resolve_cleanui` |
 | first scene has no `in` or `at`; later scenes need `in` and `at` = {sentence, word}, in time order | scene starts | `build.py` `resolve_cleanui` |
@@ -202,5 +203,3 @@ The fixture hash is in `.github/workflows/ci.yml`. Then take snapshots as in [ve
 - Only the B5 explainer drawings are ported. Other upstream styles are not part of the theme.
 - The drawings use the kit's fixed colours, so a dark page needs new drawing colours in the kit.
 - For stickman videos made with a video model, use the [clips](clips.md) theme.
-- The `.kc` rule and its comment in `theme.css` place the top band lower than `build.py` does. `build.py` moves
-  every 9:16 scene's caption to its band at the scene start, so the `CLEANUI_BANDS` value in "Contracts" wins.

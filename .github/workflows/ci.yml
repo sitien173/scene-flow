@@ -86,7 +86,7 @@ jobs:
         run: |
           got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-cleanui" --theme cleanui | tail -1)"
           echo "$got"
-          test "$got" = 5619fce9156c251f3e378c694ee52cba6d7d53d3e97d9fdeaec80ecc0a54ee17
+          test "$got" = 7ee3f0651502cefd1b9dda6864e40cd934acd6a4f1fbeb4cb6cbdbfae20185b0
 
       - name: Stickman build checks
         run: python3 tests/stickman-build-test.py
@@ -95,7 +95,7 @@ jobs:
         run: |
           got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-stickman" --theme stickman | tail -1)"
           echo "$got"
-          test "$got" = 735673d5d3b977d14c4bd5fda029a213aa73edca60a1e3ac76ce843b9f32443b
+          test "$got" = 874e48ae1750a3f33ec4e8641a7530d06b862989e2576f1b9e89d5ff7a681297
 
       - name: Clips build checks
         run: python3 tests/clips-build-test.py
@@ -104,7 +104,7 @@ jobs:
         run: |
           got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-clips" --theme clips | tail -1)"
           echo "$got"
-          test "$got" = 9156a0fdc557d7df8347ea901a4c96c00c3460dc5865a2310c9225bd7ff8e19e
+          test "$got" = 4b3f778ae59bfb781ea022d1e21b973657e9cc64a103f810e3601286bf516952
 
       - name: Toon3d build checks
         run: python3 tests/toon3d-build-test.py

@@ -20,7 +20,7 @@ You plan scenes, visuals, and sound for a narrated short. You do not build the H
 - Every chapter opener gets an icon or picture that depicts its meaning.
 - Text on screen only for titles, one-line theses, punchlines, and full prompts or commands the viewer will copy.
 - The picture changes every 3 to 5 seconds, and no frame holds still for more than 3 seconds; in 16:9, follow the pacing in `style.md` §10. Name the camera move of every scene: dolly in, fast zoom out, orbit, top-down, or whip pan.
-- Keep the subject and all text inside the safe zone of the `format` in `meta.json`. In 9:16, stay clear of the top 15%, the bottom 25%, and the right 15%. In 16:9, stay in x 160 to 1760 and y 80 to 900.
+- Keep the subject and all text inside the safe zone of the `format` in `meta.json`. In 9:16, stay inside the area that `npm run check` warns about with `outside_safe_zone`: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens, as the hyperframes skill's `references/types/vertical.md` gives it. Outside it, place only texture or decoration. In 16:9, stay in x 160 to 1760 and y 80 to 900.
 - The payoff sentence is the loudest moment in picture and sound. A reversal right before or after it may cut the music.
 - Flag any frame that may show private data so it gets a privacy blur.
 
