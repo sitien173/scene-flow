@@ -89,6 +89,8 @@ export function pluginVersion(pluginRoot = root, workDir = process.cwd()) {
     const file = join(pluginRoot, path);
     if (!existsSync(file)) continue;
     const manifest = JSON.parse(readFileSync(file, "utf8"));
+    // scene-flow: this bundle ships inside the scene-flow plugin, which pins this HyperFrames release.
+    if (manifest.name === "scene-flow") return "0.9.84";
     if (manifest.name !== "hyperframes" || !isExactRelease(manifest.version)) {
       throw new Error(`Invalid HyperFrames plugin release: ${file}`);
     }

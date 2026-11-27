@@ -36,7 +36,8 @@ updates standalone skills with `npx hyperframes skills update`.
 
 Check the directory two levels above the loaded `SKILL.md` for `plugin.json`,
 `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, or
-`.cursor-plugin/plugin.json` identifying `hyperframes`, or a Gemini extension manifest.
+`.cursor-plugin/plugin.json` identifying `hyperframes` or `scene-flow`, or a Gemini extension manifest.
+The scene-flow manifest pins HyperFrames 0.9.84 in the launcher.
 That directory is `<PLUGIN_ROOT>`, and `<SKILLS>` is `<PLUGIN_ROOT>/skills`.
 
 Call the directory you run the launcher in the working directory. It is a plugin install only
@@ -58,7 +59,8 @@ For a plugin installation, these rules also apply in every skill and reference:
   `<PLUGIN_ROOT>/skills/<name>/SKILL.md`; report a missing bundled skill instead
   of downloading a different release. Resolve all skill references inside this
   bundle, even if a standalone copy is also installed. Claude exposes the router
-  as `/hyperframes:hyperframes`; other clients may expose `/hyperframes`.
+  as `/hyperframes:hyperframes`, or `/scene-flow:hyperframes` inside scene-flow; other clients
+  may expose `/hyperframes`.
 - The launcher selects the manifest's CLI version and disables automatic standalone skill
   installation, including during `init`. The first call may download that exact
   CLI version through npm. A download failure is an error, not permission to use

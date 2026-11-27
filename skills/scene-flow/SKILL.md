@@ -229,6 +229,7 @@ Rules live in three tiers. The more specific tier wins.
 - **Read [traps.md](references/traps.md) before composing.** It covers hidden scenes, `autoAlpha` on seek, timed `<video>` nesting, z-order, and shell escaping.
 - **Studio rewrites `index.html` on preview load.** Edit `parts/` and rebuild with `make.sh`. For a file the author edited in Studio, patch through `scripts/edit_helpers.py` (`replace_el`, `retop`, `sub`). Write patch scripts with the file-editing tool, never with shell heredocs or `python -c`.
 - **Keys and tokens never enter a project file, a video, or the chat output.**
+- **Bundled skills stay in the plugin.** Use the copies under `<plugin>/skills/`, such as `hyperframes`, `media-use`, and `real-sfx`, even if a global copy exists. Never run `hyperframes skills`, `skills update`, or `npx skills add`, and pass `--skip-skills` to `hyperframes init`. The plugin update installs newer skills.
 - **Cleanui, stickman, and clips have a swoosh only on hard cuts.** Their seams are set per row in `cues.json` and the theme guides override the every-cut rule. Read [references/themes/cleanui.md](references/themes/cleanui.md) [references/themes/stickman.md](references/themes/stickman.md), or [references/themes/clips.md](references/themes/clips.md) before writing a scene or choosing a sound.
 
 ## Reading author feedback

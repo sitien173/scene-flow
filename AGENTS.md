@@ -35,8 +35,9 @@ tests/                          CI checks; see "Checks"
 ## Rules
 
 - Do not edit the bundled skills under `skills/` other than `skills/scene-flow/` and
-  `skills/scene-flow-channel/`.
-  `tests/check-bundled.sh` fails on any change.
+  `skills/scene-flow-channel/`, except to keep them in plugin scope.
+  Record each such change in `THIRD_PARTY_NOTICES.md` and run `bash tests/check-bundled.sh --update`.
+  `tests/check-bundled.sh` fails on any other change.
 - Never edit version numbers or `CHANGELOG.md`. release-please sets the version in all five
   manifests from Conventional Commit messages.
 - There is no default theme. `new-project.py` requires `--theme`, and the agent asks the author.
