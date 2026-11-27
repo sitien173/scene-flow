@@ -59,8 +59,9 @@ a day.
 
 ## With the scene-flow mix
 
-scene-flow places its house sounds with `scripts/add-sfx.py`. Use real-sfx for a full sound-design pass on a render,
-or for moments the house set does not cover. Do not give one moment a house sound and a real-sfx sound.
+scene-flow places the project's cue sounds with `scripts/add-sfx.py`. No sound file ships with scene-flow: the
+storyboard picks each cue file. Use real-sfx for a full sound-design pass on a render, or for moments the cues do not
+cover. Do not give one moment a cue sound and a real-sfx sound.
 
 For sounds that must survive a re-render, follow `references/handoff.md`, "The source was made in HyperFrames",
 option 2.

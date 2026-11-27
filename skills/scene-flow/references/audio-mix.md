@@ -31,19 +31,20 @@ Checked against five SFX cues that sat alone in a render: predicted to within
 total. Do not tune by differencing renders — a long sound overlapping a short one's
 window makes that measurement wrong (see verification.md).
 
-## The house cues — what the author asked for
+## The cues: what the author asked for
 
-| cue | file | rule | target | gain |
-|---|---|---|---|---|
-| thud | `sfx-thud.mp3` (−11.7 dB) | once, t=0 | −22 dB | **0.30** |
-| swoosh | `sfx-swoosh.mp3` (−24.9 dB) | every ledger cut | −28 dB | **0.70** |
-| pop | `sfx-pop.mp3` (−21.0 dB) | important icons only (style.md §7) | −29 dB | **0.40** |
-| pop, in a fast cascade | same | 3+ items < 0.8s apart | −33 dB | **0.26** |
-| bed | `bgm-chill-background.mp3` (−29.3 dB over 105 s) | whole film | −33 dB | **0.653** |
+| cue | project file | rule | target |
+|---|---|---|---|
+| thud | `sfx-thud.mp3` | once, t=0 | −22 dB |
+| swoosh | `sfx-swoosh.mp3` | every ledger cut | −28 dB |
+| pop | `sfx-pop.mp3` | important icons only (style.md §7) | −29 dB |
+| pop, in a fast cascade | same | 3+ items < 0.8s apart | −33 dB |
+| bed | `bed.mp3` | whole film | −33 dB |
 
-They ship in the skill's `assets/audio/`; `scripts/new-project.py` copies them into the project's
-`assets/audio/`. `scripts/add-sfx.py` writes all of them from three lists; the only
-per-project edit is those lists.
+No sound file ships with the skill. At the storyboard step, pick a file for each cue through `media-use` or
+`real-sfx` and save it in the project as `assets/audio/sfx-<cue>.mp3`, and the bed as `assets/audio/bed.mp3`.
+Compute each file's gain from its measured mean with `scripts/sfx-gain.py`, then set it in `add-sfx.py`.
+`scripts/add-sfx.py` writes all of them from three lists and skips a cue that has no file.
 
 The cascade rule matters: three pops 0.7s apart at full level read as three
 interruptions; 4 dB down they read as one gesture.
@@ -54,9 +55,9 @@ Every ledger row gets a swoosh unless the row sets `"swoosh": false`. Cleanui se
 fade seams, so a swoosh plays only on its hard cuts. The rule is in
 [themes/cleanui.md](themes/cleanui.md#theme-rule-swoosh-only-on-hard-cuts).
 
-## Sounds outside the house set: Openverse
+## Sounds outside the cue set: Openverse
 
-When no house cue fits a moment (glass breaking, a crowd, a door), search
+When no cue above fits a moment (glass breaking, a crowd, a door), search
 Openverse through the bundled `media-use` skill. Openverse needs no account or key. Anonymous use
 allows 20 searches a minute and 200 a day. Read `media-use`'s `audio/references/sfx.md` and
 `references/resolve.md` before the first call.
@@ -76,7 +77,7 @@ match`, listen first or resolve again with other words. Show the author the soun
 before you place it. Each CC BY download is credited in `.media/audio/sfx/CREDITS.md`: keep it with
 the project.
 
-Then place it like a house cue:
+Then place it like a cue:
 
 1. Copy the file to `assets/audio/sfx-<name>.mp3` (a bed: any path, set as `BED`).
 2. Compute the gain from the measured file mean, never by ear:
@@ -91,7 +92,7 @@ through Postiz). CC0 needs no credit; keep its record anyway.
 
 ## Real recorded sounds on each moment: real-sfx
 
-For a full sound-design pass, or for moments the house set does not cover, use the bundled `real-sfx` skill. It
+For a full sound-design pass, or for moments the cues do not cover, use the bundled `real-sfx` skill. It
 finds the moments in the render or the HyperFrames project, places real recordings on the exact frame, and returns a
 new MP4 and a separate SFX track. Its state lives in `~/.config/scene-flow/real-sfx/`. When its library lacks a kind,
 it takes the sound from Openverse through `media-use`. Read its `references/scene-flow.md` first.

@@ -234,7 +234,7 @@ and for a generated picture the full prompt.
 
 **Use official files for external product marks. Never generate or trace those marks.**
 
-| mark | where it lives | how it renders |
+| mark | project file | how it renders |
 |---|---|---|
 | OpenAI / ChatGPT | `assets/logos/openai.svg` (its path in `openai-path.txt`, read by build.py) | black on a white tile; `filter:invert(1)` for white |
 | Claude | `assets/logos/claude.svg` | white on a `#D97757` terracotta tile |
@@ -242,13 +242,16 @@ and for a generated picture the full prompt.
 | Google | `assets/logos/google-g.png` | as-is |
 | PDF | draw it: document outline + folded corner + "PDF" in red | not a brand mark |
 
-Copy into the project's `assets/logos/` and record provenance in a `SOURCES.md` beside them.
+No mark ships with the skill. Download each one from the product's official brand page into the project's
+`assets/logos/`, and record the URL and date in `assets/logos/SOURCES.md` beside them. A missing file leaves its
+mark empty, and `build.py` names it.
 
 ---
 
 ## 7. Sound
 
-The house sound set ships in `assets/audio/` and `scripts/add-sfx.py` places it:
+No sound file ships. The storyboard picks one file for each cue, the project keeps it in `assets/audio/`, and
+`scripts/add-sfx.py` places it. A cue with no file is skipped:
 
 | cue | file | when | target |
 |---|---|---|---|
@@ -258,7 +261,7 @@ The house sound set ships in `assets/audio/` and `scripts/add-sfx.py` places it:
 | laser | `sfx-laser.mp3` | a click on a control the picture shows | −26 dB |
 | shutter | `sfx-click.mp3` | an important number such as 99% or a count | −30 dB |
 | riser | `sfx-risercut3.mp3` | the hook; peaks on its dead stop | −24 dB |
-| bed | `bgm-chill-background.mp3` | whole film | −31 to −33 dB, 10 to 12 under the voice |
+| bed | `bed.mp3` | whole film | −31 to −33 dB, 10 to 12 under the voice |
 
 Levels are computed, not tuned by ear: see [audio-mix.md](audio-mix.md). The voice is
 normalised to **−21.0 LUFS** first so every video lands at the same loudness.
@@ -369,7 +372,7 @@ chapter on screen with a chapter card, as in the cleanui sample scenes `ch1` and
 screen, chart, or clip carries the explanation, but something on screen still changes at least every
 5 seconds.
 
-**Music bed.** `bgm-chill-background.mp3` lasts 177 seconds. For a longer film, set `LOOP_BED = True` in
+**Music bed.** If the film is longer than `bed.mp3`, set `LOOP_BED = True` in
 the project's `scripts/add-sfx.py`.
 
 **YouTube chapters.** The `caption-writer` agent writes the chapter list for the description. Third-party

@@ -25,7 +25,7 @@
       .tile.big { width:320px; height:320px; border-radius:72px; }
       .tile.big .ico { width:170px; height:170px; }
 
-      /* product marks: read from the house logo set (style.md section 6) */
+      /* product marks: read from the project's assets/logos (style.md section 6) */
       .logo { position:absolute; width:184px; height:184px; border-radius:40px; display:flex; align-items:center;
               justify-content:center; box-shadow:0 18px 40px rgba(0,0,0,0.14); }
       .logo-claude { background:var(--claude); }

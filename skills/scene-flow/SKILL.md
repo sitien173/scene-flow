@@ -4,7 +4,7 @@ description: >-
   Build a narrated video in HyperFrames, a vertical short (TikTok, Reels, Shorts; 1080x1920) or a
   YouTube long-form video (16:9; 1920x1080), from a script and a voiceover, with picture and voice in sync to the syllable. The voice can be the author's
   recording, a TTS API, or VieNeu-TTS on a local GPU or a Colab server. Themes: neon3d, toon3d, cleanui, stickman, clips;
-  the author picks one for every project. Ships the project template, pipeline, house sound set, and assets. Use it for ANY
+  the author picks one for every project. Ships the project template, pipeline, and assets. Use it for ANY
   narrated short: when the author sends a script to make into a video, says "làm video",
   "tạo video tiktok", "đây là file audio nói", "đây là voice", "giọng đọc", "tôi sẽ thu âm",
   sends a .wav or .mp3 of narration, asks to learn the previous video's style ("học phong cách
@@ -37,7 +37,7 @@ Read the reference before the step. In Claude Code, delegate to the listed sub-a
 | Plan scenes and visuals | [style.md §3 to §6](references/style.md), theme guide | sub-agent `storyboard` |
 | Align voice to script | [alignment.md](references/alignment.md) | none |
 | Get stock, images, icons, cutouts | [style.md §5](references/style.md#5-real-media) | skill `media-use` |
-| Add a sound outside the house set | [audio-mix.md](references/audio-mix.md#sounds-outside-the-house-set-openverse) | skill `media-use` |
+| Add a sound outside the cue set | [audio-mix.md](references/audio-mix.md#sounds-outside-the-cue-set-openverse) | skill `media-use` |
 | Find each moment in a render and place a real recorded sound effect on its exact frame | [audio-mix.md](references/audio-mix.md#real-recorded-sounds-on-each-moment-real-sfx) | skill `real-sfx` |
 | Compose scenes in `parts/` | theme guide, [traps.md](references/traps.md) | skills `hyperframes` and `motion-doctrine`, which routes to `cut-the-curve`, `seam-craft`, `oversized-cursor` |
 | Build or reuse a 3D character or object for neon3d or toon3d | theme guide, "Models" section: [neon3d.md](references/themes/neon3d.md), [toon3d.md](references/themes/toon3d.md) | sub-agent `model-builder`, which uses skill `3dviz-pro-max` |
@@ -87,11 +87,9 @@ Run `python "<skill>/scripts/gpu-check.py"` once per machine. On `recommendation
 | `scripts/` | the pipeline, copied into each project ([scripts/README.md](scripts/README.md)) |
 | `references/` | style rules, theme guides, alignment, audio mix, verification, traps |
 | `author/` | `AGENTS.template.md`, the starting author style file; not copied into projects |
-| `assets/audio/` | house sound set: `sfx-thud`, `sfx-swoosh`, `sfx-pop`, `sfx-laser`, `sfx-click` (shutter), `sfx-riser`, `sfx-risercut3`, `bgm-chill-background.mp3` |
 | `assets/fonts/` | Be Vietnam Pro, woff2 subsets under SIL OFL |
-| `assets/logos/` | official product marks and `soi-repo-mark.svg` |
 
-No mascot ships. The author may add a transparent `.webm`; its size and placement belong in the author's style file.
+No sound file, logo, or mascot ships. The storyboard picks the bed and each sound effect, through `media-use` or `real-sfx`, and the project keeps them in `assets/audio/`. The brand logo comes from the channel's `brand/logos/`. Product marks come from their official source into the project's `assets/logos/`. The author may add a transparent `.webm`; its size and placement belong in the author's style file.
 
 ## Order of work
 

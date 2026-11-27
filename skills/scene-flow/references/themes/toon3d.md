@@ -252,7 +252,7 @@ export function fridge(kit, opts = {}) {
 
 ## Sound
 
-Toon3d uses the house set in `assets/audio` only, mixed by `scripts/add-sfx.py`. `build.py` writes the
+Toon3d uses the sounds the storyboard picked, in `assets/audio`, mixed by `scripts/add-sfx.py`. `build.py` writes the
 cues into `ledger.json`.
 
 | Event | Sound | Gain |
@@ -266,7 +266,7 @@ cues into `ledger.json`.
 
 Pops are rationed per style.md §7: at least 3.0 s apart, and none within 0.5 s of a swoosh or of the
 end card. `build.py` prints each dropped pop, for example `sfx: pop at 19.10 dropped, 1.60 s after the
-last pop`. The reference video uses dings and pops on each label; the house set has no ding, so the
+last pop`. The reference video uses dings and pops on each label; the cue set has no ding, so the
 theme maps labels to rationed pops.
 
 ## Checks

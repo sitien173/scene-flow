@@ -33,9 +33,7 @@ PIPELINE = [
 ]
 # (skill source, project destination)
 ASSETS = [
-    ("assets/audio", "assets/audio"),
     ("assets/fonts", "assets/fonts"),
-    ("assets/logos", "assets/logos"),
     ("assets/vendor/gsap", "assets/vendor/gsap"),
 ]
 NEON3D_ASSETS = [("assets/vendor/three", "assets/vendor/three"), ("assets/neon3d", "assets/neon3d")]
@@ -44,7 +42,6 @@ TOON3D_ASSETS = [("assets/vendor/three", "assets/vendor/three"), ("assets/toon3d
 NEON3D_ROOT = ("vignettes.json", "vignettes", "SCRIPT.md", "look.json")
 # cleanui only: the scene list, beats and sounds live at the project root, read by build.py
 CLEANUI_ROOT = ("cues.json", "SCRIPT.md", "look.json")
-CLEANUI_ASSETS = [("assets/cleanui", "assets/cleanui")]   # the mascot and starburst art the scenes reference
 # stickman: the same root files as cleanui; the kit draws every stick figure, dog and prop the scenes name
 STICKMAN_ASSETS = [("assets/stickman", "assets/stickman")]
 # clips: the same root files as cleanui and no theme assets; the author's clips go to assets/video/
@@ -114,10 +111,10 @@ for entry, src in sorted(SOURCES.items()):
     put(src, os.path.join(dest, "parts", entry), a.force)
 for f in PIPELINE:
     put(os.path.join(SKILL, "scripts", f), os.path.join(dest, "scripts", f), a.force)
-for src, dst in ASSETS + (NEON3D_ASSETS if a.theme == "neon3d" else []) + (CLEANUI_ASSETS if a.theme == "cleanui" else []) \
+for src, dst in ASSETS + (NEON3D_ASSETS if a.theme == "neon3d" else []) \
         + (STICKMAN_ASSETS if a.theme == "stickman" else []) + (TOON3D_ASSETS if a.theme == "toon3d" else []):
     put(os.path.join(SKILL, src), os.path.join(dest, dst), a.force)
-for d in ("assets/video/src", "assets/img", "research/shots", "snapshots"):
+for d in ("assets/audio", "assets/logos", "assets/video/src", "assets/img", "research/shots", "snapshots"):
     os.makedirs(os.path.join(dest, d), exist_ok=True)
 pointer = os.path.join(dest, ".skills-dir")
 io.open(pointer, "w", encoding="utf-8", newline="\n").write(os.path.dirname(SKILL) + "\n")

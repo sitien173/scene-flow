@@ -181,7 +181,7 @@ sets `band: "mid"`. Keep important action out of the caption band when writing p
 ## Sound map
 
 The sample plays `thud` at the start, a `swoosh` on the hard cut into `fix` and into the end card, and a `click`
-on the `fix-crease` beat. `cues.json` `sfx` is the source of truth. Music is the house bed under the voice.
+on the `fix-crease` beat. `cues.json` `sfx` is the source of truth. Music is the project's bed under the voice.
 
 ## Determinism
 

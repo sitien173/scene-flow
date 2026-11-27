@@ -52,7 +52,7 @@ Mark every value as measured or estimated. When a package was used, name its pat
 | Phụ đề và chú thích | caption and callout measurements from SHOTS.md, sized at 1080x1920, and where each callout and overlay sits in the 1920x1080 frame |
 | Typography | the reference fonts, or the closest fonts with a license that allows bundling |
 | Base theme | the existing theme to fork and why |
-| Nguồn âm thanh | per sound: the reference stem when the stated rights cover redistribution, otherwise the closest house or `media-use` match |
+| Nguồn âm thanh | per sound: the reference stem when the stated rights cover redistribution, otherwise the closest `media-use` match |
 | Kế hoạch tích hợp | the Phase 2 file checklist, filled for this theme |
 | Rủi ro | what cannot be cloned deterministically or legally, and the closest substitute |
 
@@ -72,7 +72,7 @@ Run this phase only when the prompt says the spec is approved. Fork the base the
 - Docs: `skills/scene-flow/SKILL.md`, `README.md`, `USER-GUIDE.md`, `skills/scene-flow/scripts/README.md`.
 - Tests and CI: `tests/theme-fixture.sh` voice length for the theme, a theme test if it has build rules, a 16x9 build test class like the ones in the existing theme tests, `.github/workflows/ci.yml`, and the theme option in `.github/ISSUE_TEMPLATE/bug_report.yml`.
 
-**Reference audio.** When the stated rights cover redistribution, separate the music bed and each SFX from the narration with a source-separation tool already installed, trim each SFX to its event, match the house gains, and record each file in `skills/scene-flow/assets/SOURCES.md` with the reference as source and the author's rights statement as basis. Ship only stems with no audible narration. Without redistribution rights, use the substitutes named in SPEC.md.
+**Reference audio.** When the stated rights cover redistribution, separate the music bed and each SFX from the narration with a source-separation tool already installed, trim each SFX to its event, set each gain with `scripts/sfx-gain.py`, and record each file in `skills/scene-flow/assets/SOURCES.md` with the reference as source and the author's rights statement as basis. Ship only stems with no audible narration. Without redistribution rights, use the substitutes named in SPEC.md.
 
 **Verify by comparison.** Render the sample. Capture demo frames through the HyperFrames timeline or snapshot tool, so captions and callouts appear. Build `compare.png` that pairs, for each kit pattern, a reference frame showing it with the demo frame using it, including frames in the middle of transitions. Iterate until each pattern matches the reference in its measured parameters: transition type and duration within 2 frames, camera elevation and field of view, outline width, palette, caption and callout style, and effect size and visibility. Check every frame for overlay elements clipped by the frame edge and for captions overlapping callouts. Build and snapshot the sample with `--format 16x9` too, and check those frames the same way, with the subtitles clear of the content. Confirm the existing theme fixture hashes are unchanged and run the checks in the repository `AGENTS.md`.
 

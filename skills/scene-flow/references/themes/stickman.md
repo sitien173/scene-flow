@@ -84,9 +84,9 @@ colours; `look.json` does not recolour them.
 
 ## Sound map
 
-Sounds come from the house set. The sample plays `thud` at the start, a `swoosh` on the hard cut into `eyes` and
+Sounds come from the files the storyboard picked, in `assets/audio/`. The sample cues `thud` at the start, a `swoosh` on the hard cut into `eyes` and
 on the cut into the end card, and a `pop` on four beats: the phone lighting up, the eyes looking down, the dog
-landing, and the book. `cues.json` `sfx` is the source of truth. Music is the house bed under the voice.
+landing, and the book. `cues.json` `sfx` is the source of truth. Music is the project's bed under the voice.
 
 ## Determinism
 

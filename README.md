@@ -34,9 +34,10 @@ Chưa biết chọn giọng nào thì chỉ cần chọn nguồn giọng, scene-
 
 Chọn một bài nhạc nền và mức hiệu ứng âm thanh riêng cho kênh. Nhạc nền đổi được sang bất kỳ bài nào, Claude tự đo và cân âm lượng dưới giọng đọc. Chỉ dùng nhạc bạn có quyền sử dụng. Nói rõ bạn muốn nhiều hay ít hiệu ứng.
 
-Chưa có thì scene-flow dùng bộ âm thanh có sẵn:
+scene-flow không kèm sẵn file âm thanh nào. Ở bước storyboard, Claude chọn nhạc nền và từng hiệu ứng qua `media-use` với Openverse hoặc qua `real-sfx`, lưu vào thư mục `assets/audio/` của dự án và ghi lại giấy phép. Mỗi âm thanh CC BY được agent `caption-writer` ghi nguồn trong mô tả bài đăng.
 
-- **Nhạc nền:** "chill background music" của ZHRØ trên Freesound, giấy phép CC BY 4.0, cho mọi phong cách. Mỗi video dùng bài này phải ghi nguồn trong mô tả bài đăng; agent `caption-writer` tự thêm dòng ghi nguồn.
+Cách đặt hiệu ứng mặc định:
+
 - **Hiệu ứng:** tiếng "whoosh" ở mỗi lần chuyển cảnh, một tiếng "thud" mở đầu video, tiếng "pop" khi biểu tượng quan trọng hiện ra, tiếng click cho con số quan trọng. `cleanui`, `stickman` và `clips` chỉ có "whoosh" ở cắt cảnh dứt khoát và ở đầu mỗi chương.
 
 ### 4. Phong cách hình ảnh

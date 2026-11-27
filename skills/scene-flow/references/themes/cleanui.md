@@ -18,8 +18,8 @@ python3 "<skill>/scripts/new-project.py" "<folder>" --name "Tên video" --voice 
 cd "<folder>"
 ```
 
-The project root gets `cues.json` and the sample `SCRIPT.md`. The theme assets are copied to
-`assets/cleanui/` (mascot and starburst art). The alignment, caption, seam, and sound steps are the
+The project root gets `cues.json` and the sample `SCRIPT.md`. The theme has no asset files:
+`stage.part` draws the mascot and the starburst inline. The alignment, caption, seam, and sound steps are the
 standard ones in `scripts/make.sh`.
 
 ## `cues.json` structure
@@ -231,7 +231,7 @@ which `build.py` adds after the theme CSS, and 16:9 versions of `scenes.part` an
 
 - Icon tile: white, 184 px, radius 40 px, soft shadow `0 18px 40px rgba(0,0,0,0.14)`.
 - Product tile: the product mark on its own tile. Claude uses the fixed brand colour `#D97757` (`--claude`) with a
-  white mark. ChatGPT uses the surface colour with an ink mark. Both marks come from `assets/logos/` through the `mk-claude` and `mk-openai`
+  white mark. ChatGPT uses the surface colour with an ink mark. Both marks come from the project's `assets/logos/`, from the official source, through the `mk-claude` and `mk-openai`
   symbols in `head.part`, as style.md section 6 requires.
 - Chat card: 936 by 520 px, radius 36 px, Claude header, body at 56 px, accent send button of 88 px.
 - Screenshot slot: 936 by 420 px, radius 28 px, surface colour, 2 px `line` border, empty.
@@ -242,7 +242,7 @@ which `build.py` adds after the theme CSS, and 16:9 versions of `scenes.part` an
 - Terminal panel: near-black `term` (`#141414`), 936 by 340 px, radius 28 px, green `term-text` (`#39D353`) at 44 px.
   It is an original CSS mock, not a screenshot.
 - Black label pill: 78 px high, 62 px text at weight 800, `on-ink` text on the `ink` pill.
-- Starburst: `assets/cleanui/starburst.svg`, 180 px by default. The chapter bursts and the pick burst change
+- Starburst: drawn inline in `stage.part`, 180 px by default. The chapter bursts and the pick burst change
   size and rotation with inline styles.
 - Chrome sphere: 200 px, a CSS radial gradient with a soft shadow. It holds no image.
 - Download glyph: 150 px, a dashed ring with the Lucide download icon at 70 px in the centre.
@@ -298,7 +298,7 @@ character and is not cloned.
 
 ## Sound map
 
-Sounds come from the house set in `assets/audio/` only. No Openverse clips are used.
+Sounds come from the files the storyboard picked, in `assets/audio/`.
 
 | Sound | Use | Level |
 |---|---|---|
@@ -310,7 +310,7 @@ Sounds come from the house set in `assets/audio/` only. No Openverse clips are u
 
 The sample's beats and sounds are the rows in `cues.json` `sfx`. The file is the source of truth.
 
-Music: `bgm-chill-background.mp3`, the house bed, under the voice. In the sample build the bed sits 12 dB
+Music: the project's `bed.mp3` under the voice. In the sample build the bed sits 12 dB
 under the voice. The reference tempo is estimated at 87 BPM, with low confidence. The genre is not
 verified, see the open items below.
 
@@ -329,11 +329,12 @@ on every cut. `style.md` is unchanged.
 Cleanui uses only redistributable or original assets. Every file is listed in
 `skills/scene-flow/assets/SOURCES.md`.
 
-- Mascot: an original teal squircle with two dot eyes and a smile. `stage.part` draws it inline from the geometry
-  of `assets/cleanui/mascot.svg`, so `mascot` and `face` colour it. The SVG is not referenced by the scenes.
-- Starburst: an original six-ray accent. `stage.part` draws it inline from the geometry of
-  `assets/cleanui/starburst.svg`, so `accent` colours it. The SVG's fill is `#D97656`, the default accent.
-- Product marks: `assets/logos/` (Claude and OpenAI), house set, used under style.md section 6.
+- Mascot: an original teal squircle with two dot eyes and a smile. `stage.part` draws it inline, so `mascot` and
+  `face` colour it.
+- Starburst: an original six-ray accent. `stage.part` draws it inline, so `accent`
+  colours it. The default accent is `#D97656`.
+- Product marks: the project's `assets/logos/` (Claude and OpenAI), from the official source, used under style.md
+  section 6.
 
 Not used: any character, mascot, or hoodie from the reference video, any third-party app or site
 screenshot, any stock photo, any footage or person from the reference videos, and the reference's music or
@@ -361,8 +362,8 @@ Facts from the build are above. These items are open or differ from the SPEC:
   the callout as accent, and it also places the starburst beside the number, not behind it. The author should
   confirm which layout the reference uses.
 - Hands (P13) are not built, and the dog mascot (P15) is not in the kit.
-- Stems. Source separation was not run, so there are no reference music or SFX stems. The house bed and house
-  sounds stand in.
+- Stems. Source separation was not run, so there are no reference music or SFX stems. The project's bed and
+  cue sounds stand in.
 - Tempo and genre of the reference bed. The 87 BPM value is estimated with low confidence.
 - Voice-under-music level in LUFS. The reference level is not measured, so the 12 dB setting is a proposal.
 - Fade curve. The dissolve is an opacity tween with the eases listed above. It is not a measured curve.

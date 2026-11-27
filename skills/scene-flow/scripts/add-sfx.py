@@ -5,7 +5,10 @@
 #
 # LEVELS come from the measured model, not from taste:
 #     output dB = file mean dB + 20*log10(gain)
-# Voice sits at -21.0 LUFS. Targets and file means (measured 2026-09-22):
+# Voice sits at -21.0 LUFS. The skill ships no sound files: the project brings its own, chosen at the
+# storyboard step, as assets/audio/sfx-<name>.mp3 and a bed. A cue whose file is missing is skipped.
+# Set each gain from the file's own mean: python scripts/sfx-gain.py assets/audio/sfx-<name>.mp3 --cue <name>.
+# Targets, with the file means and gains of the former house set (measured 2026-09-22):
 #     thud     -22   file -11.7   gain 0.30
 #     swoosh   -28   file -24.9   gain 0.70
 #     pop      -29   file -21.0   gain 0.40  (0.26 inside a fast cascade)
@@ -21,6 +24,7 @@ import io
 import json
 import os
 import re
+import subprocess
 
 P = "index.html"
 _html = io.open(P, encoding="utf-8").read()
@@ -47,7 +51,8 @@ G_RISER = 0.17
 G_BED = 0.653
 G_CLICK = 0.60
 
-DURATION = {"thud": 3.11, "swoosh": 1.12, "pop": 0.72, "laser": 0.37, "risercut3": 3.20, "click": 0.25}
+# seconds of a sound to play; a sound not listed plays its whole file
+DURATION = {}
 # gain of each sound a ledger cue may name (the cleanui cues.json "sfx" beats)
 CUE_GAIN = {"thud": G_THUD, "swoosh": G_SWOOSH, "pop": G_POP, "laser": G_LASER, "click": G_CLICK}
 
@@ -57,9 +62,9 @@ CUE_GAIN = {"thud": G_THUD, "swoosh": G_SWOOSH, "pop": G_POP, "laser": G_LASER, 
 #   pop     only when an IMPORTANT icon appears ("limit pops"), never within ~0.5s of a swoosh;
 #           a mark that lands ON its word is led by 0.16 s (the file opens on 0.18 s of silence)
 #   laser   a selection: a click on a control the picture shows (Download, a menu item, a send button)
-#   click   the camera shutter (house: an important number) — "1 câu lệnh", "60M+", "125 credits"
+#   click   the camera shutter (an important number) — "1 câu lệnh", "60M+", "125 credits"
 #   riser   the hook's tension, cut by hand ("hand-cut for dramatic effect"): sfx-risercut3.mp3
-#           is the riser's first 3.20 s, so a cue at t peaks at t + 3.20 — put that peak on the last word
+#           ends on its peak, so a cue at t peaks at t + the file's length — put that peak on the last word
 #           of the hook's first sentence, where the picture stops dead (flash + snap)
 THUD = [(0.00, "thud", G_THUD)]
 LEDGER = json.load(io.open("ledger.json", encoding="utf-8"))
@@ -74,13 +79,13 @@ for c in LEDGER.get("cues", []) if CLEANUI else []:
     CUES.append((float(c["t"]) - (0.05 if c["sound"] == "laser" else 0), c["sound"], CUE_GAIN[c["sound"]]))   # laser: like LASER below
 
 # ── PER-PROJECT ─────────────────────────────────────────────────────────────
-BED = "assets/audio/bgm-chill-background.mp3"     # the house bed; any track works — the gain below assumes
-                                               # a file mean near -16 dB (re-measure a new track)
-BED_LABEL = "chill background music (ZHRØ, CC BY 4.0)"
+BED = "assets/audio/bed.mp3"     # the project's bed, chosen at the storyboard step; none: no bed
+                                 # set G_BED from scripts/sfx-gain.py --cue bed --seconds <film length>
+BED_LABEL = "the project bed"
 LOOP_BED = False       # True: a film longer than the bed gets a looped render (the render never loops a clip)
 # Each repeat starts this many seconds early, under the bed's quiet tail; measure the tail of the bed you loop.
 LOOP_OVERLAP = 5.0
-RISER = []        # e.g. [(1.36, "risercut3", G_RISER)]   -> peaks at 4.56
+RISER = []        # e.g. [(1.36, "risercut3", G_RISER)]   -> peaks at 1.36 + the file length
 LASER = [(t - 0.05, "laser", G_LASER) for t in (
 )]                # e.g. 18.04, 27.22 — the moment of each click
 # clicks the timeline declares as `var NAME = /*sfx:laser*/[t, ...];`
@@ -93,13 +98,21 @@ CLICK = [(t, "click", G_CLICK) for t in (
 POP = [
 ]                 # e.g. (1.42, 0), (15.16, 0), (42.36, 1), ... and the end-card logo at EC + 0.06
 
-# (time, name, gain) for a sound outside the house set, e.g. an Openverse download saved as
+# (time, name, gain) for a sound outside the cues above, e.g. an Openverse download saved as
 # assets/audio/sfx-glass.mp3: add DURATION["glass"] = its length, gain from scripts/sfx-gain.py
 EXTRA = [
 ]                 # e.g. (12.40, "glass", 0.45)
 
 rows = THUD + SWOOSH + CUES + RISER + LASER + CLICK + EXTRA + [(t, "pop", G_POP_SOFT if soft else G_POP) for t, soft in POP]
 rows.sort()
+missing = sorted({snd for _, snd, _ in rows if not os.path.exists("assets/audio/sfx-%s.mp3" % snd)})
+if missing:
+    print("  no file for %s (assets/audio/sfx-<name>.mp3); those cues are skipped" % ", ".join(missing))
+rows = [r for r in rows if r[1] not in missing]
+for snd in {r[1] for r in rows}:
+    if snd not in DURATION:
+        DURATION[snd] = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                              "assets/audio/sfx-%s.mp3" % snd], check=True, capture_output=True, text=True).stdout)
 # Warn on pops closer than 3 s, or within 0.5 s of a swoosh; the end-card logo pop just after the last cut is exempt.
 pops = [t for t, snd, _ in rows if snd == "pop"]
 EC_CUT = max([float(r["cut"]) for r in LEDGER["seams"]] or [0.0])
@@ -130,7 +143,6 @@ LOOPED = BED[:-4] + "-loop.mp3"
 if LOOP_BED and os.path.exists(LOOPED):
     os.remove(LOOPED)   # written below only while the film outgrows the bed
 if LOOP_BED and os.path.exists(BED):
-    import subprocess
     import wave
     import numpy as np
     SR = 48000
@@ -168,10 +180,9 @@ PREMIX = True
 MIX = "assets/audio/sfx-mix.mp3"
 
 block = []
-if PREMIX:
+if PREMIX and rows:
     # Decode each sound once (48 kHz stereo float), add it in at its sample offset with
     # its gain, write 16-bit WAV, encode. (ffmpeg amix over ~100 delayed inputs crawled.)
-    import subprocess
     import numpy as np
     SR = 48000
     pcm = {}
@@ -203,7 +214,7 @@ if PREMIX:
         '      <audio id="sx000" class="clip" data-start="0" data-duration="%.1f"\n'
         '             data-track-index="12" src="%s"\n'
         '             data-volume="1" data-audio-group="sfx"></audio>\n' % (DUR, MIX))
-else:
+elif not PREMIX:
     for i, (t, snd, g) in enumerate(rows):
         block.append(
             '      <audio id="sx%03d" class="clip" data-start="%.3f" data-duration="%.2f"\n'
@@ -221,4 +232,5 @@ for _, snd, _ in rows:
     kinds[snd] = kinds.get(snd, 0) + 1
 print("  xoa %d cue cu, ghi %d cue moi" % (before, len(rows)))
 print("  " + "  ".join("%s x%d" % (k, v) for k, v in sorted(kinds.items())))
-print("  nhac nen: %s tu 0:00, gain %.3f -> ~-33.0 dB (12 dB duoi giong)" % (BED_LABEL, G_BED))
+if bed:
+    print("  nhac nen: %s tu 0:00, gain %.3f -> ~-33.0 dB (12 dB duoi giong)" % (BED_LABEL, G_BED))
