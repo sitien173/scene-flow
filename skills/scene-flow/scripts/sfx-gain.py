@@ -1,4 +1,4 @@
-# Gain for a new sound file (a Freesound download, the author's own) at a house target level:
+# Gain for a new sound file (an Openverse download, the author's own) at a house target level:
 #
 #     gain = 10 ^ ((target dB - file mean dB) / 20)
 #

@@ -102,7 +102,7 @@ export function trail(points, { color = PALETTE.accent, radius = 0.05, length = 
 }
 
 // Typewriter text on the vignette's DOM layer. Returns update(t); the text types from `start` at `cps` characters per second.
-export function type(layer, text, { x = W / 2, y = H * 5 / 32, size = 58, color = PALETTE.ink, glowColor = PALETTE.primary, start = 0, cps = 18, caret = true } = {}) {
+export function type(layer, text, { x = W / 2, y = H * 5 / 32, size = 62, color = PALETTE.ink, glowColor = PALETTE.primary, start = 0, cps = 18, caret = true } = {}) {
   const el = document.createElement("div");
   el.className = "nv-text";
   el.style.left = x + "px";

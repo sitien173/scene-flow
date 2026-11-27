@@ -34,7 +34,7 @@ box mounted beside the stairwell door.`
 
 ## Framing
 
-- Keep the top quarter plain sky, roof or wall. The captions sit at y 300 to 460 of 1920. If a scene
+- Keep the top quarter plain sky, roof or wall. The captions sit at y 290 to 450 of 1920. If a scene
   sets `band: "mid"`, keep the middle clear in that scene's prompt instead.
 - Keep every important object between about 28 and 74 percent of the frame height. Below that band the
   platform's buttons and caption cover the picture.

@@ -34,9 +34,10 @@ Chưa biết chọn giọng nào thì chỉ cần chọn nguồn giọng, scene-
 
 Chọn một bài nhạc nền và mức hiệu ứng âm thanh riêng cho kênh. Nhạc nền đổi được sang bất kỳ bài nào, Claude tự đo và cân âm lượng dưới giọng đọc. Chỉ dùng nhạc bạn có quyền sử dụng. Nói rõ bạn muốn nhiều hay ít hiệu ứng.
 
-Chưa có thì scene-flow dùng bộ âm thanh có sẵn:
+scene-flow không kèm sẵn file âm thanh nào. Ở bước storyboard, Claude chọn nhạc nền và từng hiệu ứng qua `media-use` với Openverse hoặc qua `real-sfx`, lưu vào thư mục `assets/audio/` của dự án và ghi lại giấy phép. Mỗi âm thanh CC BY được agent `caption-writer` ghi nguồn trong mô tả bài đăng.
 
-- **Nhạc nền:** "chill background music" của ZHRØ trên Freesound, giấy phép CC BY 4.0, cho mọi phong cách. Mỗi video dùng bài này phải ghi nguồn trong mô tả bài đăng; agent `caption-writer` tự thêm dòng ghi nguồn.
+Cách đặt hiệu ứng mặc định:
+
 - **Hiệu ứng:** tiếng "whoosh" ở mỗi lần chuyển cảnh, một tiếng "thud" mở đầu video, tiếng "pop" khi biểu tượng quan trọng hiện ra, tiếng click cho con số quan trọng. `cleanui`, `stickman` và `clips` chỉ có "whoosh" ở cắt cảnh dứt khoát và ở đầu mỗi chương.
 
 ### 4. Phong cách hình ảnh
@@ -308,7 +309,7 @@ Claude lưu lại góp ý của bạn để không lặp lại lỗi cũ. Sở t
 
 ## Giấy phép
 
-Mã nguồn và tài liệu dùng giấy phép [Apache-2.0](LICENSE), xem thêm [NOTICE](NOTICE). Font dùng SIL Open Font License, icon lấy từ [Lucide](https://lucide.dev), logo thuộc về chủ sở hữu. Kiểm tra giấy phép của âm thanh và video nền trong [SOURCES.md](skills/scene-flow/assets/SOURCES.md) trước khi dùng cho mục đích thương mại. Âm thanh tải từ Freesound là CC0 hoặc CC BY; với CC BY, hãy ghi nguồn trong bài đăng.
+Mã nguồn và tài liệu dùng giấy phép [Apache-2.0](LICENSE), xem thêm [NOTICE](NOTICE). Font dùng SIL Open Font License, icon lấy từ [Lucide](https://lucide.dev), logo thuộc về chủ sở hữu. Kiểm tra giấy phép của âm thanh và video nền trong [SOURCES.md](skills/scene-flow/assets/SOURCES.md) trước khi dùng cho mục đích thương mại. Âm thanh tải từ Openverse là CC0 hoặc CC BY; với CC BY, hãy ghi nguồn trong bài đăng.
 
 ## Đóng góp
 

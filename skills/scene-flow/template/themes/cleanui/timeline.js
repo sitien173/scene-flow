@@ -15,9 +15,9 @@
         tl.fromTo(s.entry, { filter: "blur(" + s.blur + "px)" }, { filter: "blur(0px)", duration: s.enDur, ease: "power4.out", immediateRender: false }, s.cut);
       });
 
-      /* caption band per scene: y 300 (top) or y 980 (mid). The band is set at the scene's start time. */
+      /* caption box per scene: top, left and right of the top or mid band, from build.py CLEANUI_BANDS. The band is set at the scene's start time. */
       var BANDS = @@bands@@;
-      BANDS.forEach(function (b) { tl.set(".kc", { top: b[1] }, b[0]); });
+      BANDS.forEach(function (b) { tl.set(".kc", b[1], b[0]); });
 
       /* media cards (cues.json "media"): on its scene's start, a card slides in from the right, tilted and blurred,
          and settles in 0.53 s. The seam blurs it out with its scene. */
@@ -71,7 +71,7 @@
       var tDoneGlyph = @@t:done-glyph@@;
       pop("#done-glyph", tDoneGlyph, 0.5);
       tl.fromTo("#done-glyph circle", { strokeDashoffset: 0 }, { strokeDashoffset: -38, duration: 0.8, ease: "none" }, tDoneGlyph);
-      tl.fromTo("#done-term", { xPercent: -110, autoAlpha: 0, filter: "blur(8px)" },
+      tl.fromTo("#done-term", { xPercent: -10, autoAlpha: 0, filter: "blur(8px)" },
                               { xPercent: 0, autoAlpha: 1, filter: "blur(0px)", duration: 0.53, ease: "power3.out" }, @@t:done-term@@);
 
       /* ask: the chrome sphere pops in on its word, the send button presses on its word */

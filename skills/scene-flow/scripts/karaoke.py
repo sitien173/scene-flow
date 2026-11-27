@@ -49,32 +49,32 @@ if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d"):
     raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman and clips are supported" % THEME)
 THEME_SETTINGS = {
     "neon3d": {
-        "maxu": 5, "maxc": 30, "maxc_side": 30,
+        "maxu": 5, "maxc": 22, "maxc_side": 22,
         "lit_shadow": "DHALO", "unlit_shadow": "DHALO",
         "minu": 3,
     },
     # light page: unread words grey, the word being read turns ink and stays ink ("sticky": read words keep the lit colour)
     "cleanui": {
-        "maxu": 6, "maxc": 40, "maxc_side": 40,
+        "maxu": 6, "maxc": 20, "maxc_side": 20,
         "lit_shadow": "LIT", "unlit_shadow": "LIT",
         "minu": 1, "sticky": True,
     },
     # same light page and caption band as cleanui
     "stickman": {
-        "maxu": 6, "maxc": 40, "maxc_side": 40,
+        "maxu": 6, "maxc": 20, "maxc_side": 20,
         "lit_shadow": "LIT", "unlit_shadow": "LIT",
         "minu": 1, "sticky": True,
     },
     # top band, measured on the reference: one line of 3-5 words; each word is a grey ghost until spoken, then ink
     # (keys red) and stays so; the line cuts in and out with no fade and a 3-frame gap before the next group
     "toon3d": {
-        "maxu": 5, "maxc": 22, "maxc_side": 22,
+        "maxu": 5, "maxc": 15, "maxc_side": 15,
         "lit_shadow": '"0 0 2px #FFFFFF, 0 0 13px #FFFFFF"', "unlit_shadow": '"0 0 2px #FFFFFF, 0 0 13px #FFFFFF"',
         "minu": 3, "sticky": True, "hard": True, "gap": 0.10,
     },
     # captions over footage: white words with neon3d's dark halo, the word being read lit in the accent colour
     "clips": {
-        "maxu": 5, "maxc": 24, "maxc_side": 24,
+        "maxu": 5, "maxc": 20, "maxc_side": 20,
         "lit_shadow": "DHALO", "unlit_shadow": "DHALO",
         "minu": 3,
     },

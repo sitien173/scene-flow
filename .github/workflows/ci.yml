@@ -41,6 +41,9 @@ jobs:
       - name: Agent Skills spec
         run: python3 tests/spec-check.py
 
+      - name: Theme guides teach style, not pixels
+        run: python3 tests/guide-style-check.py
+
       # Tests skills/scene-flow/scripts/postiz.py; ffmpeg and ffprobe come from Install tools.
       - name: Postiz publisher tests
         run: python3 tests/postiz-test.py
@@ -68,7 +71,7 @@ jobs:
         run: |
           got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check" | tail -1)"
           echo "$got"
-          test "$got" = cd4a205e8157e3a4190910799ac8e515416f800075c393b75b16d356bd427d3b
+          test "$got" = a19efe35c663982de3bf18e9557bf5f97d37341c9c8fb0e97aed0e5e3759667e
 
       - name: Neon3d build checks
         run: python3 tests/neon3d-build-test.py
@@ -83,7 +86,7 @@ jobs:
         run: |
           got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-cleanui" --theme cleanui | tail -1)"
           echo "$got"
-          test "$got" = 35e48be1f985a393b4bfafa2aae2212f5ac35bb1462712533d9382dd38fa0177
+          test "$got" = 0615c83b96d2b0c87590b3598890919b47c50ee7d5a5d69cb21cd8e6be260d89
 
       - name: Stickman build checks
         run: python3 tests/stickman-build-test.py
@@ -92,7 +95,7 @@ jobs:
         run: |
           got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-stickman" --theme stickman | tail -1)"
           echo "$got"
-          test "$got" = c7011da5a1b0a4a8fd25409e283bfd51725ebe4f4566d2dab8614981881b3b1e
+          test "$got" = b68bbf7de19403660e60b4a3832f6e0aaf75c428d145f8771d65c909b6decb01
 
       - name: Clips build checks
         run: python3 tests/clips-build-test.py
@@ -101,7 +104,7 @@ jobs:
         run: |
           got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-clips" --theme clips | tail -1)"
           echo "$got"
-          test "$got" = e49be4b77a4fce22e8a04f14a675b09a8903a8004c40fb382fc5ba1e5785b526
+          test "$got" = ebe54ee179d9082e237d94672ff47d26994f5ceabbb2a2e9c240545546fd51a2
 
       - name: Toon3d build checks
         run: python3 tests/toon3d-build-test.py
@@ -110,7 +113,7 @@ jobs:
         run: |
           got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-toon3d" --theme toon3d | tail -1)"
           echo "$got"
-          test "$got" = 5627e916eed968d001bd600c2611bd56ce8753aec3c5fb14a2b3187e6895233c
+          test "$got" = de8050a5256a66fdfb17482ede6fbea42e8c978e0dbd5150eda6d9b45790470c
 
   actionlint:
     runs-on: ubuntu-24.04

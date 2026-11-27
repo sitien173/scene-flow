@@ -172,7 +172,7 @@ class CleanuiBuild(unittest.TestCase):
         self.assertIn('<video id="m-talk" class="clip media" data-start="%.2f" data-duration="%.2f" data-media-start="1.00" '
                       'data-track-index="2" src="assets/video/talk.mp4" muted playsinline></video>' % (start, end - start), page)
         self.assertIn('var MEDIA = [["#m-talk",%s]];' % start, page)
-        self.assertIn("[%s,980]" % start, page)  # a media scene defaults to the mid band
+        self.assertIn('[%s,{"top":980,"left":120,"right":300}]' % start, page)  # a media scene defaults to the mid band
         self.assertNotIn("@@", page)
 
     def test_media_image_card(self):

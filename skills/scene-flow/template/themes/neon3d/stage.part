@@ -257,10 +257,10 @@
         setupNeon().catch(error => { console.error("neon3d: setup failed", error); rejectNeon3dReady(error); });
       </script>
       <div class="watermark" id="watermark-top" aria-hidden="true">
-        <img src="assets/logos/soi-repo-mark.svg" alt="">
+        <img src="@@logo@@" alt="">
         <span>@@brand@@</span>
       </div>
       <div class="watermark" id="watermark-bottom" aria-hidden="true">
-        <img src="assets/logos/soi-repo-mark.svg" alt="">
+        <img src="@@logo@@" alt="">
         <span>@@brand@@</span>
       </div>

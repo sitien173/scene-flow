@@ -33,7 +33,7 @@ right heading: the rule, then the reason in one line.
 
 ## Sound
 
-- Keep the house sound set and levels from the previous video.
+- Keep the sound files and levels from the previous video.
 - About 28 pops in a 100-second video is the accepted density.
 
 ## Branding

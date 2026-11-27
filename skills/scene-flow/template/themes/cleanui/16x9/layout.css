@@ -3,8 +3,11 @@
       html, body { width:1920px; height:1080px; }
       #root { width:1920px; height:1080px; }
       .h1 { left:160px; right:160px; }
-      .num { left:160px; }
+      .num { left:160px; right:auto; }
       .chat, .shot, .term { left:160px; width:800px; }
+      .chat { height:520px; }
+      .shot { height:420px; }
+      .term { height:340px; }
       /* media card: 16:9 at 1344 x 756, centred above the subtitles */
       .media { left:288px; top:96px; width:1344px; height:756px; }
       .radial { left:460px; top:40px; }

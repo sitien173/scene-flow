@@ -7,7 +7,6 @@
 #
 # Names: VIBI_API_KEY, ELEVENLABS_API_KEY, POSTIZ_URL, POSTIZ_API_KEY, COLAB_URL, COLAB_TOKEN,
 # HYPERFRAMES_WHISPER_PATH, CHROME_PATH, SCENE_FLOW_SKILL.
-# The freesound skill reads its FREESOUND_* names from the same file.
 import os
 import sys
 from pathlib import Path

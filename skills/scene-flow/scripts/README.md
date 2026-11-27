@@ -10,7 +10,7 @@ and write project files in the working directory (`SCRIPT.md`, `beats.json`, `as
 the project's `parts/`, records the theme in `meta.json`, and copies that theme's assets. An older project without a
 `theme` value builds as neon3d. A project that names a removed theme stops with
 `theme <name> was removed; only neon3d, toon3d, cleanui, stickman and clips are supported`. In `build.py`, `BRAND_NAME` defaults to `Soi Repo`
-and `BRAND_LOGO` to `soi-repo-mark.svg`.
+and `BRAND_LOGO` is empty, so the end card shows no logo.
 `SLOGAN` starts as `Slogan của bạn`. On every build, the nearest `brand/brand.json` above the project, the channel's brand file,
 overrides all three; `build.py` prints the values it used.
 
@@ -77,7 +77,7 @@ python scripts/audit-sync.py 0 110       # every cue vs the sentence playing the
 | `resfx.py` | no | the `CUES` list and `EC`; update on every retime (voice-last only) |
 | `word-times.py` | no | the `QUERIES` list of phrases you want times for |
 | `audit-sync.py` | **yes** | — |
-| `synth-sfx.py` | **yes** | a synthesised palette, for pieces that do not use the house cues |
+| `synth-sfx.py` | **yes** | a synthesised palette, for pieces that do not use the cue files |
 
 ## Checks and renders
 

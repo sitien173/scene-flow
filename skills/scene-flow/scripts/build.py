@@ -43,7 +43,7 @@ SC = [("neon", 0.00), ("ec", 24.20)]   # scene id, cut (s)
 EC_DUR = 2.75                     # the house end card at 2x (5.5 s -> 2.75 s)
 STEPS = ["i-laptopdl", "i-code", "i-send"]       # the step tracker's icons (sprite ids); [] for none
 BRAND_NAME = "Soi Repo"
-BRAND_LOGO = "assets/logos/soi-repo-mark.svg"
+BRAND_LOGO = ""                   # no logo; a channel's brand/logos file sets it
 SLOGAN = "Slogan của bạn"         # the end card's line (the author's: "AI Agent Agency Việt Nam")
 PARTS = ["head.part", "scenes.part", "script.js"]
 # ──────────────────────────────────────────────────────────────────────────────────────────
@@ -89,7 +89,9 @@ def esc(t):
 
 
 def path_of(f):
-    """The d of a brand file's single path — read from the file, never retyped."""
+    """The d of a brand file's single path — read from the file, never retyped. Empty when the file is missing."""
+    if not os.path.isfile(f):
+        return ""
     txt = io.open(f, encoding="utf-8").read().strip()
     m = re.search(r'\bd="([^"]+)"', txt)
     return m.group(1) if m else txt
@@ -391,14 +393,15 @@ if VIGNETTED:
 # recorded time of its anchor word, with its `in` kind. A beat is a named anchor word the timeline reads as @@t:name@@;
 # it is named <scene>-<what> and must sit inside its scene. Beat sounds go to the ledger as cues (add-sfx.py).
 # in kind -> seam: a slide goes left (blurred), a fade dissolves (blur-free opacity), a cut is hard (type "hard": visibility only).
-# A band is where the caption sits: "top" is y 170, "mid" is y 980 (between a tile above and a panel below).
+# A band is where the caption box sits, inside the 9:16 safe zone: "top" is y 290, x 192 to 888, centred;
+# "mid" is y 980 (between a tile above and a panel below), x 120 to 780, because the safe zone ends at x 780 below y 840.
 # A 16:9 frame has no bands; its subtitles always sit at the bottom.
 CLEANUI_IN = {
     "slide": {"kind": "slide", "axis": "x", "dir": -1, "exit": 0.20, "dur": 0.47, "swoosh": False, "blur": 8, "technique": "slide left, blur"},
     "fade": {"kind": "fade", "axis": "x", "dir": -1, "exit": 0.23, "dur": 0.27, "swoosh": False, "blur": 0, "technique": "dissolve"},
     "cut": {"kind": "cut", "axis": "x", "dir": -1, "swoosh": True, "blur": 0, "technique": "hard cut"},
 }
-CLEANUI_BANDS = {"top": 170, "mid": 980}
+CLEANUI_BANDS = {"top": {"top": 290, "left": 192, "right": 192}, "mid": {"top": 980, "left": 120, "right": 300}}
 
 
 def cues_error(problem, detail):
@@ -630,7 +633,11 @@ for ph, f in (("      /* @theme */", "parts/theme.css"), ("      <!-- @stage -->
     html = html.replace(ph, text, 1)
 for name, f in (("openai", "assets/logos/openai-path.txt"), ("claude", "assets/logos/claude.svg"),
                 ("github", "assets/logos/github-mark.svg")):
+    if "#mk-%s" % name in html and not os.path.isfile(f):
+        print("  logo: %s is missing; the %s mark stays empty (take it from the official source)" % (f, name))
     html = html.replace("@@path:%s@@" % name, path_of(f))
+if not BRAND_LOGO:   # no brand logo: the end card and the watermarks show the name only
+    html = re.sub(r'(<img\b[^>]*?)src="@@logo@@"', r'\1style="display:none"', html)
 blocks = {"@@width@@": str(W), "@@height@@": str(H), "@@title@@": esc(TITLE), "@@brand@@": esc(BRAND_NAME), "@@slogan@@": esc(SLOGAN), "@@logo@@": BRAND_LOGO}
 for tok, val in blocks.items():
     html = html.replace(tok, val)

@@ -20,7 +20,7 @@ You plan scenes, visuals, and sound for a narrated short. You do not build the H
 - Every chapter opener gets an icon or picture that depicts its meaning.
 - Text on screen only for titles, one-line theses, punchlines, and full prompts or commands the viewer will copy.
 - The picture changes every 3 to 5 seconds, and no frame holds still for more than 3 seconds; in 16:9, follow the pacing in `style.md` §10. Name the camera move of every scene: dolly in, fast zoom out, orbit, top-down, or whip pan.
-- Keep the subject and all text inside the safe zone of the `format` in `meta.json`. In 9:16, stay clear of the top 15%, the bottom 25%, and the right 15%. In 16:9, stay in x 160 to 1760 and y 80 to 900.
+- Keep the subject and all text inside the safe zone of the `format` in `meta.json`. In 9:16, stay inside the area that `npm run check` warns about with `outside_safe_zone`: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens, as the hyperframes skill's `references/types/vertical.md` gives it. Outside it, place only texture or decoration. In 16:9, stay in x 160 to 1760 and y 80 to 900.
 - The payoff sentence is the loudest moment in picture and sound. A reversal right before or after it may cut the music.
 - Flag any frame that may show private data so it gets a privacy blur.
 
@@ -73,7 +73,7 @@ Write `STORYBOARD.md` in the project folder when the prompt gives one; otherwise
    |---|---|---|---|---|---|---|
 
    `Lời thoại` quotes the sentences without tone marks. Put caption keywords in `Text / UI Overlay`. Name the picture source in `Hình ảnh & Camera` when it is not procedural.
-3. **Audio queries.** One or two background-music searches in English, with mood, genre, estimated BPM, and where the drop and the silence fall. Then one bullet per sound effect: `[time] Vietnamese description -> English query or prompt (suggested length)`, ready for `freesound` or `synth-sfx.py`.
+3. **Audio queries.** One or two background-music searches in English, with mood, genre, estimated BPM, and where the drop and the silence fall. Then one bullet per sound effect: `[time] Vietnamese description -> English query or prompt (suggested length)`, ready for `media-use` or `synth-sfx.py`. No sound file ships with the skill: pick one bed and one file per cue through `media-use` with Openverse or through `real-sfx`, save them as `assets/audio/bed.mp3` and `assets/audio/sfx-<cue>.mp3`, and record each license in `.media/audio/sfx/CREDITS.md`.
 4. **Build notes.** Two or three concrete notes on transitions or the loop, caption colors, and shader or camera details to watch. Then, on 3D themes, the model list: each model's kebab-case name, `library` or `new`, its brief, and the scenes that use it, for `model-builder`. On stickman, the drawing list and any kit gaps. On clips, one prompt per scene, the style pack used, and the clip file name `assets/video/<scene>.mp4`. Then the media checklist: every logo, URL to capture, and recording the author must supply. Then suggested values for `STEPS` in `build.py`, and the scene grouping for `SCENES` in `plan-beats.py`.
 
 Write in Vietnamese unless the prompt asks otherwise.

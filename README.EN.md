@@ -34,9 +34,10 @@ If you are not sure which voice to use, just pick a source and scene-flow uses t
 
 Pick a music bed and a level of sound effects for your channel. The music bed can be any track; Claude measures it and levels it under the voice. Use only music you have the right to use. Say whether you want more or fewer sound effects.
 
-Without your own choices, scene-flow uses its built-in sound set:
+scene-flow ships no sound files. At the storyboard step, Claude picks the music bed and each sound effect through `media-use` with Openverse or through `real-sfx`, saves them in the project's `assets/audio/` folder, and records their licenses. The `caption-writer` agent credits each CC BY sound in the post description.
 
-- **Music bed:** "Little Things Immaterial" for every look.
+Default placement of sound effects:
+
 - **Sound effects:** a whoosh on each scene change, one thud at the start of the video, a pop when an important icon appears, and a click for an important number. `cleanui`, `stickman`, and `clips` have a whoosh only on hard cuts and at the start of each chapter.
 
 ### 4. Visual look
@@ -343,7 +344,7 @@ Claude saves your feedback so it does not repeat a mistake. Preferences for all 
 
 ## License
 
-The code and documentation use the [Apache-2.0](LICENSE) license; see [NOTICE](NOTICE). Fonts use the SIL Open Font License, icons come from [Lucide](https://lucide.dev), and logos belong to their owners. Check the audio and background licenses in [SOURCES.md](skills/scene-flow/assets/SOURCES.md) before commercial use. Sounds downloaded from Freesound are CC0 or CC BY; credit CC BY sounds in your post.
+The code and documentation use the [Apache-2.0](LICENSE) license; see [NOTICE](NOTICE). Fonts use the SIL Open Font License, icons come from [Lucide](https://lucide.dev), and logos belong to their owners. Check the audio and background licenses in [SOURCES.md](skills/scene-flow/assets/SOURCES.md) before commercial use. Sounds downloaded from Openverse are CC0 or CC BY; credit CC BY sounds in your post.
 
 ## Contributing
 

@@ -1,44 +1,12 @@
 # Bundled Asset Sources
 
 Assets in `assets/` are shared across projects. `scripts/new-project.py` copies them into each new project.
-The neon3d theme uses Be Vietnam Pro and the Soi Repo mark. The toon3d theme uses Be Vietnam Pro.
-Each project records its own source material (snapshots, clips, logos) in `assets/logos/SOURCES.md`.
-
-## Audio: `assets/audio/`
-
-Sourced from the author's sound effects and music library. Original file names indicate sources where available (Pixabay numeric ID at end of name).
-Licenses belong to each file's original creator: verify individual licenses before commercial use.
-
-| File | Original library filename | Video usage |
-|---|---|---|
-| `sfx-thud.mp3` | `thud-sound-effect-405470.mp3` (Pixabay) | once at 0s, gain 0.30 |
-| `sfx-swoosh.mp3` | `universfield-swoosh-ngắn.mp3` (Universfield, Pixabay) | every scene cut, gain 0.70 |
-| `sfx-pop.mp3` | `pop-402324.mp3` (Pixabay) | key icons only, gain 0.40 (0.26 in fast cascade) |
-| `sfx-laser.mp3` | "laser" sound in author library | control click on screen, gain 0.55 |
-| `sfx-click.mp3` | camera shutter cut from `sound chụp ảnh nhanh.m4a` | shutter on key numbers, gain 0.60 |
-| `sfx-riser.mp3` | `cinematic-riser-sound kịch tính.mp3` | full track |
-| `sfx-risercut3.mp3` | first 3.20s of the riser file above (to peak) | opening hook: peak lands on dead stop, gain 0.17 |
-| `bgm-little-things.mp3` | `Little Things Immaterial.mp3` (author music library) | former house bed; not used by default |
-| `bgm-chill-background.mp3` | "chill background music.mp3" by ZHRØ, [Freesound 584430](https://freesound.org/people/ZHR%C3%98/sounds/584430/), original 320 kbps MP3, MD5 `a0bd51071f6678c8645914bf493756cf`, CC BY 4.0, retrieved 2026-11-26 | house bed from 0:00, gain 0.653 (~12 dB under voice) |
-
-`bgm-chill-background.mp3` is CC BY 4.0: every video that uses it must credit it in the post description:
-`"chill background music.mp3" by ZHRØ (https://freesound.org/people/ZHR%C3%98/sounds/584430/), licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/`
+The neon3d theme uses Be Vietnam Pro. The toon3d theme uses Be Vietnam Pro.
+No sound file or logo ships. Each project records its own source material (snapshots, clips, logos) in `assets/logos/SOURCES.md`, and the credits of its sounds in `.media/audio/sfx/CREDITS.md`.
 
 ## Fonts: `assets/fonts/`
 
 - **Be Vietnam Pro:** from Google Fonts via Fontsource, split into latin / latin-ext / vietnamese subsets, woff2, weights 600, 700, and 800. Files: `BeVietnamPro-{latin,latin-ext,vietnamese}-{600,700,800}.woff2`. SIL Open Font License 1.1: [fonts/BeVietnamPro-OFL.txt](fonts/BeVietnamPro-OFL.txt).
-
-## Logos: `assets/logos/`
-
-External product logos are trademarks of their respective owners, used solely for product reference within videos. Official assets are used; do not generate or trace them with AI.
-
-| File | Source |
-|---|---|
-| `openai.svg`, `openai-path.txt` | official OpenAI logo |
-| `claude.svg` | official Claude logo |
-| `github-mark.svg` | official GitHub mark |
-| `google-g.png` | official Google "G" mark |
-| `soi-repo-mark.svg` | Soi Repo mark; clean SVG drawn by author's assistant from AI draft |
 
 ## Icons
 
@@ -53,15 +21,6 @@ Icons in `template/parts/head.part` come from [Lucide](https://lucide.dev) (ISC 
 `GLTFLoader.js`, `BufferGeometryUtils.js`, and `SkeletonUtils.js` were copied byte-identically from the Three.js `0.187.0` npm tarball (`https://registry.npmjs.org/three/-/three-0.187.0.tgz`). The package's MIT licence is `assets/vendor/three/LICENSE`.
 
 For the neon3d theme, `addons/postprocessing/EffectComposer.js`, `Pass.js`, `RenderPass.js`, `ShaderPass.js`, `MaskPass.js`, `UnrealBloomPass.js`, `OutputPass.js` and `addons/shaders/CopyShader.js`, `LuminosityHighPassShader.js`, `OutputShader.js` were copied byte-identically from the same tarball's `examples/jsm/` folder.
-
-## Cleanui assets: `assets/cleanui/`
-
-Original art drawn for the cleanui theme with plain SVG geometry. No third-party character, logo, or artwork is used. Licence: the same as this repository.
-
-| File | Source | Notes | SHA-256 |
-|---|---|---|---|
-| `assets/cleanui/mascot.svg` | Original work, scene-flow project | Teal squircle with two dot eyes and a smile. Not derived from any reference character. | `4e253f5bc6f130a0f67e980a5b95babb0b62dc7fcaeeb29ebbdd43e6bb9ff011` |
-| `assets/cleanui/starburst.svg` | Original work, scene-flow project | Six-ray orange accent drawn as a stroked asterisk. | `d9eb550a43f89624895e8865669576456f71fae3181351453e7448e5d0f1d414` |
 
 ## Stickman assets: `assets/stickman/`
 

@@ -16,9 +16,9 @@
         tl.fromTo(s.entry, { filter: "blur(" + s.blur + "px)" }, { filter: "blur(0px)", duration: s.enDur, ease: "power4.out", immediateRender: false }, s.cut);
       });
 
-      /* caption band per scene: y 300 (top) or y 980 (mid). The band is set at the scene's start time. */
+      /* caption box per scene: top, left and right of the top or mid band, from build.py CLEANUI_BANDS. The band is set at the scene's start time. */
       var BANDS = @@bands@@;
-      BANDS.forEach(function (b) { tl.set(".kc", { top: b[1] }, b[0]); });
+      BANDS.forEach(function (b) { tl.set(".kc", b[1], b[0]); });
 
       /* callouts from cues.json: [selector, start, end]. A label rises in on its beat and fades out as its hold ends;
          the set at the end keeps it hidden after the exit. */
