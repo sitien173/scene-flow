@@ -173,20 +173,11 @@ re-run must not produce a different swipe.
 
 ## Placing them
 
-`scripts/resfx.py` owns every SFX cue: it deletes what it previously wrote and
-regenerates, so it is safe to re-run after any retiming. Two rules it encodes:
-
-- **Times are computed with `T()` in Python.** `data-start` is never remapped by the
-  runtime, so an authored time written literally drifts by exactly the reader's
-  deviation from the estimate.
-- **End-card cues are REAL seconds** and must bypass the map — nothing is spoken
-  under them, and `T()` past the last anchor extrapolates.
-
-A timeline can also declare its own laser clicks as `var NAME = /*sfx:laser*/[t, ...];`.
+A timeline can declare its own laser clicks as `var NAME = /*sfx:laser*/[t, ...];`.
 `scripts/add-sfx.py` reads every such array from `index.html` and adds
 a laser at each time with the usual 0.05 s lead, so the click and its sound share one list.
 
-Its cue list mirrors the timeline. **When the timeline is retimed, update it too** — a
+The cue lists in `add-sfx.py` mirror the timeline. **When the timeline is retimed, update them too** — a
 cue left behind is a sound with nothing under it.
 
 ## Restraint

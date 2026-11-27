@@ -25,8 +25,6 @@ for example one entry per vignette. The default `SCENES` covers only sentences 1
 python scripts/asr.py small
 python scripts/plan-beats.py
 python scripts/align-asr.py
-python scripts/syl-times.py
-python scripts/fix-syl.py
 bash scripts/make.sh
 ```
 

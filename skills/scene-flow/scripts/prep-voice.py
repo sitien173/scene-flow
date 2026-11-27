@@ -4,8 +4,8 @@
 # stereo channels, which measures 3 dB louder than the mono file alone.
 #
 #   assets/audio/src/voiceover-orig.wav    the recording as received (decoded to WAV)
-#   assets/audio/src/voiceover-master.wav  levelled, 48 kHz mono — asr.py, fix-syl.py read this
-#   assets/audio/voiceover.mp3             levelled — the film plays this; silences.py reads it
+#   assets/audio/src/voiceover-master.wav  levelled, 48 kHz mono — asr.py reads this
+#   assets/audio/voiceover.mp3             levelled — the film plays this; align-asr.py reads it
 #
 # usage (from the project root):
 #   python scripts/prep-voice.py "<recording.wav|mp3|m4a>" [--target -21.0] [--tempo 1.0]

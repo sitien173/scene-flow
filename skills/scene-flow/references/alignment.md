@@ -97,16 +97,9 @@ still being spoken, nor after the next has begun.
 
 ## Placing cues once the map is right
 
-With word-level times available, stop estimating positions inside a sentence.
-`scripts/word-times.py` takes a phrase, finds it in the transcription, and inverts the
-map to give the **authored** time to write into the timeline:
-
-```
-  cum tu                              thuc te   authored
-  tao ra poster                         10.46      10.54
-  xoa nen                               12.26      12.20
-  biet danh gia                         70.06      74.17
-```
+With syllable times available, stop estimating positions inside a sentence.
+`syl-times.json` holds the recorded start of every syllable. Take a cue's time from the
+first syllable of its phrase.
 
 Place a 0.4–0.5s entrance slightly *before* its phrase so it finishes as the word
 lands. A label placed by even division inside a sentence will be a beat out whenever

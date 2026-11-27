@@ -14,8 +14,8 @@ Any verification of sync has to compare against something the map did not produc
    and reports which *recorded* sentence is playing then, and how far into it. It
    filters out caption cues on purpose. A cue firing in the sentence before the one it
    illustrates is the picture running ahead of the voice.
-2. **`scripts/word-times.py`** — the measured time of a phrase. If a label is supposed
-   to land on "xóa nền", this says exactly when "xóa nền" is said.
+2. **`asr-words.json`** — the transcription, which the map did not produce. If a label
+   is supposed to land on "xóa nền", search it for when "xóa nền" is said.
 3. **The rendered MP4.** Measure it. See below.
 4. **The author's ears.** When they say it is still wrong after two attempts, they are
    right and the model is wrong.

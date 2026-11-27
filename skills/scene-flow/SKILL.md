@@ -113,10 +113,7 @@ No sound file, logo, or mascot ships. The storyboard picks the bed and each soun
    ```bash
    python scripts/asr.py small          # -> asr-words.json; add --local for local speech
    python scripts/plan-beats.py         # -> beats.json; group sentences in SCENES
-   python scripts/align-asr.py          # -> vo-alignment.json
-   python scripts/syl-times.py          # -> syl-times.json
-   python scripts/fix-syl.py            # moves starts stamped inside a pause onto the voice
-   python scripts/silences.py           # cut points in silence
+   python scripts/align-asr.py          # -> vo-alignment.json, syl-times.json, cut points in silence
    ```
    Trust the map only at 90% exact match or better; below that, rerun ASR with a larger model. Cross-check distinct brand names and numbers directly in `asr-words.json`.
 6. **Prepare media and models.** On neon3d and toon3d, theme kits hold only the look and the stage; every character and object the storyboard needs is a model in the project's `vignettes/<name>/`. For each model the storyboard lists, reuse it from the channel library `<channel>/library/<theme>/<name>/` by copying the folder into `vignettes/`, or build it. Use the sub-agent `model-builder` where sub-agents exist; otherwise follow `agents/model-builder.md` in the plugin root yourself. Save a new model to the channel library only after the author agrees. The model contract is in the theme guide's "Models" section. Retime recordings and blur private data with `scripts/make-media.py`. Capture public pages with `node scripts/cdp.mjs shot <url> research/shots/x.png --w 1280 --dpr 2`. Use official logo files only; never generate or trace a logo. For pictures of an idea, use licensed stock through `media-use` first; use text-to-image on the Colab media server or an image tool in the agent session only when no stock fits; see [style.md §5](references/style.md#5-real-media).
@@ -166,22 +163,6 @@ When a script arrives without audio, offer these three options in this order. If
    `up` saves the URL and token to `~/.config/scene-flow/colab.json` (mode 0600), which `tts.py` and `asr.py` read. Never print, copy, or commit the token. `COLAB_URL` and `COLAB_TOKEN` in `~/.config/scene-flow/.env` take precedence, for a server started by hand ([user guide](https://github.com/sitien173/scene-flow/blob/main/USER-GUIDE.md#2-preparing-content)). `tts.py` writes `assets/audio/voiceover.mp3`.
 
    Agents in other project folders on this machine share the same server. `up` reuses a running server of the same kind. `up` with the other kind, and `down`, stop when another project folder used the server in the last 10 minutes or a job is running; wait and retry. Pass `--force` only after the author confirms no other agent needs the server.
-
-## Voice last
-
-The standard mode is voice first: cues use recorded seconds directly. When the picture must be built before the recording:
-
-1. Build against the estimates in `beats.json` from `plan-beats.py`, with every tween routed through the time map:
-   ```js
-   var OLD = [], NEW = [];
-   var TL = { to: (a,b,t) => tl.to(a,b,T(t)), fromTo: (a,b,c,t) => tl.fromTo(a,b,c,T(t)), set: (a,b,t) => tl.set(a,b,T(t)) };
-   ```
-   `T()` is a piecewise-linear map from estimated to recorded time. It moves positions, not durations, and extrapolates past the last anchor.
-2. Give the author the script and wait for the recording.
-3. Align it, then run `install-map.py`, which fills `OLD` and `NEW`.
-4. Run `resfx.py` for SFX. Keep bookends and end cards in real seconds.
-
-Details in [scripts/README.md](scripts/README.md) and [audio-mix.md](references/audio-mix.md).
 
 ## Stickman videos
 
