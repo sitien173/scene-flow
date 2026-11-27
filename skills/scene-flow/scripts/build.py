@@ -7,7 +7,7 @@
 #
 # One table owns the scene cuts; every scene's data-start/data-duration, the seam ledger (and so every
 # swoosh) and the end-card clock derive from it. Times are RECORDED seconds (syl-times.json); every cut
-# sits in a silence of the recording (scripts/silences.py: 20 ms RMS < -45 dB).
+# sits in a silence of the recording (scripts/align-asr.py: 20 ms RMS < -45 dB).
 import io
 import hashlib
 import json
@@ -186,7 +186,7 @@ def check_glbs():
 
 
 def quiet_windows():
-    """20 ms windows of the voice below -45 dBFS (scripts/silences.py's rule)."""
+    """20 ms windows of the voice below -45 dBFS (scripts/align-asr.py's rule)."""
     import array
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", "assets/audio/voiceover.mp3", "-ac", "1", "-ar", "16000",
                           "-f", "s16le", "-"], capture_output=True, check=True).stdout

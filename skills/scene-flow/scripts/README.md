@@ -14,31 +14,18 @@ and `BRAND_LOGO` is empty, so the end card shows no logo.
 `SLOGAN` starts as `Slogan của bạn`. On every build, the nearest `brand/brand.json` above the project, the channel's brand file,
 overrides all three; `build.py` prints the values it used.
 
-## Voice first — the common case
+## The pipeline
 
 ```bash
 python "<skill>/scripts/new-project.py" "<folder>" --name "Tên video" --voice "<recording>" --theme <theme>
 cd "<folder>"
 python scripts/asr.py small              # -> asr-words.json
 python scripts/plan-beats.py             # -> beats.json (scaffold for the aligner only)
-python scripts/align-asr.py              # -> vo-alignment.json (real newA/newB per sentence)
-python scripts/syl-times.py              # -> syl-times.json (every syllable)
-python scripts/fix-syl.py                # starts inside a pause snap to the voice
-python scripts/silences.py               # silent span of every sentence gap -> the cuts
+python scripts/align-asr.py              # -> vo-alignment.json, syl-times.json, cut points in silence
 python scripts/make-media.py             # the author's clips retimed + blurred, page stills
 # ... author parts/ at the syllable times, set SC & co. in build.py ...
 bash scripts/make.sh                     # build.py -> karaoke.py -> seam-stamp -> add-sfx.py -> lint.py
 npm run check
-```
-
-## Voice last — the author records after seeing the picture
-
-```bash
-python scripts/asr.py small
-python scripts/align-asr.py              # -> timing-map.json + vo-alignment.json
-python scripts/install-map.py            # writes OLD[]/NEW[] into index.html, reads back
-python scripts/resfx.py                  # SFX at mapped times
-python scripts/audit-sync.py 0 110       # every cue vs the sentence playing then
 ```
 
 ## What each one is
@@ -57,10 +44,7 @@ python scripts/audit-sync.py 0 110       # every cue vs the sentence playing the
 | `gen-media.py` | **yes** | — `image|video "<prompt>" -o <file>` on the Colab media server; `--width`, `--height`, `--seed`, `--steps`, and for video `--frames`, `--fps`, `--cfg`, `--negative`; prints the file and the seed |
 | `postiz.py` | **yes** | — optional: uploads a finished render and creates a Postiz post (reads `POSTIZ_URL` and `POSTIZ_API_KEY` from `.env`); run only when the author asks |
 | `plan-beats.py` | no | the `SCENES` table — sentence ranges per scene |
-| `align-asr.py` | **yes** | — |
-| `syl-times.py` | **yes** | — |
-| `fix-syl.py` | **yes** | — |
-| `silences.py` | **yes** | — optional times as argv print whether each sits in silence |
+| `align-asr.py` | **yes** | — matches the script to `asr-words.json` once: writes `vo-alignment.json` and `syl-times.json`, moves syllable starts out of silence, and prints the silent stretch at every sentence gap; `-q` skips the per-syllable listing. To test other times for silence, run `npx hyperframes audio assets/audio/voiceover.mp3 --only silence` |
 | `make-media.py` | engine yes | the `CLIPS` and `CROPS` lists (segments, crops, blur boxes) |
 | `cdp.mjs` | **yes** | — `shot <url> <out.png> [--w --h --dpr --wait --js --clip --pad]`, `eval <url> <out.txt> --expr`, `page <url> <out.webp> --targets "name=selector,..." [--json --max-h --wait]` |
 | `look.py` | **yes** | — loads and checks `look.json` for `build.py` and `karaoke.py`; colors are `#RRGGBB` or another role name |
@@ -71,11 +55,7 @@ python scripts/audit-sync.py 0 110       # every cue vs the sentence playing the
 | `sfx-gain.py` | **yes** | — gain for a new sound file from its measured mean: `--cue thud|swoosh|pop|pop-soft|click|bed` or `--target <dB>`; `--seconds <n>` measures only the first n seconds |
 | `make.sh` | **yes** | Finds `motion-doctrine` in this order: `$HF_SKILLS_DIR`; the bundle named by `.skills-dir` (written by `new-project.py`); `.claude/skills` or `.agents/skills` in the project folder and each parent folder, except `/`; then the home folder (`~/.claude/skills` or `~/.agents/skills`) |
 | `render-colab.py` | **yes** | Run from the skill via `python "<skill>/scripts/render-colab.py" "<project>"`; it is not copied into each project. Uses a temporary Colab T4 session by default. `--seconds <n>` limits duration, `-o <file>` sets output, `--dry-run` prints the plan, and `--local` uses software WebGL without browser GPU. |
-| `sheet.py` | **yes** | — contact sheet of any video: `python scripts/sheet.py in.mp4 out.jpg 2.0` |
 | `edit_helpers.py` | **yes** | — import it; see below |
-| `install-map.py` | **yes** | — (voice-last only) |
-| `resfx.py` | no | the `CUES` list and `EC`; update on every retime (voice-last only) |
-| `word-times.py` | no | the `QUERIES` list of phrases you want times for |
 | `audit-sync.py` | **yes** | — |
 | `synth-sfx.py` | **yes** | a synthesised palette, for pieces that do not use the cue files |
 

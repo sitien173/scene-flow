@@ -2,7 +2,7 @@
 #
 # Voice-first: the recording already exists, so the estimate below is only the scaffold
 # align-asr.py matches against. Every cue in index.html is written in the recorded seconds that
-# align-asr.py / syl-times.py measure — nothing is remapped.
+# align-asr.py measures — nothing is remapped.
 #
 # SCRIPT.md holds ONE SENTENCE PER PLAIN LINE, exactly as spoken. Lines starting with # - > |
 # are skipped (a script written as a markdown table yields zero sentences). scriptmd.py drops the

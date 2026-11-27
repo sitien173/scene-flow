@@ -26,8 +26,6 @@ sample script, vignettes, models, and anchors with your own. Run the normal alig
 python scripts/asr.py small
 python scripts/plan-beats.py
 python scripts/align-asr.py
-python scripts/syl-times.py
-python scripts/fix-syl.py
 bash scripts/make.sh
 ```
 

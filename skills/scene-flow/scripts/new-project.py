@@ -24,11 +24,11 @@ import unicodedata
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# the voice-first pipeline (and the voice-last helpers) that every project carries in scripts/
+# the pipeline that every project carries in scripts/
 PIPELINE = [
-    "colab.py", "prep-voice.py", "tts.py", "asr.py", "plan-beats.py", "align-asr.py", "syl-times.py", "fix-syl.py", "silences.py",
-    "karaoke.py", "add-sfx.py", "build.py", "look.py", "make.sh", "make-media.py", "cdp.mjs", "sheet.py", "edit_helpers.py",
-    "audit-sync.py", "word-times.py", "install-map.py", "resfx.py", "synth-sfx.py",
+    "colab.py", "prep-voice.py", "tts.py", "asr.py", "plan-beats.py", "align-asr.py",
+    "karaoke.py", "add-sfx.py", "build.py", "look.py", "make.sh", "make-media.py", "cdp.mjs", "edit_helpers.py",
+    "audit-sync.py", "synth-sfx.py",
     "postiz.py", "sfx-gain.py", "settings.py", "scriptmd.py", "lint.py", "gen-media.py",
 ]
 # (skill source, project destination)
@@ -138,10 +138,7 @@ next (from the project folder):
   2. python scripts/prep-voice.py "<recording>"        (skip if you passed --voice)
   3. python scripts/asr.py small
      python scripts/plan-beats.py                     (edit SCENES first)
-     python scripts/align-asr.py
-     python scripts/syl-times.py
-     python scripts/fix-syl.py
-     python scripts/silences.py                       (cut points in silence)
+     python scripts/align-asr.py                      (syllable times, cut points in silence)
   4. author parts/ at the times in syl-times.json, set SC in scripts/build.py
   5. bash scripts/make.sh  ->  npm run check  ->  npx hyperframes snapshot ...
   6. npx hyperframes preview --background   — hand over the link; render only when asked

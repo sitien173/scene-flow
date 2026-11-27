@@ -2,7 +2,7 @@
 #
 # Reads SCRIPT.md (one sentence per plain line, the same file the aligner reads), speaks each sentence
 # separately, and joins them with a short silence, so every sentence gap is a clean cut point for
-# silences.py. Writes assets/audio/src/tts-voice.wav, then levels it with prep-voice.py (-21.0 LUFS)
+# align-asr.py. Writes assets/audio/src/tts-voice.wav, then levels it with prep-voice.py (-21.0 LUFS)
 # unless --no-prep. From there the pipeline is the usual voice-first chain (asr.py, align-asr.py, …).
 #
 # usage (from the project root):
