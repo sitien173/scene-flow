@@ -44,7 +44,7 @@ options with their real cost and let the author choose. Offer; don't decide.
 type, bookends, sound set and scripts.
 
 **Always ask the author which theme to use before creating a project.** There is no default
-theme. List neon3d, toon3d, cleanui, stickman, clips, and promptcanvas, and mark the latest project's theme as the
+theme. List neon3d, toon3d, cleanui, stickman, clips, promptcanvas, and launch, and mark the latest project's theme as the
 suggestion when there is one. Never pick a theme the author has not named. Ask for the format at
 the same time; see [§10](#10-formats). Then read the selected guide in [themes/](themes/).
 

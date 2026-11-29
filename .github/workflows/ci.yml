@@ -124,6 +124,15 @@ jobs:
           echo "$got"
           test "$got" = d04b1752f7dbc45acc1f73a89f73ab5d98492d52c400a966784128cd31fb6193
 
+      - name: Launch build checks
+        run: python3 tests/launch-build-test.py
+
+      - name: Launch fixture hash
+        run: |
+          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-launch" --theme launch | tail -1)"
+          echo "$got"
+          test "$got" = 299ae24c57330c0b3919864999dd0aecc6b1e05a02b01c2574f81bc40c319e10
+
   actionlint:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

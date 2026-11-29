@@ -70,10 +70,10 @@ THUD = [(0.00, "thud", G_THUD)]
 LEDGER = json.load(io.open("ledger.json", encoding="utf-8"))
 # A seam row may set "swoosh": false (cleanui: slides and fades get none, only hard cuts do); every other seam row gets one.
 SWOOSH = [(float(r["cut"]), "swoosh", G_SWOOSH) for r in LEDGER["seams"] if r.get("swoosh", True)]
-CLEANUI = os.path.exists("meta.json") and json.load(io.open("meta.json", encoding="utf-8")).get("theme") in ("cleanui", "stickman", "clips", "toon3d", "promptcanvas")
-# cleanui, stickman and clips: build.py resolves each cues.json `sfx` beat into a ledger cue; toon3d: each vignettes.json
+CLEANUI = os.path.exists("meta.json") and json.load(io.open("meta.json", encoding="utf-8")).get("theme") in ("cleanui", "stickman", "clips", "toon3d", "promptcanvas", "launch")
+# cleanui, stickman, clips and launch: build.py resolves each cues.json `sfx` beat into a ledger cue; toon3d: each vignettes.json
 # row's `sfx` beat (pops rationed) and a swoosh per hard cut; promptcanvas: each beat sound and a swoosh per whip
-# or zoom-through shot. neon3d ignores ledger cues.
+# or zoom-through shot; launch: a swoosh per rise, push, pull or whip shot, and at the end pull. neon3d ignores ledger cues.
 CUES = []
 for c in LEDGER.get("cues", []) if CLEANUI else []:
     assert c["sound"] in CUE_GAIN, "ledger cue at %.2fs names an unknown sound: %s" % (c["t"], c["sound"])
