@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.1](https://github.com/sitien173/scene-flow/compare/v0.10.0...v0.10.1) (2026-11-29)
+
+
+### Features
+
+* add launch theme for product and feature launches ([#74](https://github.com/sitien173/scene-flow/issues/74)) ([3235eeb](https://github.com/sitien173/scene-flow/commit/3235eeb6069325055845c0af8334099013a95c2d))
+* **theme:** add promptcanvas theme ([#72](https://github.com/sitien173/scene-flow/issues/72)) ([28f8917](https://github.com/sitien173/scene-flow/commit/28f89172d1ecc71bfedccd576355baae2441a0e5))
+
 ## [0.10.0](https://github.com/sitien173/scene-flow/compare/v0.9.0...v0.10.0) (2026-11-27)
 
 
