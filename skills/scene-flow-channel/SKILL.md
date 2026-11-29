@@ -37,6 +37,7 @@ Do one step at a time and wait for the author's answer.
    | `cleanui` | AI tools, apps, and software explained step by step on a light 2D UI |
    | `stickman` | everyday habits, life lessons, and simple explainers acted out by a stick figure on a plain page |
    | `clips` | stories told with video clips from a video model or a camera, such as stickman clips |
+   | `promptcanvas` | AI assistants and workflows shown as typed requests and result cards on one canvas the camera flies across |
    | `launch` | app and feature launches shown around one laptop screen, with an island tool panel and a grid recap |
 
 2. **Collect the channel values.** Ask for any that are missing:
@@ -61,8 +62,8 @@ Do one step at a time and wait for the author's answer.
      usage line, or the parse error.
 
 6. **Hand over.** Tell the author how to make the first video and offer to run it now:
-   - macOS or Linux: `./new-video.sh [--format 16x9] <slug> "Tên video" <neon3d|toon3d|cleanui|stickman|clips|launch> [voice file]`
-   - Windows: `powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|cleanui|stickman|clips|launch> [voice file] [-Format 16x9]`
+   - macOS or Linux: `./new-video.sh [--format 16x9] <slug> "Tên video" <neon3d|toon3d|cleanui|stickman|clips|promptcanvas|launch> [voice file]`
+   - Windows: `powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|cleanui|stickman|clips|promptcanvas|launch> [voice file] [-Format 16x9]`
    Then open the agent in `videos/<yyyy-mm>-<slug>/` and continue with the `scene-flow` skill,
    starting from a topic or a script.
 

@@ -46,7 +46,7 @@ META = json.load(io.open("meta.json", encoding="utf-8"))
 THEME = META.get("theme", "neon3d")
 SUBTITLES = META.get("format", "9x16") == "16x9"
 if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman, clips and launch are supported" % THEME)
+    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman, clips, promptcanvas and launch are supported" % THEME)
 THEME_SETTINGS = {
     "neon3d": {
         "maxu": 5, "maxc": 22, "maxc_side": 22,
@@ -55,6 +55,12 @@ THEME_SETTINGS = {
     },
     # light page: unread words grey, the word being read turns ink and stays ink ("sticky": read words keep the lit colour)
     "cleanui": {
+        "maxu": 6, "maxc": 20, "maxc_side": 20,
+        "lit_shadow": "LIT", "unlit_shadow": "LIT",
+        "minu": 1, "sticky": True,
+    },
+    # same light page and caption band as cleanui
+    "promptcanvas": {
         "maxu": 6, "maxc": 20, "maxc_side": 20,
         "lit_shadow": "LIT", "unlit_shadow": "LIT",
         "minu": 1, "sticky": True,

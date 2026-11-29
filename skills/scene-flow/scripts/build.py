@@ -23,10 +23,11 @@ import look
 META = json.load(io.open("meta.json", encoding="utf-8"))
 THEME = META.get("theme", "neon3d")
 if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman, clips and launch are supported" % THEME)
-if THEME not in ("neon3d", "toon3d", "cleanui", "stickman", "clips", "launch"):
+    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman, clips, promptcanvas and launch are supported" % THEME)
+if THEME not in ("neon3d", "toon3d", "cleanui", "stickman", "clips", "promptcanvas", "launch"):
     raise SystemExit("unknown theme: " + THEME)
-CUED = THEME in ("cleanui", "stickman", "clips", "launch")   # themes whose scenes, beats and sounds come from cues.json
+CUED = THEME in ("cleanui", "stickman", "clips", "promptcanvas", "launch")   # themes whose scenes, beats and sounds come from cues.json
+PC = THEME == "promptcanvas"   # its cues.json scenes are camera shots on one canvas, not HyperFrames scenes
 LAUNCH = THEME == "launch"   # its cues.json scenes are shots of one product screen, drawn by assets/launch/kit
 VIGNETTED = THEME in ("neon3d", "toon3d")          # 3D themes whose vignettes come from vignettes.json
 LOOK = look.load(THEME)   # colours and background from look.json (scripts/look.py)
@@ -405,6 +406,22 @@ CLEANUI_IN = {
     "cut": {"kind": "cut", "axis": "x", "dir": -1, "swoosh": True, "blur": 0, "technique": "hard cut"},
 }
 CLEANUI_BANDS = {"top": {"top": 290, "left": 192, "right": 192}, "mid": {"top": 980, "left": 120, "right": 300}}
+# promptcanvas: each cues.json scene is a camera shot on one canvas (assets/promptcanvas/kit/camera.js moves the camera).
+# in -> frames of the move at 30 fps, measured on the reference (research SPEC.md), the shot kinds it may open, whether it
+# stays at the same station, and whether it plays a swoosh. tilt settles over 13 more frames after its 11.
+PC_IN = {
+    "tilt": {"frames": 24, "into": "card", "same": True, "swoosh": False},
+    "rise": {"frames": 15, "into": "card", "same": True, "swoosh": False},
+    "push": {"frames": 11, "into": "card", "same": True, "swoosh": False},
+    "zoom": {"frames": 11, "into": "card", "same": True, "swoosh": True},
+    "whip": {"frames": 14, "into": "station", "same": False, "swoosh": True},
+    "lift": {"frames": 13, "into": "prompt", "same": False, "swoosh": False},
+    "travel": {"frames": 22, "into": "prompt", "same": False, "swoosh": False},
+    "overview": {"frames": 28, "into": "overview", "same": None, "swoosh": False},
+    "collapse": {"frames": 15, "into": "mark", "same": None, "swoosh": False},
+}
+PC_CARDS = ("result", "ask", "reply", "publish")   # a card stands behind its station's floor label
+PC_KINDS = ("prompt",) + PC_CARDS + ("overview", "mark")
 # launch: each cues.json scene is a shot drawn by assets/launch/kit/shots.js. in -> frames of the seam at 60 fps, measured on
 # the reference promo, and whether it plays a swoosh. A shrink keeps the screens before it as corner thumbnails.
 LAUNCH_IN = {
@@ -435,6 +452,8 @@ def resolve_cleanui():
         if not isinstance(sid, str) or not re.fullmatch(r"[a-z][a-z0-9]*", sid) or sid == "ec" or sid in kinds:
             cues_error("invalid scene id", "entry %d: %r needs a unique id of lowercase letters or digits, not ec" % (k, sid))
         media = THEME == "cleanui" and "media" in row   # a footage card sits above the mid band
+        if PC and "band" in row:
+            cues_error("invalid band", "%r has a band; promptcanvas captions always sit in the top band (bottom in 16x9)" % sid)
         if LAUNCH and "band" in row:
             cues_error("invalid band", "%r has a band; launch captions always sit under the screen (bottom in 16x9)" % sid)
         if FORMAT == "16x9":   # subtitles always sit at the bottom of a 16:9 frame
@@ -451,7 +470,7 @@ def resolve_cleanui():
                 cues_error("invalid first scene", "%r starts at 0; remove its in and at" % sid)
             t = 0.0
         else:
-            table = LAUNCH_IN if LAUNCH else CLEANUI_IN
+            table = PC_IN if PC else LAUNCH_IN if LAUNCH else CLEANUI_IN
             if row.get("in") not in table:
                 cues_error("invalid in", "%r in must be one of %s" % (sid, ", ".join(table)))
             if not isinstance(row.get("at"), dict):
@@ -484,12 +503,63 @@ def resolve_cleanui():
             cues_error("invalid sfx", "each sfx needs beat (a beat name) and sound (one of %s)" % ", ".join(CLEANUI_SOUNDS))
         sfx.append({"t": beats[row["beat"]], "sound": row["sound"]})
     kinds["ec"] = "cut"
-    shots = launch_shots(rows, scenes, kinds, ec) if LAUNCH else []
-    for shot in shots:   # a rise, push, pull or whip plays a swoosh as it starts
-        if LAUNCH_IN.get(shot["in"], {}).get("swoosh"):
+    shots = pc_shots(rows, scenes, kinds, ec) if PC else launch_shots(rows, scenes, kinds, ec) if LAUNCH else []
+    for shot in shots:   # a promptcanvas whip or zoom-through, or a launch rise, push, pull or whip, plays a swoosh as it starts
+        if (PC_IN if PC else LAUNCH_IN).get(shot["in"], {}).get("swoosh"):
             sfx.append({"t": shot["t"], "sound": "swoosh"})
     return {"scenes": scenes + [("ec", ec)], "in": kinds, "bands": bands, "beats": beats, "shots": shots,
             "sfx": sorted(sfx, key=lambda c: (c["t"], c["sound"]))}
+
+
+def pc_shots(rows, scenes, kinds, ec):
+    """promptcanvas: the shot list the kit reads. A prompt opens a station; a card stands at the latest station, or at the
+    earlier prompt its station names. Each shot's move must fit what it opens and where it goes (PC_IN)."""
+    shots, prompts = [], []
+    for k, (row, (sid, t)) in enumerate(zip(rows, scenes)):
+        kind = row.get("kind")
+        if kind not in PC_KINDS:
+            cues_error("invalid kind", "%r kind must be one of %s" % (sid, ", ".join(PC_KINDS)))
+        if k == 0 and kind != "prompt":
+            cues_error("invalid first scene", "%r must be a prompt: the video opens on a typed sentence" % sid)
+        station = None
+        if kind == "prompt":
+            if "station" in row:
+                cues_error("invalid station", "%r is a prompt, which opens its own station; remove station" % sid)
+            station = sid
+            prompts.append(sid)
+        elif kind in PC_CARDS:
+            station = row.get("station", prompts[-1])
+            if station not in prompts:
+                cues_error("invalid station", "%r station must name an earlier prompt: %s" % (sid, ", ".join(prompts)))
+        elif "station" in row:
+            cues_error("invalid station", "%r is %s, which has no station; remove station" % (sid, kind))
+        frames = 0
+        if k:
+            spec, prev = PC_IN[kinds[sid]], shots[-1]
+            into = {"card": PC_CARDS, "prompt": ("prompt",), "station": ("prompt",) + PC_CARDS}.get(spec["into"], (spec["into"],))
+            if kind not in into:
+                cues_error("invalid in", "%r in %s opens %s, not %s" % (sid, kinds[sid], " or ".join(into), kind))
+            if spec["same"] is not None and (station == prev["station"]) != spec["same"]:
+                cues_error("invalid in", "%r in %s %s; it is at %s after %s" % (
+                    sid, kinds[sid], "stays at one station" if spec["same"] else "moves to another station",
+                    station, prev["station"] or prev["kind"]))
+            if kinds[sid] in ("tilt", "rise") and prev["kind"] != "prompt":
+                cues_error("invalid in", "%r in %s raises the result of the prompt just before it; %r is %s"
+                           % (sid, kinds[sid], prev["id"], prev["kind"]))
+            if kind == "mark" and prev["kind"] != "overview":
+                cues_error("invalid in", "%r is the mark: it collapses out of the overview, so an overview comes just before it" % sid)
+            if kind == "overview" and any(s["kind"] == "overview" for s in shots):
+                cues_error("invalid kind", "%r: one overview per video" % sid)
+            frames = spec["frames"]
+        if shots and shots[-1]["kind"] == "mark":
+            cues_error("invalid kind", "%r follows the mark; the mark is the last shot" % sid)
+        shots.append({"id": sid, "kind": kind, "in": kinds[sid] if k else "open", "t": t,
+                      "dur": round(frames / 30.0, 4), "station": station})
+    for a, b in zip(shots, shots[1:] + [{"t": ec}]):
+        a["end"] = b["t"]
+        if a["dur"] > a["end"] - a["t"]:
+            cues_error("shot too short", "%r lasts %.2fs, shorter than its %s move of %.2fs" % (a["id"], a["end"] - a["t"], a["in"], a["dur"]))
+    return shots
 
 
 def launch_shots(rows, scenes, kinds, ec):
@@ -520,7 +590,7 @@ def launch_shots(rows, scenes, kinds, ec):
 CLEANUI = resolve_cleanui() if CUED else {}
 if CUED:
     SC = CLEANUI["scenes"]
-    if LAUNCH:   # one canvas clip carries every shot; the camera, not a HyperFrames seam, moves between them
+    if PC or LAUNCH:   # one canvas clip carries every shot; the camera, not a HyperFrames seam, moves between them
         SC = [("canvas", 0.00), SC[-1]]
     START = dict(SC)
     END = round(SC[-1][1] + EC_DUR, 2)
@@ -538,6 +608,8 @@ def cleanui_seams():
     for k in range(1, len(SC)):
         a, b = SC[k - 1][0], SC[k][0]
         spec = CLEANUI_IN[CLEANUI["in"][b]]
+        if PC:   # the cut into the end card is silent (measured)
+            spec = dict(spec, swoosh=False)
         exit_side = {"selector": "#w-" + a, "axis": spec["axis"], "dir": spec["dir"]}
         entry_side = {"selector": "#w-" + b, "axis": spec["axis"], "dir": spec["dir"]}
         row = {"id": "%s->%s" % (a, b), "cut": SC[k][1], "swoosh": spec["swoosh"], "technique": spec["technique"]}
@@ -641,12 +713,17 @@ def resolve_callouts():
 
 CALLOUTS = resolve_callouts() if THEME == "clips" else []
 
+PC_FILES = sorted(os.path.join("assets/promptcanvas/kit", f) for f in os.listdir("assets/promptcanvas/kit")
+                  if f.endswith(".js")) if PC and os.path.isdir("assets/promptcanvas/kit") else []
+if PC and not PC_FILES:
+    raise SystemExit("assets/promptcanvas/kit is missing; copy it from the skill's assets/promptcanvas")
 LAUNCH_FILES = sorted(os.path.join("assets/launch/kit", f) for f in os.listdir("assets/launch/kit")
                       if f.endswith(".js") and f != "glb.js") if LAUNCH and os.path.isdir("assets/launch/kit") else []
 if LAUNCH and not LAUNCH_FILES:
     raise SystemExit("assets/launch/kit is missing; copy it from the skill's assets/launch")
-if THEME in ("stickman", "clips", "launch"):   # the kit and the timeline must draw from seek time only, as neon3d's vignettes do
+if THEME in ("stickman", "clips", "promptcanvas", "launch"):   # the kit and the timeline must draw from seek time only, as neon3d's vignettes do
     for f in {"stickman": ["assets/stickman/kit.js", "parts/timeline.js"],
+              "promptcanvas": PC_FILES + ["parts/timeline.js", "parts/stage.part"],
               "launch": LAUNCH_FILES + ["parts/timeline.js", "parts/stage.part"]}.get(THEME, ["parts/timeline.js"]):
         text = io.open(f, encoding="utf-8").read()
         for pat in NEON_BANNED:
@@ -740,7 +817,15 @@ html = html.replace("@@vo@@", "%.2f" % min(VO, START["ec"])).replace("@@end@@", 
 if CUED:
     for name, t in CLEANUI["beats"].items():
         html = html.replace("@@t:%s@@" % name, "%.3f" % t)
-if LAUNCH:
+if PC:
+    for shot in CLEANUI["shots"]:   # every shot needs its element: a station for a prompt, a card for a card
+        el = "st-" if shot["kind"] == "prompt" else "c-" if shot["kind"] in PC_CARDS else None
+        if el and html.count('id="%s%s"' % (el, shot["id"])) != 1:
+            cues_error("missing shot element", "%r is a %s, so parts/scenes.part needs exactly one id=\"%s%s\""
+                       % (shot["id"], shot["kind"], el, shot["id"]))
+    assert html.count("@@shots@@") == 1
+    html = html.replace("@@shots@@", json.dumps(CLEANUI["shots"], ensure_ascii=False, separators=(",", ":")), 1)
+elif LAUNCH:
     for shot in CLEANUI["shots"]:   # every shot needs its element
         if html.count('id="s-%s"' % shot["id"]) != 1:
             cues_error("missing shot element", "%r needs exactly one id=\"s-%s\" in parts/scenes.part" % (shot["id"], shot["id"]))
@@ -771,6 +856,8 @@ if CUED:  # add-sfx.py reads these: each beat sound, at its recorded time
     ledger["cues"] = CLEANUI["sfx"]
 if THEME == "toon3d":  # add-sfx.py reads these: a swoosh per hard cut and the rationed row sfx
     ledger["cues"] = toon_cues(VIGNETTES, START["ec"])
+if PC:  # camera moves between shots live inside the canvas: not HyperFrames seams
+    ledger["shots"] = [{k: s[k] for k in ("id", "kind", "in", "t", "end", "dur", "station")} for s in CLEANUI["shots"]]
 if LAUNCH:  # shot seams live inside the canvas: not HyperFrames seams
     ledger["shots"] = [{k: s[k] for k in ("id", "kind", "in", "t", "end", "dur")} for s in CLEANUI["shots"]]
 if VIGNETTED:  # vignette transitions live inside the theme's 3D scene: not HyperFrames seams

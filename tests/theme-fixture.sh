@@ -30,6 +30,7 @@ if [[ "$THEME" == "cleanui" ]]; then VOICE_SECONDS=36.50; fi  # the cleanui samp
 if [[ "$THEME" == "stickman" ]]; then VOICE_SECONDS=22.50; fi  # the stickman sample SCRIPT.md has 54 words, the last ends at 21.8 s
 if [[ "$THEME" == "clips" ]]; then VOICE_SECONDS=17.70; fi  # the clips sample SCRIPT.md has 42 words, the last ends at 17.0 s
 if [[ "$THEME" == "toon3d" ]]; then VOICE_SECONDS=42.80; fi  # the toon3d sample SCRIPT.md has 105 words, the last ends at 42.2 s
+if [[ "$THEME" == "promptcanvas" ]]; then VOICE_SECONDS=45.60; fi  # the promptcanvas sample SCRIPT.md has 112 words, the last ends at 45.0 s
 if [[ "$THEME" == "launch" ]]; then VOICE_SECONDS=36.50; fi  # the launch sample SCRIPT.md has 89 words, the last ends at 35.8 s
 # PCM WAV content keeps the probed duration exact on every ffmpeg version; MP3 padding is not.
 ffmpeg -v error -y -f lavfi -i anullsrc=r=44100:cl=mono -t "$VOICE_SECONDS" -c:a pcm_s16le -f wav assets/audio/voiceover.mp3

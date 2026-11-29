@@ -1,0 +1,44 @@
+      <div id="bg" aria-hidden="true"></div>
+      <svg style="position:absolute; width:0; height:0; overflow:hidden" aria-hidden="true">
+        <!-- motion blur on fast camera moves: the kit sets the deviation along the move each frame (index.js) -->
+        <filter id="pc-mb" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+          <feGaussianBlur id="pc-mbg" stdDeviation="0 0" edgeMode="duplicate"/>
+        </filter>
+      </svg>
+      <script type="importmap">
+        {"imports":{"promptcanvas/kit":"./assets/promptcanvas/kit/index.js"}}
+      </script>
+      <script>
+        window.__hf = window.__hf || {};
+        window.__hf.buildReady = window.__hf.buildReady || {};
+        let resolvePromptcanvasReady, rejectPromptcanvasReady;
+        window.__hf.buildReady.promptcanvas = new Promise((resolve, reject) => { resolvePromptcanvasReady = resolve; rejectPromptcanvasReady = reject; });
+      </script>
+      <script type="module">
+        import { mount } from "promptcanvas/kit";
+
+        // Resolved by build.py from cues.json scenes: [{ id, kind, in, t, end, dur, station }], seconds.
+        const SHOTS = @@shots@@;
+        const EC = @@start:ec@@;
+        let view = null;
+
+        async function setup() {
+          await document.fonts.ready;
+          await Promise.all(["600", "700", "800"].map(weight => document.fonts.load(weight + ' 40px "Be Vietnam Pro"', "Aà Ạ Đ Ư")));
+          view = mount({ shots: SHOTS, ec: EC, fxList: window.PC_FX || [] });
+          view.render(0);
+          resolvePromptcanvasReady();
+        }
+
+        window.addEventListener("hf-seek", event => { if (view) view.render(event.detail.time); });
+        window.__promptcanvas = { shots: SHOTS, render: t => view && view.render(t), view: () => view };
+        setup().catch(error => { console.error("promptcanvas: setup failed", error); rejectPromptcanvasReady(error); });
+      </script>
+      <div class="watermark" id="watermark-top" aria-hidden="true">
+        <img src="@@logo@@" alt="">
+        <span data-layout-allow-overlap="true">@@brand@@</span>
+      </div>
+      <div class="watermark" id="watermark-bottom" aria-hidden="true">
+        <img src="@@logo@@" alt="">
+        <span data-layout-allow-overlap="true">@@brand@@</span>
+      </div>
