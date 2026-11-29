@@ -33,6 +33,7 @@ python3 tests/cleanui-build-test.py
 python3 tests/stickman-build-test.py
 python3 tests/clips-build-test.py
 python3 tests/toon3d-build-test.py
+python3 tests/launch-build-test.py
 claude plugin validate --strict .
 bash tests/theme-fixture.sh /tmp/sf-check | tail -1
 ```
@@ -40,6 +41,8 @@ bash tests/theme-fixture.sh /tmp/sf-check | tail -1
 The last command must print `a19efe35c663982de3bf18e9557bf5f97d37341c9c8fb0e97aed0e5e3759667e`. If your change intentionally alters the generated video, say so in the pull request and update the hash in `.github/workflows/ci.yml` and this file.
 
 The toon3d fixture, `bash tests/theme-fixture.sh /tmp/sf-check-toon3d --theme toon3d | tail -1`, must print `de8050a5256a66fdfb17482ede6fbea42e8c978e0dbd5150eda6d9b45790470c`.
+
+The launch fixture, `bash tests/theme-fixture.sh /tmp/sf-check-launch --theme launch | tail -1`, must print `299ae24c57330c0b3919864999dd0aecc6b1e05a02b01c2574f81bc40c319e10`.
 
 ## Commit messages
 

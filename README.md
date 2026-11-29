@@ -38,7 +38,7 @@ scene-flow không kèm sẵn file âm thanh nào. Ở bước storyboard, Claude
 
 Cách đặt hiệu ứng mặc định:
 
-- **Hiệu ứng:** tiếng "whoosh" ở mỗi lần chuyển cảnh, một tiếng "thud" mở đầu video, tiếng "pop" khi biểu tượng quan trọng hiện ra, tiếng click cho con số quan trọng. `cleanui`, `stickman` và `clips` chỉ có "whoosh" ở cắt cảnh dứt khoát và ở đầu mỗi chương.
+- **Hiệu ứng:** tiếng "whoosh" ở mỗi lần chuyển cảnh, một tiếng "thud" mở đầu video, tiếng "pop" khi biểu tượng quan trọng hiện ra, tiếng click cho con số quan trọng. `cleanui`, `stickman` và `clips` chỉ có "whoosh" ở cắt cảnh dứt khoát và ở đầu mỗi chương. `launch` chỉ có "whoosh" ở các cú chuyển máy quay nhanh và cú lùi máy cuối video.
 
 ### 4. Phong cách hình ảnh
 
@@ -51,6 +51,7 @@ Claude hỏi bạn chọn phong cách cho mỗi video. Một kênh nên giữ m�
 | `cleanui` | Nền sáng 2D, thẻ và ô biểu tượng bo góc, chữ phụ đề tô sáng từng từ, nhân vật mascot gốc. Hiển thị các bước dùng công cụ AI và phần mềm | Công cụ AI, ứng dụng, phần mềm, hướng dẫn từng bước |
 | `stickman` | Người que, chú chó và đồ vật quen thuộc vẽ tay trên nền giấy trơn, tất cả vẽ bằng code | Câu chuyện, bài học cuộc sống, giải thích nhẹ nhàng |
 | `clips` | Mỗi cảnh là một clip video do AI tạo, phụ đề và âm thanh do scene-flow lo. Có sẵn bộ prompt cho phong cách người que | Câu chuyện cần chuyển động thật hoặc nét hoạt hình |
+| `launch` | Video ra mắt sản phẩm quanh một màn hình laptop sáng: viên đảo đen mở ra bảng công cụ, mỗi công cụ một màn hình rồi thu vào góc, tổng kết dạng lưới, kết bằng laptop và thương hiệu | Giới thiệu ứng dụng, ra mắt tính năng |
 
 ### 5. Hình ảnh và video thật
 
@@ -152,13 +153,13 @@ Nếu bạn chưa có ý tưởng, Claude hỏi bạn thích chủ đề gì, mu
 Tạo video mới cho kênh:
 
 ```bash
-./new-video.sh <slug> "Tên video" <neon3d|toon3d|cleanui|stickman|clips> [file giọng đọc]
+./new-video.sh <slug> "Tên video" <neon3d|toon3d|cleanui|stickman|clips|launch> [file giọng đọc]
 ```
 
 Trên Windows:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|cleanui|stickman|clips> [file giọng đọc]
+powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|cleanui|stickman|clips|launch> [file giọng đọc]
 ```
 
 Ghi vào `AGENTS.md` những điều áp dụng cho mọi video của kênh, ví dụ màu thương hiệu, cách xưng hô, câu kết cố định, hoặc "tối đa 5 hashtag, luôn có #xuhuong". Mỗi lần làm video, mở Claude Code trong thư mục của video đó, không mở ở thư mục kênh. Nếu dùng Git, bỏ qua `publish/` và các thư mục `renders/`, `snapshots/`, `assets/audio/src/` của từng video vì chúng nặng.

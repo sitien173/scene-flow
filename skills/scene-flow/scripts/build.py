@@ -23,10 +23,11 @@ import look
 META = json.load(io.open("meta.json", encoding="utf-8"))
 THEME = META.get("theme", "neon3d")
 if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman and clips are supported" % THEME)
-if THEME not in ("neon3d", "toon3d", "cleanui", "stickman", "clips"):
+    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman, clips and launch are supported" % THEME)
+if THEME not in ("neon3d", "toon3d", "cleanui", "stickman", "clips", "launch"):
     raise SystemExit("unknown theme: " + THEME)
-CUED = THEME in ("cleanui", "stickman", "clips")   # 2D themes whose scenes, beats and sounds come from cues.json
+CUED = THEME in ("cleanui", "stickman", "clips", "launch")   # themes whose scenes, beats and sounds come from cues.json
+LAUNCH = THEME == "launch"   # its cues.json scenes are shots of one product screen, drawn by assets/launch/kit
 VIGNETTED = THEME in ("neon3d", "toon3d")          # 3D themes whose vignettes come from vignettes.json
 LOOK = look.load(THEME)   # colours and background from look.json (scripts/look.py)
 FORMATS = {"9x16": (1080, 1920), "16x9": (1920, 1080)}   # meta.json "format" -> frame width, height in px
@@ -41,6 +42,8 @@ if FORMAT != "9x16" and not os.path.isfile("parts/layout.css"):
 # ── PER-PROJECT ──────────────────────────────────────────────────────────────────────────
 SC = [("neon", 0.00), ("ec", 24.20)]   # scene id, cut (s)
 EC_DUR = 2.75                     # the house end card at 2x (5.5 s -> 2.75 s)
+if LAUNCH:   # measured: the reference end card runs 5.52 s from the end pull to its last frame
+    EC_DUR = 5.50
 STEPS = ["i-laptopdl", "i-code", "i-send"]       # the step tracker's icons (sprite ids); [] for none
 BRAND_NAME = "Soi Repo"
 BRAND_LOGO = ""                   # no logo; a channel's brand/logos file sets it
@@ -402,6 +405,19 @@ CLEANUI_IN = {
     "cut": {"kind": "cut", "axis": "x", "dir": -1, "swoosh": True, "blur": 0, "technique": "hard cut"},
 }
 CLEANUI_BANDS = {"top": {"top": 290, "left": 192, "right": 192}, "mid": {"top": 980, "left": 120, "right": 300}}
+# launch: each cues.json scene is a shot drawn by assets/launch/kit/shots.js. in -> frames of the seam at 60 fps, measured on
+# the reference promo, and whether it plays a swoosh. A shrink keeps the screens before it as corner thumbnails.
+LAUNCH_IN = {
+    "fade": {"frames": 14, "swoosh": False},
+    "rise": {"frames": 28, "swoosh": True},
+    "push": {"frames": 27, "swoosh": True},
+    "pull": {"frames": 39, "swoosh": True},
+    "whip": {"frames": 29, "swoosh": True},
+    "shrink": {"frames": 18, "swoosh": False},
+    "recap": {"frames": 24, "swoosh": False},
+    "cut": {"frames": 0, "swoosh": False},
+}
+LAUNCH_KINDS = ("title", "screen", "device", "recap")
 
 
 def cues_error(problem, detail):
@@ -419,6 +435,8 @@ def resolve_cleanui():
         if not isinstance(sid, str) or not re.fullmatch(r"[a-z][a-z0-9]*", sid) or sid == "ec" or sid in kinds:
             cues_error("invalid scene id", "entry %d: %r needs a unique id of lowercase letters or digits, not ec" % (k, sid))
         media = THEME == "cleanui" and "media" in row   # a footage card sits above the mid band
+        if LAUNCH and "band" in row:
+            cues_error("invalid band", "%r has a band; launch captions always sit under the screen (bottom in 16x9)" % sid)
         if FORMAT == "16x9":   # subtitles always sit at the bottom of a 16:9 frame
             if "band" in row:
                 cues_error("invalid band", "%r has a band, but 16x9 subtitles always sit at the bottom; remove band" % sid)
@@ -433,8 +451,9 @@ def resolve_cleanui():
                 cues_error("invalid first scene", "%r starts at 0; remove its in and at" % sid)
             t = 0.0
         else:
-            if row.get("in") not in CLEANUI_IN:
-                cues_error("invalid in", "%r in must be one of %s" % (sid, ", ".join(CLEANUI_IN)))
+            table = LAUNCH_IN if LAUNCH else CLEANUI_IN
+            if row.get("in") not in table:
+                cues_error("invalid in", "%r in must be one of %s" % (sid, ", ".join(table)))
             if not isinstance(row.get("at"), dict):
                 cues_error("invalid at", "%r needs at = {sentence, word}" % sid)
             t = anchor_time(row["at"], "scene %r" % sid, cues_error)
@@ -465,17 +484,50 @@ def resolve_cleanui():
             cues_error("invalid sfx", "each sfx needs beat (a beat name) and sound (one of %s)" % ", ".join(CLEANUI_SOUNDS))
         sfx.append({"t": beats[row["beat"]], "sound": row["sound"]})
     kinds["ec"] = "cut"
-    return {"scenes": scenes + [("ec", ec)], "in": kinds, "bands": bands, "beats": beats,
+    shots = launch_shots(rows, scenes, kinds, ec) if LAUNCH else []
+    for shot in shots:   # a rise, push, pull or whip plays a swoosh as it starts
+        if LAUNCH_IN.get(shot["in"], {}).get("swoosh"):
+            sfx.append({"t": shot["t"], "sound": "swoosh"})
+    return {"scenes": scenes + [("ec", ec)], "in": kinds, "bands": bands, "beats": beats, "shots": shots,
             "sfx": sorted(sfx, key=lambda c: (c["t"], c["sound"]))}
+
+
+def launch_shots(rows, scenes, kinds, ec):
+    """launch: the shot list the kit reads. A shrink opens a screen and keeps the screens before it as corner thumbnails,
+    at most four in a row; a recap lays those screens out as a grid, so it follows a screen. Each seam fits its shot."""
+    shots, run = [], 0
+    for k, (row, (sid, t)) in enumerate(zip(rows, scenes)):
+        kind, move = row.get("kind"), kinds[sid] if k else "open"
+        if kind not in LAUNCH_KINDS:
+            cues_error("invalid kind", "%r kind must be one of %s" % (sid, ", ".join(LAUNCH_KINDS)))
+        if move in ("shrink", "recap") and shots[-1]["kind"] != "screen":
+            cues_error("invalid in", "%r in %s keeps the screen before it, but %r is %s" % (sid, move, shots[-1]["id"], shots[-1]["kind"]))
+        if move == "shrink" and kind != "screen":
+            cues_error("invalid in", "%r in shrink opens a screen, not %s" % (sid, kind))
+        if (kind == "recap") != (move == "recap"):
+            cues_error("invalid in", "%r: a recap opens with in recap, and in recap opens a recap" % sid)
+        run = run + 1 if move == "shrink" else 0
+        if run > 4:
+            cues_error("invalid in", "%r is the fifth shrink in a row; the screen has four corners" % sid)
+        shots.append({"id": sid, "kind": kind, "in": move, "t": t, "dur": round(LAUNCH_IN[move]["frames"] / 60.0, 4) if k else 0.0})
+    for a, b in zip(shots, shots[1:] + [{"t": ec}]):
+        a["end"] = b["t"]
+        if a["dur"] > a["end"] - a["t"]:
+            cues_error("shot too short", "%r lasts %.2fs, shorter than its %s seam of %.2fs" % (a["id"], a["end"] - a["t"], a["in"], a["dur"]))
+    return shots
 
 
 CLEANUI = resolve_cleanui() if CUED else {}
 if CUED:
     SC = CLEANUI["scenes"]
+    if LAUNCH:   # one canvas clip carries every shot; the camera, not a HyperFrames seam, moves between them
+        SC = [("canvas", 0.00), SC[-1]]
     START = dict(SC)
     END = round(SC[-1][1] + EC_DUR, 2)
     NEXT = {sid: (SC[k + 1][1] if k + 1 < len(SC) else END) for k, (sid, _) in enumerate(SC)}
     DUR = {sid: round(NEXT[sid] - START[sid], 2) for sid in START}
+    if LAUNCH:   # the laptop pulls back under the end card, so the canvas lasts to the end
+        DUR["canvas"] = round(END - START["canvas"], 2)
 
 
 def cleanui_seams():
@@ -489,6 +541,9 @@ def cleanui_seams():
         exit_side = {"selector": "#w-" + a, "axis": spec["axis"], "dir": spec["dir"]}
         entry_side = {"selector": "#w-" + b, "axis": spec["axis"], "dir": spec["dir"]}
         row = {"id": "%s->%s" % (a, b), "cut": SC[k][1], "swoosh": spec["swoosh"], "technique": spec["technique"]}
+        if LAUNCH:   # the end pull: the canvas stays on screen under the end card, so the seam hides nothing
+            del exit_side["selector"]
+            row["technique"] = "end pull"
         if spec["kind"] in ("fade", "cut"):
             row["type"] = "hard"
         if spec["kind"] != "cut":
@@ -586,8 +641,13 @@ def resolve_callouts():
 
 CALLOUTS = resolve_callouts() if THEME == "clips" else []
 
-if THEME in ("stickman", "clips"):   # the kit and the timeline must draw from seek time only, as neon3d's vignettes do
-    for f in ("assets/stickman/kit.js", "parts/timeline.js") if THEME == "stickman" else ("parts/timeline.js",):
+LAUNCH_FILES = sorted(os.path.join("assets/launch/kit", f) for f in os.listdir("assets/launch/kit")
+                      if f.endswith(".js") and f != "glb.js") if LAUNCH and os.path.isdir("assets/launch/kit") else []
+if LAUNCH and not LAUNCH_FILES:
+    raise SystemExit("assets/launch/kit is missing; copy it from the skill's assets/launch")
+if THEME in ("stickman", "clips", "launch"):   # the kit and the timeline must draw from seek time only, as neon3d's vignettes do
+    for f in {"stickman": ["assets/stickman/kit.js", "parts/timeline.js"],
+              "launch": LAUNCH_FILES + ["parts/timeline.js", "parts/stage.part"]}.get(THEME, ["parts/timeline.js"]):
         text = io.open(f, encoding="utf-8").read()
         for pat in NEON_BANNED:
             m = re.search(pat, text)
@@ -602,7 +662,7 @@ def look_css():
         return " ".join("--%s%s:%s;" % (prefix, k, v) for k, v in LOOK[section].items() if isinstance(v, str) and look.HEX.fullmatch(v))
     rules = ["      :root {", "        " + vars_of("palette"), "        " + vars_of("background", "bg-"),
              "        " + vars_of("caption", "caption-"), "      }"]
-    if CUED:
+    if CUED and not LAUNCH:   # launch draws its #bg in theme.css
         bg, pitch = LOOK["background"], LOOK["background"]["pitch"]
         if bg["kind"] == "dots":
             body = ("background-image:radial-gradient(circle, var(--bg-color) 3px, transparent 3.5px); "
@@ -680,6 +740,13 @@ html = html.replace("@@vo@@", "%.2f" % min(VO, START["ec"])).replace("@@end@@", 
 if CUED:
     for name, t in CLEANUI["beats"].items():
         html = html.replace("@@t:%s@@" % name, "%.3f" % t)
+if LAUNCH:
+    for shot in CLEANUI["shots"]:   # every shot needs its element
+        if html.count('id="s-%s"' % shot["id"]) != 1:
+            cues_error("missing shot element", "%r needs exactly one id=\"s-%s\" in parts/scenes.part" % (shot["id"], shot["id"]))
+    assert html.count("@@shots@@") == 1
+    html = html.replace("@@shots@@", json.dumps(CLEANUI["shots"], ensure_ascii=False, separators=(",", ":")), 1)
+elif CUED:
     assert html.count("@@slides@@") == 1
     html = html.replace("@@slides@@", json.dumps(CLEANUI_SLIDES, separators=(",", ":")))
     assert html.count("@@bands@@") == 1
@@ -704,6 +771,8 @@ if CUED:  # add-sfx.py reads these: each beat sound, at its recorded time
     ledger["cues"] = CLEANUI["sfx"]
 if THEME == "toon3d":  # add-sfx.py reads these: a swoosh per hard cut and the rationed row sfx
     ledger["cues"] = toon_cues(VIGNETTES, START["ec"])
+if LAUNCH:  # shot seams live inside the canvas: not HyperFrames seams
+    ledger["shots"] = [{k: s[k] for k in ("id", "kind", "in", "t", "end", "dur")} for s in CLEANUI["shots"]]
 if VIGNETTED:  # vignette transitions live inside the theme's 3D scene: not HyperFrames seams
     ledger["vignettes"] = [{k: v[k] for k in ("id", "t", "end", "in")} for v in VIGNETTES]
 io.open("ledger.json", "w", encoding="utf-8").write(json.dumps(ledger, ensure_ascii=False, indent=1))

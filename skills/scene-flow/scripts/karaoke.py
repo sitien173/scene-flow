@@ -46,7 +46,7 @@ META = json.load(io.open("meta.json", encoding="utf-8"))
 THEME = META.get("theme", "neon3d")
 SUBTITLES = META.get("format", "9x16") == "16x9"
 if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman and clips are supported" % THEME)
+    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman, clips and launch are supported" % THEME)
 THEME_SETTINGS = {
     "neon3d": {
         "maxu": 5, "maxc": 22, "maxc_side": 22,
@@ -77,6 +77,13 @@ THEME_SETTINGS = {
         "maxu": 5, "maxc": 20, "maxc_side": 20,
         "lit_shadow": "DHALO", "unlit_shadow": "DHALO",
         "minu": 3,
+    },
+    # launch: the whole phrase sits in a pill under the screen; the word being read takes the blue keyword gradient
+    # (theme.css .kb, so the lit fill is transparent) and returns to ink. The kit draws the pill's entry and exit.
+    "launch": {
+        "maxu": 6, "maxc": 22, "maxc_side": 22,
+        "lit_shadow": "LIT", "unlit_shadow": "LIT",
+        "minu": 1, "hard": True, "lit_fill": "rgba(0,0,0,0)",
     },
 }
 if THEME not in THEME_SETTINGS:
@@ -268,7 +275,7 @@ for n, c in enumerate(cues):
         on = max(c["s"], u["s"] - LEAD)
         off = (max(c["s"], us[k + 1]["s"] - LEAD) if k + 1 < len(us) else c["e"]) - 0.01
         anim.append('      tl.set("#kb%03d", { color: "%s", textShadow: %s }, %.3f);'
-                    % (u["id"], CAPTION["key"] if id(u) in keyed else CAPTION["lit"], SETTINGS["lit_shadow"], on))
+                    % (u["id"], CAPTION["key"] if id(u) in keyed else SETTINGS.get("lit_fill", CAPTION["lit"]), SETTINGS["lit_shadow"], on))
         if not SETTINGS.get("sticky"):
             anim.append('      tl.set("#kb%03d", { color: "%s", textShadow: %s }, %.3f);'
                         % (u["id"], CAPTION["unlit"], SETTINGS["unlit_shadow"], off))

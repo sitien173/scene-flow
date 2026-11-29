@@ -37,7 +37,7 @@ Let the format from `# Cấu trúc` set the picture's backbone:
 
 ## Rules for 3D themes
 
-When the theme guide is a 3D theme, such as `neon3d`. `cleanui`, `stickman`, and `clips` are 2D and follow their own guides:
+When the theme guide is a 3D theme, such as `neon3d`. `cleanui`, `stickman`, `clips`, and `launch` follow their own guides:
 
 - Build pictures from procedural elements that render the same on every frame: `InstancedMesh` grids, honeycombs, and crowds; particle systems; energy paths; hologram maps; shader effects such as selective bloom, Fresnel, glitch, shockwave, and pixel dissolve; HTML and CSS chat bubbles pinned to 3D positions. Use only what the theme guide supports, and no unseeded randomness.
 - Avoid realistic people and hands. If a scene truly needs one, label it `[HYBRID - AI VIDEO]` and offer a minimal geometric alternative.

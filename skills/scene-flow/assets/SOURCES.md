@@ -22,6 +22,10 @@ Icons in `template/parts/head.part` come from [Lucide](https://lucide.dev) (ISC 
 
 For the neon3d theme, `addons/postprocessing/EffectComposer.js`, `Pass.js`, `RenderPass.js`, `ShaderPass.js`, `MaskPass.js`, `UnrealBloomPass.js`, `OutputPass.js` and `addons/shaders/CopyShader.js`, `LuminosityHighPassShader.js`, `OutputShader.js` were copied byte-identically from the same tarball's `examples/jsm/` folder.
 
+## Launch kit: `assets/launch/`
+
+`assets/launch/kit/` is original code written for this project: the camera, seams, effects, and frame layout of the launch theme. `glb.js` and `frame.js` are copied from the project's own 3D kits. The kit holds no images, fonts, or sounds; it uses Be Vietnam Pro above and the Lucide icons in `head.part`. The sample model `template/themes/launch/vignettes/laptop-mockup/` is original code that draws a laptop in CSS; its `preview.png` is a snapshot of the sample project. No file, frame, or sound from the reference video ships.
+
 ## Stickman assets: `assets/stickman/`
 
 Code-drawn SVG art for the stickman theme. No image file, character likeness, or third-party artwork is used.

@@ -1,0 +1,44 @@
+{
+  "scenes": [
+    {"id": "intro", "kind": "title"},
+    {"id": "spark", "kind": "title", "in": "fade", "at": {"sentence": 3, "word": "Mọi"}},
+    {"id": "panel", "kind": "screen", "in": "rise", "at": {"sentence": 4, "word": "Bấm"}},
+    {"id": "photos", "kind": "screen", "in": "pull", "at": {"sentence": 5, "word": "Gom"}},
+    {"id": "cutout", "kind": "screen", "in": "shrink", "at": {"sentence": 6, "word": "Xoá"}},
+    {"id": "compress", "kind": "screen", "in": "shrink", "at": {"sentence": 7, "word": "Nén"}},
+    {"id": "resize", "kind": "screen", "in": "shrink", "at": {"sentence": 8, "word": "Đổi"}},
+    {"id": "send", "kind": "screen", "in": "shrink", "at": {"sentence": 9, "word": "Gửi"}},
+    {"id": "recap", "kind": "recap", "in": "recap", "at": {"sentence": 10, "word": "Tất"}},
+    {"id": "dot", "kind": "screen", "in": "cut", "at": {"sentence": 11, "word": "Xong"}},
+    {"id": "home", "kind": "device", "in": "push", "at": {"sentence": 12, "word": "Và"}},
+    {"id": "front", "kind": "screen", "in": "whip", "at": {"sentence": 13, "word": "Lumo"}}
+  ],
+  "beats": {
+    "intro-logo": {"sentence": 1, "word": "Đây"},
+    "intro-name": {"sentence": 1, "word": "Lumo"},
+    "intro-roll": {"sentence": 2, "word": "Gọn"},
+    "intro-shine": {"sentence": 2, "word": "nhẹ"},
+    "spark-spread": {"sentence": 3, "word": "bắt"},
+    "spark-pill": {"sentence": 3, "word": "nút"},
+    "panel-open": {"sentence": 4, "word": "mở"},
+    "panel-close": {"sentence": 4, "word": "gọn"},
+    "photos-burst": {"sentence": 5, "word": "thành"},
+    "cutout-focus": {"sentence": 6, "word": "nền"},
+    "compress-rows": {"sentence": 7, "word": "file"},
+    "resize-pop": {"sentence": 8, "word": "cỡ"},
+    "send-done": {"sentence": 9, "word": "ngay"},
+    "send-team": {"sentence": 9, "word": "cả"},
+    "dot-pop": {"sentence": 11, "word": "mọi"},
+    "dot-fly": {"sentence": 11, "word": "thu"},
+    "dot-island": {"sentence": 11, "word": "nhỏ"},
+    "home-tilt": {"sentence": 12, "word": "nằm"}
+  },
+  "sfx": [
+    {"beat": "intro-logo", "sound": "pop"},
+    {"beat": "panel-open", "sound": "click"},
+    {"beat": "photos-burst", "sound": "pop"},
+    {"beat": "resize-pop", "sound": "pop"},
+    {"beat": "send-done", "sound": "click"},
+    {"beat": "dot-island", "sound": "pop"}
+  ]
+}

@@ -3,7 +3,7 @@ name: scene-flow
 description: >-
   Build a narrated video in HyperFrames, a vertical short (TikTok, Reels, Shorts; 1080x1920) or a
   YouTube long-form video (16:9; 1920x1080), from a script and a voiceover, with picture and voice in sync to the syllable. The voice can be the author's
-  recording, a TTS API, or VieNeu-TTS on a local GPU or a Colab server. Themes: neon3d, toon3d, cleanui, stickman, clips;
+  recording, a TTS API, or VieNeu-TTS on a local GPU or a Colab server. Themes: neon3d, toon3d, cleanui, stickman, clips, launch;
   the author picks one for every project. Ships the project template, pipeline, and assets. Use it for ANY
   narrated short: when the author sends a script to make into a video, says "làm video",
   "tạo video tiktok", "đây là file audio nói", "đây là voice", "giọng đọc", "tôi sẽ thu âm",
@@ -46,6 +46,7 @@ Read the reference before the step. In Claude Code, delegate to the listed sub-a
 | Build stickman scenes from the kit drawings | [stickman.md](references/themes/stickman.md) | none |
 | Place generated or filmed clips on the voice | [clips.md](references/themes/clips.md) | none |
 | Write prompts for clips from an image or video model | [clips.md](references/themes/clips.md#prompt-packs) | none |
+| Plan launch shots, screens, and effects around the laptop | [launch.md](references/themes/launch.md) | none |
 | Snapshot, preview, render | [verification.md](references/verification.md) | skill `hyperframes-cli` |
 | Review motion, consistency, and sync in a built video | [verification.md](references/verification.md), skill `motion-doctrine` | sub-agent `video-reviewer` |
 | Mix audio | [audio-mix.md](references/audio-mix.md) | none |
@@ -54,7 +55,7 @@ Read the reference before the step. In Claude Code, delegate to the listed sub-a
 | Clone a reference video into a new theme | all theme guides | sub-agent `theme-designer` |
 | Make a stickman video | [Stickman videos](#stickman-videos) | none |
 
-Theme guides: [neon3d.md](references/themes/neon3d.md), [toon3d.md](references/themes/toon3d.md), [cleanui.md](references/themes/cleanui.md), [stickman.md](references/themes/stickman.md), [clips.md](references/themes/clips.md).
+Theme guides: [neon3d.md](references/themes/neon3d.md), [toon3d.md](references/themes/toon3d.md), [cleanui.md](references/themes/cleanui.md), [stickman.md](references/themes/stickman.md), [clips.md](references/themes/clips.md), [launch.md](references/themes/launch.md).
 
 ### Sub-agent models
 
@@ -93,7 +94,7 @@ No sound file, logo, or mascot ships. The storyboard picks the bed and each soun
 
 ## Order of work
 
-1. **Read the author style, then ask for the theme.** Read `AGENTS.md` in the folder that holds the author's projects, or the nearest `AGENTS.md` above the project, such as a channel folder from the `scene-flow-channel` skill. If it is missing, ask the author whether to create it from [author/AGENTS.template.md](author/AGENTS.template.md); see [Recording feedback](#recording-feedback). There is no default theme. Before creating any project, ask which of neon3d, toon3d, cleanui, stickman, or clips to use, and mark the latest project's theme as the suggestion when there is one. Never pick a theme the author has not named. Ask for the format in the same message: `9x16` for TikTok, Reels, and Shorts, or `16x9` for YouTube long-form; mark the latest project's `format` in `meta.json` as the suggestion. `16x9` exists for every theme; read [style.md §10](references/style.md#10-formats). Carry the latest project's other style choices forward.
+1. **Read the author style, then ask for the theme.** Read `AGENTS.md` in the folder that holds the author's projects, or the nearest `AGENTS.md` above the project, such as a channel folder from the `scene-flow-channel` skill. If it is missing, ask the author whether to create it from [author/AGENTS.template.md](author/AGENTS.template.md); see [Recording feedback](#recording-feedback). There is no default theme. Before creating any project, ask which of neon3d, toon3d, cleanui, stickman, clips, or launch to use, and mark the latest project's theme as the suggestion when there is one. Never pick a theme the author has not named. Ask for the format in the same message: `9x16` for TikTok, Reels, and Shorts, or `16x9` for YouTube long-form; mark the latest project's `format` in `meta.json` as the suggestion. `16x9` exists for every theme; read [style.md §10](references/style.md#10-formats). Carry the latest project's other style choices forward.
 2. **Get the script.** `SCRIPT.md` holds one sentence per plain line, exactly as spoken. `plan-beats.py` skips lines starting with `#`, `-`, `>`, or `|`, so a markdown table yields zero sentences. Three optional marks, read by `scripts/scriptmd.py`, never reach alignment or captions: a leading `[tense]`, `[normal]`, or `[calm]` sets the delivery, which `tts.py` sends to ElevenLabs and Vibi on `eleven_v3` as an audio tag; a `[pause:0.6s]` line sets the silence after the sentence above it; and `[cười]`, `[thở dài]`, or `[hắng giọng]` inside a sentence is a non-verbal cue that only VieNeu-TTS performs, experimental upstream.
 
    The author may bring a script written anywhere, such as ChatGPT, in any shape: a scene table, labelled prose, or paragraphs. Normalize it into `SCRIPT.md` before step 3:
@@ -209,7 +210,7 @@ Rules live in three tiers. The more specific tier wins.
 - **Studio rewrites `index.html` on preview load.** Edit `parts/` and rebuild with `make.sh`. For a file the author edited in Studio, patch through `scripts/edit_helpers.py` (`replace_el`, `retop`, `sub`). Write patch scripts with the file-editing tool, never with shell heredocs or `python -c`.
 - **Keys and tokens never enter a project file, a video, or the chat output.**
 - **Bundled skills stay in the plugin.** Use the copies under `<plugin>/skills/`, such as `hyperframes`, `media-use`, and `real-sfx`, even if a global copy exists. Never run `hyperframes skills`, `skills update`, or `npx skills add`, and pass `--skip-skills` to `hyperframes init`. The plugin update installs newer skills.
-- **Cleanui, stickman, and clips have a swoosh only on hard cuts.** Their seams are set per row in `cues.json` and the theme guides override the every-cut rule. Read [references/themes/cleanui.md](references/themes/cleanui.md) [references/themes/stickman.md](references/themes/stickman.md), or [references/themes/clips.md](references/themes/clips.md) before writing a scene or choosing a sound.
+- **Cleanui, stickman, and clips have a swoosh only on hard cuts, and launch only on rise, push, pull, and whip seams and the end pull.** Their seams or shots are set per row in `cues.json` and the theme guides override the every-cut rule. Read [references/themes/cleanui.md](references/themes/cleanui.md) [references/themes/stickman.md](references/themes/stickman.md), [references/themes/clips.md](references/themes/clips.md), or [references/themes/launch.md](references/themes/launch.md) before writing a scene or choosing a sound.
 
 ## Reading author feedback
 

@@ -38,7 +38,7 @@ scene-flow ships no sound files. At the storyboard step, Claude picks the music 
 
 Default placement of sound effects:
 
-- **Sound effects:** a whoosh on each scene change, one thud at the start of the video, a pop when an important icon appears, and a click for an important number. `cleanui`, `stickman`, and `clips` have a whoosh only on hard cuts and at the start of each chapter.
+- **Sound effects:** a whoosh on each scene change, one thud at the start of the video, a pop when an important icon appears, and a click for an important number. `cleanui`, `stickman`, and `clips` have a whoosh only on hard cuts and at the start of each chapter. `launch` has a whoosh only on its fast camera seams and the closing pull back.
 
 ### 4. Visual look
 
@@ -51,6 +51,7 @@ Claude asks which look to use for each video. Keep a channel to one or two looks
 | `cleanui` | A light 2D stage with rounded cards and icon tiles, word-by-word captions in the top band, and an original mascot | AI tools, apps, software, and step-by-step how-tos |
 | `stickman` | Hand-drawn stick figures, a dog, and everyday objects on a plain page, all drawn in code | Stories, life lessons, light explainers |
 | `clips` | One AI-generated video clip per scene, with captions and sound from scene-flow. Prompt packs for stick-figure styles are included | Stories that need real motion or a cartoon look |
+| `launch` | A bright product launch around one laptop screen: a black island opens into a tool panel, each tool gets a screen that then shrinks into a corner, a grid recap, and a closing pull back to the laptop and the brand | App introductions and feature launches |
 
 ### 5. Real pictures and footage
 
@@ -187,13 +188,13 @@ If you have no idea yet, Claude asks what you like, who you want to talk to, and
 Create a new video for the channel:
 
 ```bash
-./new-video.sh <slug> "Video name" <neon3d|toon3d|cleanui|stickman|clips> [voice file]
+./new-video.sh <slug> "Video name" <neon3d|toon3d|cleanui|stickman|clips|launch> [voice file]
 ```
 
 On Windows:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <neon3d|toon3d|cleanui|stickman|clips> [voice file]
+powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <neon3d|toon3d|cleanui|stickman|clips|launch> [voice file]
 ```
 
 Put what applies to every video of the channel in `AGENTS.md`, for example brand colors, address terms, a fixed closing line, or "at most 5 hashtags, always include #xuhuong". For each video, open Claude Code in that video's folder, not in the channel folder. If you use Git, ignore `publish/` and each video's `renders/`, `snapshots/`, and `assets/audio/src/` folders, since they are large.
