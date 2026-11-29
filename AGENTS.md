@@ -81,6 +81,7 @@ python3 tests/cleanui-build-test.py
 python3 tests/stickman-build-test.py
 python3 tests/clips-build-test.py
 python3 tests/toon3d-build-test.py
+python3 tests/promptcanvas-build-test.py
 claude plugin validate --strict .
 bash tests/theme-fixture.sh /tmp/sf-check | tail -1
 ```
