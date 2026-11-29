@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.2](https://github.com/sitien173/scene-flow/compare/v0.10.1...v0.10.2) (2026-11-29)
+
+
+### Features
+
+* **theme:** add chatflow theme ([#75](https://github.com/sitien173/scene-flow/issues/75)) ([c7b168d](https://github.com/sitien173/scene-flow/commit/c7b168d572d55099883e6e942cd07c43a98bdc09))
+
 ## [0.10.1](https://github.com/sitien173/scene-flow/compare/v0.10.0...v0.10.1) (2026-11-29)
 
 
