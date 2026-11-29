@@ -83,6 +83,7 @@ python3 tests/clips-build-test.py
 python3 tests/toon3d-build-test.py
 python3 tests/promptcanvas-build-test.py
 python3 tests/launch-build-test.py
+python3 tests/chatflow-build-test.py
 claude plugin validate --strict .
 bash tests/theme-fixture.sh /tmp/sf-check | tail -1
 ```

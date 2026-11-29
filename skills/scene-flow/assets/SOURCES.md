@@ -26,6 +26,10 @@ For the neon3d theme, `addons/postprocessing/EffectComposer.js`, `Pass.js`, `Ren
 
 `assets/launch/kit/` is original code written for this project: the camera, seams, effects, and frame layout of the launch theme. `glb.js` and `frame.js` are copied from the project's own 3D kits. The kit holds no images, fonts, or sounds; it uses Be Vietnam Pro above and the Lucide icons in `head.part`. The sample model `template/themes/launch/vignettes/laptop-mockup/` is original code that draws a laptop in CSS; its `preview.png` is a snapshot of the sample project. No file, frame, or sound from the reference video ships.
 
+## Chatflow kit: `assets/chatflow/`
+
+`assets/chatflow/kit/` is original code written for this project: the seams, camera, pointer, diagram, app, text, and end card effects of the chatflow theme. `glb.js` and `frame.js` are copied from the project's own 3D kits. The kit holds no images, fonts, or sounds; it uses Be Vietnam Pro above and the Lucide icons in `head.part`. The sample's cards, apps, and diagrams in `template/themes/chatflow/` are original markup drawn in CSS and SVG. No file, frame, sound, wording, or logo from the reference video ships.
+
 ## Stickman assets: `assets/stickman/`
 
 Code-drawn SVG art for the stickman theme. No image file, character likeness, or third-party artwork is used.

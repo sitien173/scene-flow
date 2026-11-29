@@ -133,6 +133,15 @@ jobs:
           echo "$got"
           test "$got" = 299ae24c57330c0b3919864999dd0aecc6b1e05a02b01c2574f81bc40c319e10
 
+      - name: Chatflow build checks
+        run: python3 tests/chatflow-build-test.py
+
+      - name: Chatflow fixture hash
+        run: |
+          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-chatflow" --theme chatflow | tail -1)"
+          echo "$got"
+          test "$got" = 74d4345adfa577decc4b88ef4aca5abc4423922dc9a20718cd18e51fceac3d27
+
   actionlint:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

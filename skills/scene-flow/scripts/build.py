@@ -23,12 +23,13 @@ import look
 META = json.load(io.open("meta.json", encoding="utf-8"))
 THEME = META.get("theme", "neon3d")
 if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman, clips, promptcanvas and launch are supported" % THEME)
-if THEME not in ("neon3d", "toon3d", "cleanui", "stickman", "clips", "promptcanvas", "launch"):
+    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman, clips, promptcanvas, launch and chatflow are supported" % THEME)
+if THEME not in ("neon3d", "toon3d", "cleanui", "stickman", "clips", "promptcanvas", "launch", "chatflow"):
     raise SystemExit("unknown theme: " + THEME)
-CUED = THEME in ("cleanui", "stickman", "clips", "promptcanvas", "launch")   # themes whose scenes, beats and sounds come from cues.json
+CUED = THEME in ("cleanui", "stickman", "clips", "promptcanvas", "launch", "chatflow")   # themes whose scenes, beats and sounds come from cues.json
 PC = THEME == "promptcanvas"   # its cues.json scenes are camera shots on one canvas, not HyperFrames scenes
 LAUNCH = THEME == "launch"   # its cues.json scenes are shots of one product screen, drawn by assets/launch/kit
+CHATFLOW = THEME == "chatflow"   # its cues.json scenes are shots of an app film on one canvas, drawn by assets/chatflow/kit
 VIGNETTED = THEME in ("neon3d", "toon3d")          # 3D themes whose vignettes come from vignettes.json
 LOOK = look.load(THEME)   # colours and background from look.json (scripts/look.py)
 FORMATS = {"9x16": (1080, 1920), "16x9": (1920, 1080)}   # meta.json "format" -> frame width, height in px
@@ -45,6 +46,8 @@ SC = [("neon", 0.00), ("ec", 24.20)]   # scene id, cut (s)
 EC_DUR = 2.75                     # the house end card at 2x (5.5 s -> 2.75 s)
 if LAUNCH:   # measured: the reference end card runs 5.52 s from the end pull to its last frame
     EC_DUR = 5.50
+if CHATFLOW:   # measured: the reference end card runs 2.67 s from the hard cut to its last frame
+    EC_DUR = 2.67
 STEPS = ["i-laptopdl", "i-code", "i-send"]       # the step tracker's icons (sprite ids); [] for none
 BRAND_NAME = "Soi Repo"
 BRAND_LOGO = ""                   # no logo; a channel's brand/logos file sets it
@@ -435,6 +438,23 @@ LAUNCH_IN = {
     "cut": {"frames": 0, "swoosh": False},
 }
 LAUNCH_KINDS = ("title", "screen", "device", "recap")
+# chatflow: each cues.json scene is a shot drawn by assets/chatflow/kit/shots.js. in -> frames of the seam at 30 fps, measured
+# on the reference (research SPEC.md), and whether it plays a swoosh. wipe opens the dark kinetic shot; iris leaves it.
+CHATFLOW_IN = {
+    "fade": {"frames": 6, "swoosh": False},
+    "slide": {"frames": 10, "swoosh": True},
+    "rise": {"frames": 10, "swoosh": True},
+    "morph": {"frames": 16, "swoosh": True},
+    "zoom": {"frames": 7, "swoosh": False},
+    "push": {"frames": 12, "swoosh": True},
+    "pull": {"frames": 15, "swoosh": False},
+    "whip": {"frames": 18, "swoosh": True},
+    "pan": {"frames": 22, "swoosh": False},
+    "wipe": {"frames": 14, "swoosh": True},
+    "iris": {"frames": 8, "swoosh": False},
+    "cut": {"frames": 0, "swoosh": False},
+}
+CHATFLOW_KINDS = ("title", "diagram", "app", "kinetic")
 
 
 def cues_error(problem, detail):
@@ -456,6 +476,8 @@ def resolve_cleanui():
             cues_error("invalid band", "%r has a band; promptcanvas captions always sit in the top band (bottom in 16x9)" % sid)
         if LAUNCH and "band" in row:
             cues_error("invalid band", "%r has a band; launch captions always sit under the screen (bottom in 16x9)" % sid)
+        if CHATFLOW and "band" in row:
+            cues_error("invalid band", "%r has a band; chatflow captions always sit in the top band (bottom in 16x9)" % sid)
         if FORMAT == "16x9":   # subtitles always sit at the bottom of a 16:9 frame
             if "band" in row:
                 cues_error("invalid band", "%r has a band, but 16x9 subtitles always sit at the bottom; remove band" % sid)
@@ -470,7 +492,7 @@ def resolve_cleanui():
                 cues_error("invalid first scene", "%r starts at 0; remove its in and at" % sid)
             t = 0.0
         else:
-            table = PC_IN if PC else LAUNCH_IN if LAUNCH else CLEANUI_IN
+            table = PC_IN if PC else LAUNCH_IN if LAUNCH else CHATFLOW_IN if CHATFLOW else CLEANUI_IN
             if row.get("in") not in table:
                 cues_error("invalid in", "%r in must be one of %s" % (sid, ", ".join(table)))
             if not isinstance(row.get("at"), dict):
@@ -503,9 +525,10 @@ def resolve_cleanui():
             cues_error("invalid sfx", "each sfx needs beat (a beat name) and sound (one of %s)" % ", ".join(CLEANUI_SOUNDS))
         sfx.append({"t": beats[row["beat"]], "sound": row["sound"]})
     kinds["ec"] = "cut"
-    shots = pc_shots(rows, scenes, kinds, ec) if PC else launch_shots(rows, scenes, kinds, ec) if LAUNCH else []
-    for shot in shots:   # a promptcanvas whip or zoom-through, or a launch rise, push, pull or whip, plays a swoosh as it starts
-        if (PC_IN if PC else LAUNCH_IN).get(shot["in"], {}).get("swoosh"):
+    shots = pc_shots(rows, scenes, kinds, ec) if PC else launch_shots(rows, scenes, kinds, ec) if LAUNCH \
+        else chatflow_shots(rows, scenes, kinds, ec) if CHATFLOW else []
+    for shot in shots:   # a promptcanvas whip or zoom-through, a launch rise, push, pull or whip, or a chatflow seam flagged swoosh
+        if (PC_IN if PC else LAUNCH_IN if LAUNCH else CHATFLOW_IN).get(shot["in"], {}).get("swoosh"):
             sfx.append({"t": shot["t"], "sound": "swoosh"})
     return {"scenes": scenes + [("ec", ec)], "in": kinds, "bands": bands, "beats": beats, "shots": shots,
             "sfx": sorted(sfx, key=lambda c: (c["t"], c["sound"]))}
@@ -587,10 +610,32 @@ def launch_shots(rows, scenes, kinds, ec):
     return shots
 
 
+def chatflow_shots(rows, scenes, kinds, ec):
+    """chatflow: the shot list the kit reads. wipe opens the dark kinetic shot, iris opens a light shot out of it, and zoom
+    grows an element of the shot before it, so it follows a diagram or an app. Each seam fits its shot (CHATFLOW_IN)."""
+    shots = []
+    for k, (row, (sid, t)) in enumerate(zip(rows, scenes)):
+        kind, move = row.get("kind"), kinds[sid] if k else "open"
+        if kind not in CHATFLOW_KINDS:
+            cues_error("invalid kind", "%r kind must be one of %s" % (sid, ", ".join(CHATFLOW_KINDS)))
+        if move == "wipe" and kind != "kinetic":
+            cues_error("invalid in", "%r in wipe slides the dark panel in, so it opens a kinetic shot, not %s" % (sid, kind))
+        if move == "iris" and (shots[-1]["kind"] != "kinetic" or kind == "kinetic"):
+            cues_error("invalid in", "%r in iris opens a light shot out of a kinetic one; %r is %s" % (sid, shots[-1]["id"], shots[-1]["kind"]))
+        if move == "zoom" and shots[-1]["kind"] not in ("diagram", "app"):
+            cues_error("invalid in", "%r in zoom grows an element of a diagram or app shot; %r is %s" % (sid, shots[-1]["id"], shots[-1]["kind"]))
+        shots.append({"id": sid, "kind": kind, "in": move, "t": t, "dur": round(CHATFLOW_IN[move]["frames"] / 30.0, 4) if k else 0.0})
+    for a, b in zip(shots, shots[1:] + [{"t": ec}]):
+        a["end"] = b["t"]
+        if a["dur"] > a["end"] - a["t"]:
+            cues_error("shot too short", "%r lasts %.2fs, shorter than its %s seam of %.2fs" % (a["id"], a["end"] - a["t"], a["in"], a["dur"]))
+    return shots
+
+
 CLEANUI = resolve_cleanui() if CUED else {}
 if CUED:
     SC = CLEANUI["scenes"]
-    if PC or LAUNCH:   # one canvas clip carries every shot; the camera, not a HyperFrames seam, moves between them
+    if PC or LAUNCH or CHATFLOW:   # one canvas clip carries every shot; the camera, not a HyperFrames seam, moves between them
         SC = [("canvas", 0.00), SC[-1]]
     START = dict(SC)
     END = round(SC[-1][1] + EC_DUR, 2)
@@ -608,8 +653,10 @@ def cleanui_seams():
     for k in range(1, len(SC)):
         a, b = SC[k - 1][0], SC[k][0]
         spec = CLEANUI_IN[CLEANUI["in"][b]]
-        if PC:   # the cut into the end card is silent (measured)
+        if PC or CHATFLOW:   # the cut into the end card is silent (measured)
             spec = dict(spec, swoosh=False)
+        if CHATFLOW:   # the kit blurs the last shot for 4 frames before the cut
+            spec = dict(spec, technique="blur cut")
         exit_side = {"selector": "#w-" + a, "axis": spec["axis"], "dir": spec["dir"]}
         entry_side = {"selector": "#w-" + b, "axis": spec["axis"], "dir": spec["dir"]}
         row = {"id": "%s->%s" % (a, b), "cut": SC[k][1], "swoosh": spec["swoosh"], "technique": spec["technique"]}
@@ -721,10 +768,15 @@ LAUNCH_FILES = sorted(os.path.join("assets/launch/kit", f) for f in os.listdir("
                       if f.endswith(".js") and f != "glb.js") if LAUNCH and os.path.isdir("assets/launch/kit") else []
 if LAUNCH and not LAUNCH_FILES:
     raise SystemExit("assets/launch/kit is missing; copy it from the skill's assets/launch")
-if THEME in ("stickman", "clips", "promptcanvas", "launch"):   # the kit and the timeline must draw from seek time only, as neon3d's vignettes do
+CHATFLOW_FILES = sorted(os.path.join("assets/chatflow/kit", f) for f in os.listdir("assets/chatflow/kit")
+                        if f.endswith(".js") and f != "glb.js") if CHATFLOW and os.path.isdir("assets/chatflow/kit") else []
+if CHATFLOW and not CHATFLOW_FILES:
+    raise SystemExit("assets/chatflow/kit is missing; copy it from the skill's assets/chatflow")
+if THEME in ("stickman", "clips", "promptcanvas", "launch", "chatflow"):   # the kit and the timeline must draw from seek time only, as neon3d's vignettes do
     for f in {"stickman": ["assets/stickman/kit.js", "parts/timeline.js"],
               "promptcanvas": PC_FILES + ["parts/timeline.js", "parts/stage.part"],
-              "launch": LAUNCH_FILES + ["parts/timeline.js", "parts/stage.part"]}.get(THEME, ["parts/timeline.js"]):
+              "launch": LAUNCH_FILES + ["parts/timeline.js", "parts/stage.part"],
+              "chatflow": CHATFLOW_FILES + ["parts/timeline.js", "parts/stage.part"]}.get(THEME, ["parts/timeline.js"]):
         text = io.open(f, encoding="utf-8").read()
         for pat in NEON_BANNED:
             m = re.search(pat, text)
@@ -739,7 +791,7 @@ def look_css():
         return " ".join("--%s%s:%s;" % (prefix, k, v) for k, v in LOOK[section].items() if isinstance(v, str) and look.HEX.fullmatch(v))
     rules = ["      :root {", "        " + vars_of("palette"), "        " + vars_of("background", "bg-"),
              "        " + vars_of("caption", "caption-"), "      }"]
-    if CUED and not LAUNCH:   # launch draws its #bg in theme.css
+    if CUED and not LAUNCH and not CHATFLOW:   # launch and chatflow draw their #bg in theme.css
         bg, pitch = LOOK["background"], LOOK["background"]["pitch"]
         if bg["kind"] == "dots":
             body = ("background-image:radial-gradient(circle, var(--bg-color) 3px, transparent 3.5px); "
@@ -825,7 +877,7 @@ if PC:
                        % (shot["id"], shot["kind"], el, shot["id"]))
     assert html.count("@@shots@@") == 1
     html = html.replace("@@shots@@", json.dumps(CLEANUI["shots"], ensure_ascii=False, separators=(",", ":")), 1)
-elif LAUNCH:
+elif LAUNCH or CHATFLOW:
     for shot in CLEANUI["shots"]:   # every shot needs its element
         if html.count('id="s-%s"' % shot["id"]) != 1:
             cues_error("missing shot element", "%r needs exactly one id=\"s-%s\" in parts/scenes.part" % (shot["id"], shot["id"]))
@@ -858,7 +910,7 @@ if THEME == "toon3d":  # add-sfx.py reads these: a swoosh per hard cut and the r
     ledger["cues"] = toon_cues(VIGNETTES, START["ec"])
 if PC:  # camera moves between shots live inside the canvas: not HyperFrames seams
     ledger["shots"] = [{k: s[k] for k in ("id", "kind", "in", "t", "end", "dur", "station")} for s in CLEANUI["shots"]]
-if LAUNCH:  # shot seams live inside the canvas: not HyperFrames seams
+if LAUNCH or CHATFLOW:  # shot seams live inside the canvas: not HyperFrames seams
     ledger["shots"] = [{k: s[k] for k in ("id", "kind", "in", "t", "end", "dur")} for s in CLEANUI["shots"]]
 if VIGNETTED:  # vignette transitions live inside the theme's 3D scene: not HyperFrames seams
     ledger["vignettes"] = [{k: v[k] for k in ("id", "t", "end", "in")} for v in VIGNETTES]
