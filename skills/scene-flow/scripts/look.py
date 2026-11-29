@@ -1,4 +1,5 @@
-# The look of a project: look.json holds every colour the theme draws with, and the cleanui, stickman and clips page background.
+# The look of a project: look.json holds every colour the theme draws with, and the cleanui, stickman, clips and promptcanvas
+# page background.
 #
 # A colour is #RRGGBB, or the name of a palette role. A palette role may name another role only when that
 # role holds #RRGGBB itself (one step, no chains). build.py writes the roles as CSS variables, karaoke.py reads
@@ -38,6 +39,12 @@ SPEC = {
     },
     "clips": {
         "palette": dict.fromkeys(("canvas", "ink", "unread", "accent", "on-canvas"), "color"),
+        "background": {"kind": "kind", "color": "color", "to": "color", "pitch": "pitch"},
+        "caption": {"lit": "color", "unlit": "color"},
+    },
+    "promptcanvas": {
+        "palette": dict.fromkeys(("paper", "surface", "ink", "on-ink", "unread", "accent", "tray", "shadow", "mark",
+                                  "ec-dark", "ec-glow", "ec-dot"), "color"),
         "background": {"kind": "kind", "color": "color", "to": "color", "pitch": "pitch"},
         "caption": {"lit": "color", "unlit": "color"},
     },

@@ -1,0 +1,113 @@
+      <div class="scene clip" id="sc-canvas" data-start="@@start:canvas@@" data-duration="@@dur:canvas@@" data-track-index="1">
+        <div class="wrap" id="w-canvas">
+          <div id="pc-cam">
+            <div id="pc-world">
+            <svg id="pc-lines" aria-hidden="true"></svg>
+            <div class="pc-station" id="st-hook">
+              <div class="pc-prompt hero">
+                <div class="pc-text"><span class="pc-type" data-text="Trang web cho tiệm bánh nhỏ"></span><span class="pc-caret"></span></div>
+              </div>
+              <div class="pc-label">Trang web tiệm bánh</div>
+            </div>
+            <div class="pc-station" id="st-menu">
+              <div class="pc-prompt">
+                <div class="pc-text"><span class="pc-type" data-text="Thêm thực đơn để in"></span><span class="pc-caret"></span></div>
+                <div class="pc-tools"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>Tệp</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkles"/></svg>Ý tưởng</span><div class="pc-send"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg></div></div>
+              </div>
+              <div class="pc-label">Thực đơn in</div>
+            </div>
+            <div class="pc-station" id="st-plan">
+              <div class="pc-prompt">
+                <div class="pc-text"><span class="pc-type" data-text="Lịch đăng bài cả tuần"></span><span class="pc-caret"></span></div>
+                <div class="pc-tools"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>Tệp</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkles"/></svg>Ý tưởng</span><div class="pc-send"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg></div></div>
+              </div>
+              <div class="pc-label">Lịch đăng bài</div>
+            </div>
+            <div class="pc-station" id="st-order">
+              <div class="pc-prompt">
+                <div class="pc-text"><span class="pc-type" data-text="Trang đặt bánh trực tuyến"></span><span class="pc-caret"></span></div>
+                <div class="pc-tools"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>Tệp</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkles"/></svg>Ý tưởng</span><div class="pc-send"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg></div></div>
+              </div>
+              <div class="pc-label">Trang đặt bánh</div>
+            </div>
+
+            <div class="pc-card" id="c-hookres">
+              <div class="pc-bar"><i></i><i></i><i></i><span>tiembanhmay</span></div>
+              <div class="pc-title">Tiệm Bánh Mây</div>
+              <div class="pc-sub">Bánh mì nướng mỗi sáng</div>
+              <div class="pc-btn">Đặt bánh</div>
+              <div class="pc-badge" id="hookres-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Xong</div>
+              <div class="pc-phone" id="hookres-stack" style="right:-70px; bottom:-90px;"><b class="ink"></b><b></b><b></b><b></b><b></b></div>
+            </div>
+            <div class="pc-card" id="c-size">
+              <div class="pc-title">In khổ giấy nào?</div>
+              <div class="pc-sub">Trợ lý hỏi trước khi làm</div>
+              <div class="pc-opts"><div class="pc-opt" id="size-a4">A4</div><div class="pc-opt">A5</div><div class="pc-opt">A3</div></div>
+              <div class="pc-btn" id="size-go">Tiếp tục</div>
+            </div>
+            <div class="pc-card" id="c-menures">
+              <div class="pc-title">Thực đơn</div>
+              <div id="menures-items" style="opacity:0;">
+                <div class="pc-row"><span>Bánh mì bơ</span><span>25k</span></div>
+                <div class="pc-row"><span>Bánh sừng bò</span><span>30k</span></div>
+                <div class="pc-row"><span>Bánh kem nhỏ</span><span>90k</span></div>
+              </div>
+            </div>
+            <div class="pc-card" id="c-planres">
+              <div class="pc-title">Lịch tuần này</div>
+              <div id="planres-text" data-stream style="margin-top:16px;">Thứ Hai ảnh bánh mới, thứ Tư công thức, thứ Sáu ưu đãi cuối tuần.</div>
+              <div class="pc-btn" id="planres-ok">Đồng ý</div>
+            </div>
+            <div class="pc-card" id="c-orderres">
+              <div id="orderres-page" style="width:520px;">
+                <div class="pc-sk"><div class="pc-title">Đặt bánh</div></div>
+                <div class="pc-sk"><div class="pc-row"><span>Bánh mì bơ</span><span>2</span></div></div>
+                <div class="pc-sk"><div class="pc-row"><span>Bánh kem</span><span>1</span></div></div>
+                <div class="pc-sk"><div class="pc-btn" style="margin-top:0;">Gửi đơn</div></div>
+              </div>
+              <div class="pc-phone" id="orderres-phone" style="right:40px; top:44px;"><b class="ink"></b><b></b><b></b><b></b><b></b></div>
+            </div>
+            <div class="pc-card" id="c-live">
+              <div class="pc-bar"><i></i><i></i><i></i></div>
+              <div class="pc-phone" style="position:relative; display:inline-block; opacity:1; width:180px; height:300px;"><b class="ink"></b><b></b><b></b></div>
+              <div class="pc-dialog" id="live-dialog">
+                <div class="pc-title">Đăng trang</div>
+                <div class="pc-field"><span id="live-name" data-text="tiembanhmay"></span></div>
+                <div class="pc-btn" id="live-go">Đăng</div>
+              </div>
+              <div class="pc-success" id="live-success">
+                <div class="pc-si pc-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Đã đăng</div>
+                <div class="pc-si pc-field"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>tiembanhmay</div>
+                <div class="pc-si pc-btn">Sao chép đường dẫn</div>
+              </div>
+            </div>
+            </div>
+          </div>
+
+          <svg id="pc-mouse" viewBox="0 0 72 96" aria-hidden="true"><path d="M4 4 L4 78 L22 62 L34 90 L48 84 L36 56 L60 56 Z"/></svg>
+
+          <div id="pc-mark">
+            <div class="pc-mwrap">
+              <div id="pc-mcaret"></div>
+              <div class="pc-mdot"></div><div class="pc-mdot"></div><div class="pc-mdot"></div>
+              <img id="pc-logo" src="@@logo@@" alt="">
+            </div>
+            <div id="pc-name">@@brand@@</div>
+            <div id="pc-tag">Một câu là đủ</div>
+            <div id="pc-pill">@@slogan@@</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scene clip" id="sc-ec" data-start="@@start:ec@@" data-duration="@@dur:ec@@" data-track-index="1">
+        <div class="wrap" id="w-ec">
+          <div id="pc-ecdot"></div>
+          <div id="pc-ecline"></div>
+          <div id="pc-ecname">@@brand@@</div>
+          <div id="pc-eclabel">@@slogan@@</div>
+        </div>
+      </div>
+
+      <div id="kara" data-layout-allow-overlap="true"></div>
+      <audio id="vo" class="clip" data-start="0" data-duration="@@vo@@" data-track-index="8" src="assets/audio/voiceover.mp3" data-volume="1" data-audio-group="voiceover"></audio>
+      <!-- sfx cues are written by scripts/add-sfx.py -->

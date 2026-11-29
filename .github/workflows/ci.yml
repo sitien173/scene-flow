@@ -115,6 +115,15 @@ jobs:
           echo "$got"
           test "$got" = de8050a5256a66fdfb17482ede6fbea42e8c978e0dbd5150eda6d9b45790470c
 
+      - name: Promptcanvas build checks
+        run: python3 tests/promptcanvas-build-test.py
+
+      - name: Promptcanvas fixture hash
+        run: |
+          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-promptcanvas" --theme promptcanvas | tail -1)"
+          echo "$got"
+          test "$got" = d04b1752f7dbc45acc1f73a89f73ab5d98492d52c400a966784128cd31fb6193
+
   actionlint:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
