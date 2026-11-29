@@ -46,7 +46,7 @@ META = json.load(io.open("meta.json", encoding="utf-8"))
 THEME = META.get("theme", "neon3d")
 SUBTITLES = META.get("format", "9x16") == "16x9"
 if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman, clips, promptcanvas and launch are supported" % THEME)
+    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman, clips, promptcanvas, launch and chatflow are supported" % THEME)
 THEME_SETTINGS = {
     "neon3d": {
         "maxu": 5, "maxc": 22, "maxc_side": 22,
@@ -90,6 +90,12 @@ THEME_SETTINGS = {
         "maxu": 6, "maxc": 22, "maxc_side": 22,
         "lit_shadow": "LIT", "unlit_shadow": "LIT",
         "minu": 1, "hard": True, "lit_fill": "rgba(0,0,0,0)",
+    },
+    # chatflow: the cleanui band over a light app film; the kit hides #kara during kinetic shots, which carry their own words
+    "chatflow": {
+        "maxu": 6, "maxc": 20, "maxc_side": 20,
+        "lit_shadow": "LIT", "unlit_shadow": "LIT",
+        "minu": 1, "sticky": True,
     },
 }
 if THEME not in THEME_SETTINGS:

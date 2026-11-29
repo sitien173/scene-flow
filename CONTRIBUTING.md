@@ -35,6 +35,7 @@ python3 tests/clips-build-test.py
 python3 tests/toon3d-build-test.py
 python3 tests/promptcanvas-build-test.py
 python3 tests/launch-build-test.py
+python3 tests/chatflow-build-test.py
 claude plugin validate --strict .
 bash tests/theme-fixture.sh /tmp/sf-check | tail -1
 ```
@@ -46,6 +47,8 @@ The toon3d fixture, `bash tests/theme-fixture.sh /tmp/sf-check-toon3d --theme to
 The promptcanvas fixture, `bash tests/theme-fixture.sh /tmp/sf-check-promptcanvas --theme promptcanvas | tail -1`, must print `d04b1752f7dbc45acc1f73a89f73ab5d98492d52c400a966784128cd31fb6193`.
 
 The launch fixture, `bash tests/theme-fixture.sh /tmp/sf-check-launch --theme launch | tail -1`, must print `299ae24c57330c0b3919864999dd0aecc6b1e05a02b01c2574f81bc40c319e10`.
+
+The chatflow fixture, `bash tests/theme-fixture.sh /tmp/sf-check-chatflow --theme chatflow | tail -1`, must print `74d4345adfa577decc4b88ef4aca5abc4423922dc9a20718cd18e51fceac3d27`.
 
 ## Commit messages
 

@@ -1,0 +1,156 @@
+      <div class="scene clip" id="sc-canvas" data-start="@@start:canvas@@" data-duration="@@dur:canvas@@" data-track-index="1">
+        <div class="wrap" id="w-canvas">
+
+          <div class="cf-shot" id="s-intro">
+            <div class="cf-cam" id="intro-cam">
+              <div class="cf-hero">
+                <div class="cf-tile" id="intro-tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"/></svg></div>
+                <div class="cf-h1" id="intro-head">Kova</div>
+                <div class="cf-h2" id="intro-sub">Trợ lý AI cho cửa hàng nhỏ</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cf-shot" id="s-connect">
+            <div class="cf-cam" id="connect-cam">
+              <svg class="cf-wires" id="connect-wires" aria-hidden="true"><path class="cf-cable" id="connect-cable"/><circle class="cf-plug" r="14"/></svg>
+              <div class="cf-node cf-big" id="connect-kova" data-morph="hub">
+                <div class="cf-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bot"/></svg></div><span>Kova</span>
+                <i class="cf-port" id="connect-port"></i>
+              </div>
+              <div class="cf-node cf-big" id="connect-orders" data-morph="orders">
+                <i class="cf-port" id="connect-dock"></i>
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg><span>Đơn hàng</span><i class="cf-status"></i>
+              </div>
+              <div class="cf-chip" id="connect-ok"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span>Đã kết nối</span></div>
+              <div class="cf-cursor" id="connect-cursor"><i class="cf-ring"></i><svg class="cf-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#cursor"/></svg></div>
+            </div>
+          </div>
+
+          <div class="cf-shot" id="s-flow">
+            <div class="cf-cam" id="flow-cam">
+              <svg class="cf-wires" id="flow-wires" aria-hidden="true">
+                <path data-from="#flow-orders" data-to="#flow-hub"/>
+                <path class="cf-hot" data-from="#flow-kho" data-to="#flow-hub"/>
+                <path data-from="#flow-msg" data-to="#flow-hub"/>
+              </svg>
+              <div class="cf-graph">
+                <div class="cf-node cf-src" id="flow-orders" data-morph="orders"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg><span>Đơn hàng</span></div>
+                <div class="cf-node cf-src cf-zoom" id="flow-kho"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg><span>Kho</span></div>
+                <div class="cf-node cf-src" id="flow-msg"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-msg"/></svg><span>Tin nhắn</span></div>
+                <div class="cf-node cf-hub" id="flow-hub" data-morph="hub"><div class="cf-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bot"/></svg></div><span>Kova</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cf-shot" id="s-chat">
+            <div class="cf-cam" id="chat-cam">
+              <div class="cf-app" id="chat-app">
+                <div class="cf-bar"><i class="cf-live"></i><span>Kova</span><em>Kho hàng</em></div>
+                <div class="cf-body" id="chat-body">
+                  <div class="cf-welcome">Hôm nay cần gì?</div>
+                  <div class="cf-user" id="chat-user"><span class="cf-file cf-mini"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>tonkho.xlsx</span><p>Mặt hàng nào sắp hết?</p></div>
+                  <p class="cf-reply" id="chat-reply">3 mặt hàng sắp hết. Mình kiểm tra ngay.</p>
+                  <div class="cf-composer" id="chat-composer">
+                    <span class="cf-file cf-mini cf-attach" id="chat-attach"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>tonkho.xlsx</span>
+                    <div class="cf-field"><span class="cf-ph">Hỏi Kova...</span><span class="cf-typed" id="chat-typed">Mặt hàng nào sắp hết?</span></div>
+                    <div class="cf-send" id="chat-send"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg></div>
+                  </div>
+                </div>
+              </div>
+              <div class="cf-file" id="chat-file"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg><span>tonkho.xlsx</span></div>
+              <div class="cf-cursor" id="chat-cursor"><i class="cf-ring"></i><svg class="cf-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#cursor"/></svg></div>
+            </div>
+          </div>
+
+          <div class="cf-shot" id="s-check">
+            <div class="cf-cam" id="check-cam">
+              <div class="cf-sheet">
+                <div class="cf-title">Kiểm tra tồn kho</div>
+                <div class="cf-grid" id="check-grid">
+                  <div class="cf-cell"><i class="cf-skel"></i><div class="cf-card"><b>Gạo ST25</b><span class="cf-low">Còn 2 bao</span><i class="cf-tick"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></i></div></div>
+                  <div class="cf-cell"><i class="cf-skel"></i><div class="cf-card"><b>Dầu ăn</b><span class="cf-low">Còn 3 chai</span><i class="cf-tick"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></i></div></div>
+                  <div class="cf-cell"><i class="cf-skel"></i><div class="cf-card"><b>Nước mắm</b><span>Còn 24 chai</span><i class="cf-tick"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></i></div></div>
+                  <div class="cf-cell"><i class="cf-skel"></i><div class="cf-card"><b>Mì gói</b><span class="cf-low">Còn 1 thùng</span><i class="cf-tick"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></i></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cf-shot" id="s-steps">
+            <div class="cf-cam" id="steps-cam">
+              <div class="cf-app" id="steps-app">
+                <div class="cf-bar"><i class="cf-live"></i><span>Kế hoạch</span></div>
+                <div class="cf-view" id="steps-view">
+                  <div class="cf-list" id="steps-list">
+                    <div class="cf-row"><i class="cf-tick"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></i><span>Đọc file tồn kho</span></div>
+                    <div class="cf-row"><i class="cf-tick"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></i><span>So với mức tối thiểu</span></div>
+                    <div class="cf-row"><i class="cf-tick"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></i><span>Chọn hàng cần nhập</span></div>
+                    <div class="cf-row"><i class="cf-tick"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></i><span>Lập đơn nhập hàng</span></div>
+                    <div class="cf-row"><i class="cf-tick"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></i><span>Gửi nhà cung cấp</span></div>
+                    <div class="cf-row"><i class="cf-tick"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></i><span>Hẹn ngày giao</span></div>
+                    <div class="cf-row"><i class="cf-tick"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></i><span>Báo lại cho bạn</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cf-shot" id="s-done">
+            <div class="cf-cam" id="done-cam">
+              <div class="cf-meter" id="done-meter">
+                <svg class="cf-ringsvg" viewBox="0 0 100 100" aria-hidden="true"><circle class="cf-track" cx="50" cy="50" r="44"/><circle class="cf-arc" cx="50" cy="50" r="44" pathLength="1"/></svg>
+                <div class="cf-count" id="done-count">26%</div>
+                <i class="cf-ok" id="done-ok"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></i>
+              </div>
+              <div class="cf-h2 cf-under" id="done-label">Đã sẵn sàng</div>
+            </div>
+          </div>
+
+          <div class="cf-shot" id="s-board">
+            <div class="cf-cam" id="board-cam">
+              <div class="cf-stats" id="board-panels">
+                <div class="cf-stat"><b>128</b><span>Đơn</span></div>
+                <div class="cf-stat"><b class="cf-low">3</b><span>Sắp hết</span></div>
+                <div class="cf-stat"><b>2</b><span>Đã đặt</span></div>
+              </div>
+              <svg class="cf-wires" id="board-links" aria-hidden="true">
+                <path data-from="#board-sup" data-to="#board-r1"/>
+                <path data-from="#board-sup" data-to="#board-r2"/>
+                <path data-from="#board-sup" data-to="#board-r3"/>
+              </svg>
+              <div class="cf-node cf-sup" id="board-sup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-users"/></svg><span>Nhà cung cấp</span></div>
+              <div class="cf-lines" id="board-rows">
+                <div class="cf-line" id="board-r1">Gạo ST25 × 20</div>
+                <div class="cf-line" id="board-r2">Dầu ăn × 12</div>
+                <div class="cf-line" id="board-r3">Mì gói × 30</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cf-shot cf-kinetic" id="s-quiet">
+            <div class="cf-cam" id="quiet-cam">
+              <div class="cf-kin" id="quiet-words"><div class="cf-dim">Không cần viết</div><div class="cf-lit">một dòng mã nào</div></div>
+              <div class="cf-kin cf-big-word cf-lit" id="quiet-big">Chỉ cần nói</div>
+              <div class="cf-kin cf-type" id="quiet-type">Kova, <span class="cf-dim">làm việc</span> thay bạn</div>
+            </div>
+          </div>
+
+          <div class="cf-shot" id="s-close" data-captions="off">
+            <div class="cf-cam" id="close-cam">
+              <div class="cf-kin cf-type cf-ink" id="close-type">Kova, <span class="cf-dim">làm việc</span> thay bạn</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scene clip" id="sc-ec" data-start="@@start:ec@@" data-duration="@@dur:ec@@" data-track-index="2">
+        <div class="wrap cf-ec" id="w-ec">
+          <div id="ec-pill"><i id="ec-edge"></i><img id="ec-logo" src="@@logo@@" alt=""><span id="ec-brand">@@brand@@</span></div>
+          <div id="ec-slogan">@@slogan@@</div>
+        </div>
+      </div>
+
+      <div id="kara" data-layout-allow-overlap="true"></div>
+      <audio id="vo" class="clip" data-start="0" data-duration="@@vo@@" data-track-index="8" src="assets/audio/voiceover.mp3" data-volume="1" data-audio-group="voiceover"></audio>
+      <!-- sfx cues are written by scripts/add-sfx.py -->

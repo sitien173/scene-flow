@@ -3,7 +3,7 @@
 # fonts, brand marks) — everything the series uses, in the places the scripts expect.
 #
 # usage:
-#   python "<skill>/scripts/new-project.py" <project-folder> [--name "Video title"] [--voice "<recording>"] --theme neon3d|toon3d|cleanui|stickman|clips|promptcanvas|launch [--format 9x16|16x9]
+#   python "<skill>/scripts/new-project.py" <project-folder> [--name "Video title"] [--voice "<recording>"] --theme neon3d|toon3d|cleanui|stickman|clips|promptcanvas|launch|chatflow [--format 9x16|16x9]
 #
 # --format picks the frame: 9x16 (1080x1920, the default) or 16x9 (1920x1080). A 16x9 project also takes the files in
 # template/themes/<theme>/16x9/, which replace the theme's files of the same name; parts/layout.css holds the 16:9 layout.
@@ -49,6 +49,8 @@ STICKMAN_ASSETS = [("assets/stickman", "assets/stickman")]
 PROMPTCANVAS_ASSETS = [("assets/promptcanvas", "assets/promptcanvas")]
 # launch: the same root files as cleanui plus vignettes/ (the laptop mockup); the kit draws every shot and effect
 LAUNCH_ASSETS = [("assets/launch", "assets/launch")]
+# chatflow: the same root files as cleanui; the kit draws every shot, seam and effect of the app film
+CHATFLOW_ASSETS = [("assets/chatflow", "assets/chatflow")]
 
 
 def slug(s):
@@ -74,7 +76,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("dest")
 ap.add_argument("--name", default=None)
 ap.add_argument("--voice", default=None)
-ap.add_argument("--theme", choices=["neon3d", "toon3d", "cleanui", "stickman", "clips", "promptcanvas", "launch"], required=True)
+ap.add_argument("--theme", choices=["neon3d", "toon3d", "cleanui", "stickman", "clips", "promptcanvas", "launch", "chatflow"], required=True)
 ap.add_argument("--format", choices=["9x16", "16x9"], default="9x16")
 ap.add_argument("--force", action="store_true")
 a = ap.parse_args()
@@ -105,7 +107,7 @@ for entry in os.listdir(os.path.join(SKILL, "template")):
     if entry != "themes":  # the chosen theme goes into parts/ below
         put(os.path.join(SKILL, "template", entry), os.path.join(dest, entry), a.force)
 for entry, src in sorted(SOURCES.items()):
-    if (a.theme in ("neon3d", "toon3d") and entry in NEON3D_ROOT) or (a.theme in ("cleanui", "stickman", "clips", "promptcanvas", "launch") and entry in CLEANUI_ROOT) \
+    if (a.theme in ("neon3d", "toon3d") and entry in NEON3D_ROOT) or (a.theme in ("cleanui", "stickman", "clips", "promptcanvas", "launch", "chatflow") and entry in CLEANUI_ROOT) \
             or (a.theme == "launch" and entry == "vignettes"):
         target = os.path.join(dest, entry)
         # the theme's sample script replaces the shared one, never an author's script
@@ -118,7 +120,8 @@ for f in PIPELINE:
     put(os.path.join(SKILL, "scripts", f), os.path.join(dest, "scripts", f), a.force)
 for src, dst in ASSETS + (NEON3D_ASSETS if a.theme == "neon3d" else []) \
         + (STICKMAN_ASSETS if a.theme == "stickman" else []) + (TOON3D_ASSETS if a.theme == "toon3d" else []) \
-        + (PROMPTCANVAS_ASSETS if a.theme == "promptcanvas" else []) + (LAUNCH_ASSETS if a.theme == "launch" else []):
+        + (PROMPTCANVAS_ASSETS if a.theme == "promptcanvas" else []) + (LAUNCH_ASSETS if a.theme == "launch" else []) \
+        + (CHATFLOW_ASSETS if a.theme == "chatflow" else []):
     put(os.path.join(SKILL, src), os.path.join(dest, dst), a.force)
 for d in ("assets/audio", "assets/logos", "assets/video/src", "assets/img", "research/shots", "snapshots"):
     os.makedirs(os.path.join(dest, d), exist_ok=True)
