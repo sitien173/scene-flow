@@ -36,7 +36,7 @@ Read the reference before the step. In Claude Code, delegate to the listed sub-a
 | Review hook, pacing, length | [style.md §3 and §9](references/style.md) | sub-agent `script-reviewer` |
 | Plan scenes and visuals | [style.md §3 to §6](references/style.md), theme guide | sub-agent `storyboard` |
 | Align voice to script | [alignment.md](references/alignment.md) | none |
-| Get stock, images, icons, cutouts | [style.md §5](references/style.md#5-real-media) | skill `media-use` |
+| Get stock, images, icons, cutouts | [style.md §5](references/style.md#5-real-media) | `scripts/stock.py`, skill `media-use` |
 | Add a sound outside the cue set | [audio-mix.md](references/audio-mix.md#sounds-outside-the-cue-set-openverse) | skill `media-use` |
 | Find each moment in a render and place a real recorded sound effect on its exact frame | [audio-mix.md](references/audio-mix.md#real-recorded-sounds-on-each-moment-real-sfx) | skill `real-sfx` |
 | Compose scenes in `parts/` | theme guide, [traps.md](references/traps.md) | skills `hyperframes` and `motion-doctrine`, which routes to `cut-the-curve`, `seam-craft`, `oversized-cursor` |
@@ -120,7 +120,7 @@ No sound file, logo, or mascot ships. The storyboard picks the bed and each soun
    python scripts/align-asr.py          # -> vo-alignment.json, syl-times.json, cut points in silence
    ```
    Trust the map only at 90% exact match or better; below that, rerun ASR with a larger model. Cross-check distinct brand names and numbers directly in `asr-words.json`.
-6. **Prepare media and models.** On neon3d and toon3d, theme kits hold only the look and the stage; every character and object the storyboard needs is a model in the project's `vignettes/<name>/`. For each model the storyboard lists, reuse it from the channel library `<channel>/library/<theme>/<name>/` by copying the folder into `vignettes/`, or build it. Use the sub-agent `model-builder` where sub-agents exist; otherwise follow `agents/model-builder.md` in the plugin root yourself. Save a new model to the channel library only after the author agrees. The model contract is in the theme guide's "Models" section. Retime recordings and blur private data with `scripts/make-media.py`. Capture public pages with `node scripts/cdp.mjs shot <url> research/shots/x.png --w 1280 --dpr 2`. Use official logo files only; never generate or trace a logo. For pictures of an idea, use licensed stock through `media-use` first; use text-to-image on the Colab media server or an image tool in the agent session only when no stock fits; see [style.md §5](references/style.md#5-real-media).
+6. **Prepare media and models.** On neon3d and toon3d, theme kits hold only the look and the stage; every character and object the storyboard needs is a model in the project's `vignettes/<name>/`. For each model the storyboard lists, reuse it from the channel library `<channel>/library/<theme>/<name>/` by copying the folder into `vignettes/`, or build it. Use the sub-agent `model-builder` where sub-agents exist; otherwise follow `agents/model-builder.md` in the plugin root yourself. Save a new model to the channel library only after the author agrees. The model contract is in the theme guide's "Models" section. Retime recordings and blur private data with `scripts/make-media.py`. Capture public pages with `node scripts/cdp.mjs shot <url> research/shots/x.png --w 1280 --dpr 2`. Use official logo files only; never generate or trace a logo. For pictures of an idea, use free stock through `scripts/stock.py` first, then HeyGen asset search through `media-use`; use text-to-image on the Colab media server or an image tool in the agent session only when no stock fits; see [style.md §5](references/style.md#5-real-media).
 7. **Compose.** Build scenes in `parts/` at syllable times from `syl-times.json`. On 3D themes, compose each vignette in `vignettes/<id>.js` with the sub-agent `scene-composer` where sub-agents exist; otherwise follow `agents/scene-composer.md` in the plugin root yourself. Per-project settings:
 
    | File | Settings |
@@ -151,22 +151,7 @@ No sound file, logo, or mascot ships. The storyboard picks the bed and each soun
 
 ## Voice sources
 
-When a script arrives without audio, offer these three options in this order. If the author says "dùng giọng AI miễn phí" or "tạo giọng luôn", go straight to option 3. The author's choice of provider is final: run its scripts without asking again, including services that charge credits and Colab sessions.
-
-1. **Self-recording.** Give the author the script line by line and wait for the audio.
-2. **Third-party TTS** such as ElevenLabs or OpenAI. The key goes in `~/.config/scene-flow/.env` (see [Setup](#setup)).
-   For Vibi (`api.vibi.pro`, ElevenLabs voices), with `VIBI_API_KEY` in that file, `tts.py` does the whole voice with `python scripts/tts.py --provider vibi [--voice <ElevenLabs voice id>] [--lang vi] [--model eleven_v3]`. Default voice is Quang Toan (`ZsjEJaLQy3sgvwxicmDx`). Vibi charges credits per character of `SCRIPT.md`. The run has no time limit, prints its progress, and can take several minutes. Run it in the background and wait for it to finish, so a command timeout does not kill it after credits are spent.
-   For ElevenLabs directly, with `ELEVENLABS_API_KEY` in that file, run `python scripts/tts.py --provider elevenlabs` with the same `--voice`, `--lang`, and `--model` options and the same default voice. `--list` prints the voices in the author's ElevenLabs account. A Voice Library voice must be added to that account first. ElevenLabs also charges credits per character.
-3. **VieNeu-TTS on this machine or on Colab.** With local speech set up (see [Setup](#setup)), run `python scripts/tts.py --provider local [--voice "<name>" | --ref "<clip.wav>"]`; `--list` works too, and no Colab session is needed. Otherwise use Colab. A session spends the author's Colab compute units. The `colab` CLI must be signed in to the author's Google account.
-   ```bash
-   python "<skill>/scripts/colab-session.py" up       # T4 session; waits for /health
-   python scripts/tts.py --list                      # preset voices
-   python scripts/tts.py [--voice "<name>" | --ref "<clip.wav>"]
-   python "<skill>/scripts/colab-session.py" down     # as soon as voice and ASR are done
-   ```
-   `up` saves the URL and token to `~/.config/scene-flow/colab.json` (mode 0600), which `tts.py` and `asr.py` read. Never print, copy, or commit the token. `COLAB_URL` and `COLAB_TOKEN` in `~/.config/scene-flow/.env` take precedence, for a server started by hand ([user guide](https://github.com/sitien173/scene-flow/blob/main/USER-GUIDE.md#2-preparing-content)). `tts.py` writes `assets/audio/voiceover.mp3`.
-
-   Agents in other project folders on this machine share the same server. `up` reuses a running server of the same kind. `up` with the other kind, and `down`, stop when another project folder used the server in the last 10 minutes or a job is running; wait and retry. Pass `--force` only after the author confirms no other agent needs the server.
+When a script arrives without audio, offer these three options in this order. If the author says "dùng giọng AI miễn phí" or "tạo giọng luôn", go straight to option 3. The author's choice of provider is final: run its scripts without asking again, including services that charge credits and Colab sessions. The three options and their commands are in [voice-sources.md](references/voice-sources.md).
 
 ## Stickman videos
 

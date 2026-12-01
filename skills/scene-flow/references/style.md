@@ -190,13 +190,32 @@ picture of its meaning (§4). Take the first source that fits:
 |---|---|---|
 | 1 | the author's footage, screen recordings, public page captures | the default, everything above |
 | 2 | official logo files (§6) | any product the voice names |
-| 3 | HeyGen asset search through `media-use`, licence checked per file | a concrete object, place or person the voice names |
-| 4 | text-to-image on the Colab media server or an image tool in the agent session, optional | an abstract idea that no search returns |
+| 3 | free stock photos from Pexels and Pixabay through `scripts/stock.py`, Unsplash only when they have no fit | a concrete object, place or person the voice names |
+| 4 | HeyGen asset search through `media-use`, licence checked per file | a concrete object, place or person that free stock does not return |
+| 5 | text-to-image on the Colab media server or an image tool in the agent session, optional | an abstract idea that no search returns |
 
 Text-to-video is not part of this pipeline, except in the clips theme, where each scene plays a supplied
 clip. In every other theme, motion comes from the composition.
 
-Search stock with the bundled `media-use` skill. It needs a free HyperFrames sign-in. Check
+Search free stock with `scripts/stock.py`. It reads `PEXELS_API_KEY`, `PIXABAY_API_KEY` and
+`UNSPLASH_ACCESS_KEY` from `~/.config/scene-flow/.env` and skips a provider that has no key. If no key
+is set, go to row 4. Write the query in English.
+```bash
+python scripts/stock.py search "empty piggy bank"
+python scripts/stock.py get pexels:2014422
+npx --yes hyperframes@0.9.84 media-use resolve --type image --from research/stock/pexels-2014422.jpg --intent "empty piggy bank" --project .
+```
+`search` queries Pexels, then Pixabay. It writes `candidates.json` and a numbered `sheet.jpg` to
+`research/stock/<query>/`. Look at the sheet, then zoom into the pick as for icons (§4). `get` downloads
+the pick to `research/stock/` and writes its licence and credit line to `assets/SOURCES.md`. Keep
+`research/stock/` out of git. A Pixabay picture is at most 1280 px on its long side, so prefer Pexels for a
+full-frame picture.
+
+Add `--provider unsplash` only when Pexels and Pixabay have no fit. The Unsplash API guidelines ask for
+hotlinked images, but a render uses a downloaded copy. Tell the author once that an Unsplash picture
+carries this licence risk.
+
+Search HeyGen assets with the bundled `media-use` skill when free stock has no fit. It needs a free HyperFrames sign-in. Check
 sign-in with `npx --yes hyperframes@0.9.84 auth status` first. If the author is signed out, ask
 them to run `npx --yes hyperframes@0.9.84 auth login` themselves, because it is interactive.
 `--provider heygen` pins resolution to HeyGen asset search. Use it on every `--type image`
@@ -205,8 +224,8 @@ request; without it, a catalog miss can fall through to a local generator.
 npx --yes hyperframes@0.9.84 media-use resolve --type icon --intent "person digging with a spade" --project .
 npx --yes hyperframes@0.9.84 media-use resolve --type image --intent "empty piggy bank" --provider heygen --project .
 ```
-A picture found on a site that states its licence, such as Openverse, Wikimedia Commons, Pexels
-or Unsplash, comes in by direct URL:
+A picture found on a site that states its licence, such as Openverse or Wikimedia Commons, comes
+in by direct URL:
 `npx --yes hyperframes@0.9.84 media-use resolve --type image --from "<image url>" --intent "<what it shows>" --project .`.
 Never take a picture from a search-engine results page or a site with no stated licence.
 
