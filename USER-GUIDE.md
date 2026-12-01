@@ -93,6 +93,7 @@ Select one of four audio sources:
 - URLs of public web pages to capture.
 - Brand logo image and slogan for the end card.
 - Mascot video (optional, if you have one; no mascot ships with the skill): your own transparent `.webm` clip for the opening hook.
+- Free stock photo keys for Pexels, Pixabay, and Unsplash. Each key is free and optional. Request them at https://www.pexels.com/api/, https://pixabay.com/api/docs/, and https://unsplash.com/documentation, then add `PEXELS_API_KEY=`, `PIXABAY_API_KEY=`, and `UNSPLASH_ACCESS_KEY=` lines to `~/.config/scene-flow/.env`. Claude searches Pexels and Pixabay first and uses Unsplash only when they have no fit. The licence and credit of each photo go to the project's `assets/SOURCES.md`.
 - Extra sound effects from Openverse. No account or key is needed. Claude uses only CC0 or CC BY sounds and places one only after you approve it. CC BY sounds need a credit line in the post caption.
 
 ## 3. Creating a Video Project

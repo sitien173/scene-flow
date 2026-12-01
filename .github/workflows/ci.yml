@@ -48,6 +48,10 @@ jobs:
       - name: Postiz publisher tests
         run: python3 tests/postiz-test.py
 
+      # Tests skills/scene-flow/scripts/stock.py against a local fake of the three provider APIs.
+      - name: Stock photo search tests
+        run: python3 tests/stock-test.py
+
       - name: Antigravity IDE installer tests
         run: python3 tests/agy-ide-install-test.py
 
