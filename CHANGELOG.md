@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.4](https://github.com/sitien173/scene-flow/compare/v0.10.3...v0.10.4) (2026-12-01)
+
+
+### Features
+
+* **tts:** respell words for the voice with pronounce.json ([#80](https://github.com/sitien173/scene-flow/issues/80)) ([9222b19](https://github.com/sitien173/scene-flow/commit/9222b19a8dc36da949bf2373f938664b6b15aab9))
+
 ## [0.10.3](https://github.com/sitien173/scene-flow/compare/v0.10.2...v0.10.3) (2026-12-01)
 
 
