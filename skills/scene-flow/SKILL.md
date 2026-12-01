@@ -204,6 +204,16 @@ Rules live in three tiers. The more specific tier wins.
 - To create the author file, ask the author first. Copy `<skill>/author/AGENTS.template.md` to `<projects folder>/AGENTS.md` and write `<projects folder>/CLAUDE.md` containing only `@AGENTS.md`, so Claude Code loads it in every project below. On other hosts, step 1 of the order of work reads it. Never create it in the home folder or the filesystem root.
 - Never write feedback into the plugin's install folder; a plugin update overwrites it.
 
+## Reporting plugin gaps
+
+If an author requirement needs a change that scene-flow does not cover, make the change in the project only: its copy of `scripts/`, its `parts/`, or its kit files. Never edit the plugin's install folder; a plugin update overwrites it. Then propose a plugin issue, so a later version covers the case.
+
+1. Confirm that the project change works.
+2. Draft the issue in the shape of the repository's issue form. Use a feature request for a missing capability, with `Problem`, `Proposed change`, and `Alternatives considered`. Use a bug report for behavior that differs from this skill or its references, with the agent host, the scene-flow version from `<plugin>/plugin.json`, the theme, the steps, the expected and actual result, and the output.
+3. Describe the requirement in general terms and include the diff of the project change. Leave out keys, tokens, voiceover files, the full script, and personal data.
+4. Show the draft and ask: "Mình gửi đề xuất này lên repo scene-flow nhé?" Send nothing before the author agrees.
+5. If the author agrees and `gh auth status` succeeds, run `gh issue create --repo sitien173/scene-flow --title "<title>" --label enhancement --body-file <draft>`, or `--label bug` for a bug report, and give the author the issue URL. Otherwise, give the author the draft and https://github.com/sitien173/scene-flow/issues/new/choose.
+
 ## Hard rules
 
 - **Never render unasked.** Snapshots answer picture questions in seconds; a render takes minutes.
