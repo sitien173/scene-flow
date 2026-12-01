@@ -46,7 +46,7 @@ META = json.load(io.open("meta.json", encoding="utf-8"))
 THEME = META.get("theme", "neon3d")
 SUBTITLES = META.get("format", "9x16") == "16x9"
 if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman, clips, promptcanvas, launch and chatflow are supported" % THEME)
+    raise SystemExit("theme %s was removed; only neon3d, toon3d, macro3d, cleanui, stickman, clips, promptcanvas, launch and chatflow are supported" % THEME)
 THEME_SETTINGS = {
     "neon3d": {
         "maxu": 5, "maxc": 22, "maxc_side": 22,
@@ -77,6 +77,13 @@ THEME_SETTINGS = {
         "maxu": 5, "maxc": 15, "maxc_side": 15,
         "lit_shadow": '"0 0 2px #FFFFFF, 0 0 13px #FFFFFF"', "unlit_shadow": '"0 0 2px #FFFFFF, 0 0 13px #FFFFFF"',
         "minu": 3, "sticky": True, "hard": True, "gap": 0.10,
+    },
+    # measured on the reference: cards of 1 to 4 words, at most 16 characters, white on a dark box, cut in and out,
+    # no word lighting ("plain": the words are written without per-word spans, as subtitles are)
+    "macro3d": {
+        "maxu": 4, "maxc": 16, "maxc_side": 16,
+        "lit_shadow": "LIT", "unlit_shadow": "LIT",
+        "minu": 1, "hard": True, "plain": True,
     },
     # captions over footage: white words with neon3d's dark halo, the word being read lit in the accent colour
     "clips": {
@@ -269,7 +276,7 @@ for n, c in enumerate(cues):
     spans = []
     for u in c["units"]:
         u["id"] = w
-        spans.append(esc(u["text"]) if SUBTITLES else '<span class="kw" id="kw%03d">'
+        spans.append(esc(u["text"]) if SUBTITLES or SETTINGS.get("plain") else '<span class="kw" id="kw%03d">'
                      '<span class="kb" id="kb%03d">%s</span></span>' % (w, w, esc(u["text"])))
         w += 1
     html.append('        <div class="kc clip%s%s" id="kc%03d" data-start="%.3f" data-duration="%.3f"'
@@ -282,7 +289,7 @@ for n, c in enumerate(cues):
     else:
         anim.append('      tl.fromTo("#ki%03d", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.12,'
                     ' ease: "power2.out" }, %.3f);' % (n, c["s"]))
-    us = [] if SUBTITLES else c["units"]
+    us = [] if SUBTITLES or SETTINGS.get("plain") else c["units"]
     for k, u in enumerate(us):
         on = max(c["s"], u["s"] - LEAD)
         off = (max(c["s"], us[k + 1]["s"] - LEAD) if k + 1 < len(us) else c["e"]) - 0.01

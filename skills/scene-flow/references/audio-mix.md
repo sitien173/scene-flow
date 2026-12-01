@@ -41,7 +41,7 @@ window makes that measurement wrong (see verification.md).
 | pop, in a fast cascade | same | 3+ items < 0.8s apart | −33 dB |
 | bed | `bed.mp3` | whole film | −33 dB |
 
-No sound file ships with the skill. At the storyboard step, pick a file for each cue through `media-use` or
+No sound file ships with the skill except the macro3d bed and boom, which `new-project.py` copies into macro3d projects. At the storyboard step, pick a file for each cue through `media-use` or
 `real-sfx` and save it in the project as `assets/audio/sfx-<cue>.mp3`, and the bed as `assets/audio/bed.mp3`.
 Compute each file's gain from its measured mean with `scripts/sfx-gain.py`, then set it in `add-sfx.py`.
 `scripts/add-sfx.py` writes all of them from three lists and skips a cue that has no file.

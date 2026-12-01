@@ -110,13 +110,15 @@ Kịch bản:
 ```
 *(English gloss: Create a TikTok video about topic. Voice file: "recordings/voice.wav". 1. Include product logos. 2. Use visuals/recordings instead of text. 3. Use intro.mp4 for the opening. Script: one sentence per line.)*
 
-There is no default theme. Before creating each project, Claude asks which theme to use and suggests the previous project's theme. To answer up front, include `--theme neon3d`, `--theme toon3d`, `--theme cleanui`, `--theme stickman`, `--theme clips`, `--theme promptcanvas`, `--theme launch`, or `--theme chatflow` in your prompt.
+There is no default theme. Before creating each project, Claude asks which theme to use and suggests the previous project's theme. To answer up front, include `--theme neon3d`, `--theme toon3d`, `--theme macro3d`, `--theme cleanui`, `--theme stickman`, `--theme clips`, `--theme promptcanvas`, `--theme launch`, or `--theme chatflow` in your prompt.
 
 Claude also asks for the format: 9:16 for TikTok, Reels, and YouTube Shorts, or 16:9 for a regular YouTube video of 5 to 15 minutes or longer. 16:9 works with every theme. A 16:9 video gets plain subtitles at the bottom instead of word-by-word captions. Each project keeps one format.
 
 The neon3d theme shows short neon 3D scenes with one idea each. Each scene starts on a spoken word you choose and moves to the next with a cut, a camera dive, or a short flash. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains AI reward hacking. See [the neon3d theme guide](skills/scene-flow/references/themes/neon3d.md).
 
 The toon3d theme shows one cartoon 3D world with ink outlines on a light background. The camera flies between setups in that world, changes the time of day, or cuts. Callout labels point at objects, and the caption keywords turn red. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains how a fridge moves heat. See [the toon3d theme guide](skills/scene-flow/references/themes/toon3d.md).
+
+The macro3d theme looks like a studio product film about hardware: polished chrome, dark glass, and glowing accents on an empty blue-grey set. The camera pushes into surfaces, passes into macro close-ups, and pulls back out. Title cards wipe in with a glowing edge, and a magnifier pops out of an object to type a tiny number. Captions are short white cards on a dark box. The theme ships its own music bed and a deep boom. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains how a disk drive stores a photo. See [the macro3d theme guide](skills/scene-flow/references/themes/macro3d.md).
 
 The cleanui theme shows a light 2D stage for AI tools and apps. Rounded cards and icon tiles appear one by one, captions sit in the top band and light up word by word, and an original teal mascot appears in each chapter. The project has a `cues.json` file that sets the timing of each beat. See [the cleanui theme guide](skills/scene-flow/references/themes/cleanui.md).
 

@@ -199,7 +199,7 @@ Pattern ids are the shot names measured on the reference promo. Seams live in `a
 
 ## Sound map
 
-No sound file ships with the plugin. Each project picks its sounds through `media-use` or `real-sfx`, per style.md
+No sound file ships with this theme. Each project picks its sounds through `media-use` or `real-sfx`, per style.md
 section 7, and records their credits in `.media/audio/sfx/CREDITS.md`. The reference's audio is not used.
 
 | Sound | Use | Reference sound it stands in for |
