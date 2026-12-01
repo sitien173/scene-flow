@@ -41,8 +41,6 @@ Fonts, woff2 files split into latin, latin-ext, and vietnamese subsets, copied f
 | `fonts/Montserrat-{latin,latin-ext,vietnamese}-{600,700,800}.woff2` | `@fontsource/montserrat@5.3.0` | [fonts/Montserrat-OFL.txt](macro3d/fonts/Montserrat-OFL.txt) | `f429f739351287574c0c3175a9222bb3e49c7cad3f568a04f2c08d74c107724e` |
 | `fonts/Exo2-{latin,latin-ext,vietnamese}-{600,700}.woff2` | `@fontsource/exo-2@5.3.0` | [fonts/Exo2-OFL.txt](macro3d/fonts/Exo2-OFL.txt) | `7644b74e07215f62af4ebbfcf2b0f06a428d70d32c41e751fba93763a683c3f5` |
 
-Sounds, separated from the reference video by Branch Education, https://www.tiktok.com/@brancheducation/video/7690464936392264973. Basis, as stated by the plugin author on 2026-12-01: the author has the right to clone the style of this video, and that right extends to redistributing its music and SFX stems in the plugin. Neither file carries audible narration: a Whisper small transcript of each gave only silence hallucinations and no narration word, and both stay far below the narration in the speech band.
-
 | File | Made from | Leak check | SHA-256 |
 |---|---|---|---|
 | `audio/bed.mp3` | The separated music stem, 56.7 s, unchanged in length | Coherence with the separated voice from 300 to 3000 Hz: median 0.034 against 0.013 for a shifted null and 0.969 for the original mix; least-squares voice gain in the music: -43.0 dB | `0b34709aaee2cc23d796b364cd8d922a431bca5563e3c0d56b82a9a15151b806` |
