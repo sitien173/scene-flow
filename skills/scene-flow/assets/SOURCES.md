@@ -1,8 +1,8 @@
 # Bundled Asset Sources
 
 Assets in `assets/` are shared across projects. `scripts/new-project.py` copies them into each new project.
-The neon3d theme uses Be Vietnam Pro. The toon3d theme uses Be Vietnam Pro.
-No sound file or logo ships. Each project records its own source material (snapshots, clips, logos) in `assets/logos/SOURCES.md`, and the credits of its sounds in `.media/audio/sfx/CREDITS.md`.
+The neon3d theme uses Be Vietnam Pro. The toon3d theme uses Be Vietnam Pro. The macro3d theme uses Montserrat and Exo 2.
+No logo ships. No sound file ships except the macro3d music bed and boom listed below. Each project records its own source material (snapshots, clips, logos) in `assets/logos/SOURCES.md`, and the credits of its sounds in `.media/audio/sfx/CREDITS.md`.
 
 ## Fonts: `assets/fonts/`
 
@@ -29,6 +29,26 @@ For the neon3d theme, `addons/postprocessing/EffectComposer.js`, `Pass.js`, `Ren
 ## Chatflow kit: `assets/chatflow/`
 
 `assets/chatflow/kit/` is original code written for this project: the seams, camera, pointer, diagram, app, text, and end card effects of the chatflow theme. `glb.js` and `frame.js` are copied from the project's own 3D kits. The kit holds no images, fonts, or sounds; it uses Be Vietnam Pro above and the Lucide icons in `head.part`. The sample's cards, apps, and diagrams in `template/themes/chatflow/` are original markup drawn in CSS and SVG. No file, frame, sound, wording, or logo from the reference video ships.
+
+## Macro3d kit, fonts, and sounds: `assets/macro3d/`
+
+`assets/macro3d/kit/` is original code written for this project: the look, camera moves, transitions, effects, and overlays of the macro3d theme. `glb.js` and `frame.js` are copied from the project's own 3D kits. The sample models in `template/themes/macro3d/vignettes/` are original code. No frame, wording, or logo from the reference video ships.
+
+Fonts, woff2 files split into latin, latin-ext, and vietnamese subsets, copied from the Fontsource npm packages. Both are under the SIL Open Font License 1.1, and the licence file travels with the fonts:
+
+| Files | Source | Licence | Licence SHA-256 |
+|---|---|---|---|
+| `fonts/Montserrat-{latin,latin-ext,vietnamese}-{600,700,800}.woff2` | `@fontsource/montserrat@5.3.0` | [fonts/Montserrat-OFL.txt](macro3d/fonts/Montserrat-OFL.txt) | `f429f739351287574c0c3175a9222bb3e49c7cad3f568a04f2c08d74c107724e` |
+| `fonts/Exo2-{latin,latin-ext,vietnamese}-{600,700}.woff2` | `@fontsource/exo-2@5.3.0` | [fonts/Exo2-OFL.txt](macro3d/fonts/Exo2-OFL.txt) | `7644b74e07215f62af4ebbfcf2b0f06a428d70d32c41e751fba93763a683c3f5` |
+
+Sounds, separated from the reference video by Branch Education, https://www.tiktok.com/@brancheducation/video/7690464936392264973. Basis, as stated by the plugin author on 2026-12-01: the author has the right to clone the style of this video, and that right extends to redistributing its music and SFX stems in the plugin. Neither file carries audible narration: a Whisper small transcript of each gave only silence hallucinations and no narration word, and both stay far below the narration in the speech band.
+
+| File | Made from | Leak check | SHA-256 |
+|---|---|---|---|
+| `audio/bed.mp3` | The separated music stem, 56.7 s, unchanged in length | Coherence with the separated voice from 300 to 3000 Hz: median 0.034 against 0.013 for a shifted null and 0.969 for the original mix; least-squares voice gain in the music: -43.0 dB | `0b34709aaee2cc23d796b364cd8d922a431bca5563e3c0d56b82a9a15151b806` |
+| `audio/sfx-boom.mp3` | The separated effects stem from 49.25 s for 1.40 s, low-passed at 150 Hz and high-passed at 25 Hz, with fades | From 300 to 3000 Hz: -86.1 dB against -27.1 dB for the voice, coherence 0.001; above 3000 Hz: -103.1 dB | `eaa9c36374022fb5a78bba2355b5e411c36c5fe46de73635350ff21c3a3ec0ea` |
+
+The full effects stem does not ship, because its transcript showed sibilance from the narration.
 
 ## Stickman assets: `assets/stickman/`
 

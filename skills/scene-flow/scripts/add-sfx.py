@@ -5,7 +5,7 @@
 #
 # LEVELS come from the measured model, not from taste:
 #     output dB = file mean dB + 20*log10(gain)
-# Voice sits at -21.0 LUFS. The skill ships no sound files: the project brings its own, chosen at the
+# Voice sits at -21.0 LUFS. The skill ships no sound files but the macro3d bed and boom: the project brings its own, chosen at the
 # storyboard step, as assets/audio/sfx-<name>.mp3 and a bed. A cue whose file is missing is skipped.
 # Set each gain from the file's own mean: python scripts/sfx-gain.py assets/audio/sfx-<name>.mp3 --cue <name>.
 # Targets, with the file means and gains of the former house set (measured 2026-09-22):
@@ -19,6 +19,9 @@
 #     bed      -33   file -29.3   gain 0.653 (chill background music by ZHRØ from 0:00, mean over the
 #                                            first 105 s; 12 dB under the voice — between the house -31 and
 #                                            the -35 the author asked for on the last video)
+# macro3d ships its own bed and boom, cut from its reference (assets/SOURCES.md), measured 2026-12-01:
+#     boom     -22   file -23.7   gain 1.22  (a sub-bass hit; the reference's only sound effect, under each big move)
+#     bed      -33   file -39.4   gain 2.09  (mean over its first 35 s, the length of a short)
 
 import io
 import json
@@ -50,11 +53,15 @@ G_LASER = 0.55
 G_RISER = 0.17
 G_BED = 0.653
 G_CLICK = 0.60
+G_BOOM = 1.22
+THEME = json.load(io.open("meta.json", encoding="utf-8")).get("theme") if os.path.exists("meta.json") else None
+if THEME == "macro3d":
+    G_BED = 2.09
 
 # seconds of a sound to play; a sound not listed plays its whole file
 DURATION = {}
 # gain of each sound a ledger cue may name (the cleanui cues.json "sfx" beats)
-CUE_GAIN = {"thud": G_THUD, "swoosh": G_SWOOSH, "pop": G_POP, "laser": G_LASER, "click": G_CLICK}
+CUE_GAIN = {"thud": G_THUD, "swoosh": G_SWOOSH, "pop": G_POP, "laser": G_LASER, "click": G_CLICK, "boom": G_BOOM}
 
 # The author's rules, applied literally:
 #   thud    once, at the start of the video
@@ -66,15 +73,15 @@ CUE_GAIN = {"thud": G_THUD, "swoosh": G_SWOOSH, "pop": G_POP, "laser": G_LASER, 
 #   riser   the hook's tension, cut by hand ("hand-cut for dramatic effect"): sfx-risercut3.mp3
 #           ends on its peak, so a cue at t peaks at t + the file's length — put that peak on the last word
 #           of the hook's first sentence, where the picture stops dead (flash + snap)
-THUD = [(0.00, "thud", G_THUD)]
+THUD = [] if THEME == "macro3d" else [(0.00, "thud", G_THUD)]   # macro3d opens on a boom from its ledger instead
 LEDGER = json.load(io.open("ledger.json", encoding="utf-8"))
 # A seam row may set "swoosh": false (cleanui: slides and fades get none, only hard cuts do); every other seam row gets one.
 SWOOSH = [(float(r["cut"]), "swoosh", G_SWOOSH) for r in LEDGER["seams"] if r.get("swoosh", True)]
-CLEANUI = os.path.exists("meta.json") and json.load(io.open("meta.json", encoding="utf-8")).get("theme") in ("cleanui", "stickman", "clips", "toon3d", "promptcanvas", "launch", "chatflow")
+CLEANUI = THEME in ("cleanui", "stickman", "clips", "toon3d", "macro3d", "promptcanvas", "launch", "chatflow")
 # cleanui, stickman, clips and launch: build.py resolves each cues.json `sfx` beat into a ledger cue; toon3d: each vignettes.json
 # row's `sfx` beat (pops rationed) and a swoosh per hard cut; promptcanvas: each beat sound and a swoosh per whip
 # or zoom-through shot; launch: a swoosh per rise, push, pull or whip shot, and at the end pull; chatflow: a swoosh per
-# seam CHATFLOW_IN flags. neon3d ignores ledger cues.
+# seam CHATFLOW_IN flags; macro3d: a boom per big move and each vignettes.json row's sfx beat. neon3d ignores ledger cues.
 CUES = []
 for c in LEDGER.get("cues", []) if CLEANUI else []:
     assert c["sound"] in CUE_GAIN, "ledger cue at %.2fs names an unknown sound: %s" % (c["t"], c["sound"])

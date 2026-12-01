@@ -23,14 +23,15 @@ import look
 META = json.load(io.open("meta.json", encoding="utf-8"))
 THEME = META.get("theme", "neon3d")
 if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, cleanui, stickman, clips, promptcanvas, launch and chatflow are supported" % THEME)
-if THEME not in ("neon3d", "toon3d", "cleanui", "stickman", "clips", "promptcanvas", "launch", "chatflow"):
+    raise SystemExit("theme %s was removed; only neon3d, toon3d, macro3d, cleanui, stickman, clips, promptcanvas, launch and chatflow are supported" % THEME)
+if THEME not in ("neon3d", "toon3d", "macro3d", "cleanui", "stickman", "clips", "promptcanvas", "launch", "chatflow"):
     raise SystemExit("unknown theme: " + THEME)
 CUED = THEME in ("cleanui", "stickman", "clips", "promptcanvas", "launch", "chatflow")   # themes whose scenes, beats and sounds come from cues.json
 PC = THEME == "promptcanvas"   # its cues.json scenes are camera shots on one canvas, not HyperFrames scenes
 LAUNCH = THEME == "launch"   # its cues.json scenes are shots of one product screen, drawn by assets/launch/kit
 CHATFLOW = THEME == "chatflow"   # its cues.json scenes are shots of an app film on one canvas, drawn by assets/chatflow/kit
-VIGNETTED = THEME in ("neon3d", "toon3d")          # 3D themes whose vignettes come from vignettes.json
+VIGNETTED = THEME in ("neon3d", "toon3d", "macro3d")          # 3D themes whose vignettes come from vignettes.json
+MACRO = THEME == "macro3d"   # toon3d's vignette rules with the macro3d transitions (assets/macro3d/kit/seams.js)
 LOOK = look.load(THEME)   # colours and background from look.json (scripts/look.py)
 FORMATS = {"9x16": (1080, 1920), "16x9": (1920, 1080)}   # meta.json "format" -> frame width, height in px
 FORMAT = META.get("format", "9x16")
@@ -154,6 +155,17 @@ TOON_OPEN = (76 / 30.0, 1.0, 3.0)
 TOON_LIGHTS = ("day", "dusk", "night")
 CLEANUI_SOUNDS = ("pop", "laser", "click")   # the beat sounds a cleanui cues.json or a toon3d vignettes.json row may name
 POP_GAP = 3.0   # toon3d: seconds between two pops (style.md section 7: about one every 3 to 4 s)
+# macro3d: kind -> (default dur, min, max) in seconds, measured on the reference (research SHOTS.md section 7): the
+# opening pull-back about 1.5 s, a push 0.8 s, the state dissolve 9 frames, the iris 6, the zoom-through 12, the
+# defocus bridge 6 + 8, the blown-out pull-back 42.
+MACRO_KINDS = {"cut": (0.0, 0.0, 0.0), "open": (1.5, 1.0, 2.5), "push": (0.8, 0.4, 1.6), "dissolve": (0.3, 0.2, 0.6),
+               "iris": (0.2, 0.13, 0.5), "zoom": (0.4, 0.27, 0.8), "defocus": (14 / 30.0, 0.33, 0.8),
+               "blowout": (1.4, 0.8, 2.0)}
+MACRO_EASES = ("inOut", "stop", "soft", "long")
+MACRO_FLASHES = ("zoom", "blowout")   # a near-white full frame: at most 3 within 1 s (WCAG 2.3.1)
+MACRO_SOUNDS = ("boom", "pop", "click")
+BOOM_LEAD = 0.25   # the reference's booms land 0.17 to 0.43 s before the motion they mark
+BOOM_GAP = 3.0     # seconds between two booms; the reference spaces them 4.5 to 9 s apart
 
 
 def vignette_error(problem, detail):
@@ -235,6 +247,29 @@ def toon_transition(vid, k, tr):
     return dict(tr, dur=float(tr.get("dur", default)))
 
 
+def macro_transition(vid, k, tr):
+    """macro3d in: open (first vignette only) | cut | push {dur, ease, occlude} | dissolve | iris | zoom | defocus |
+    blowout, each with an optional dur; returns it with dur filled in."""
+    if not isinstance(tr, dict) or tr.get("kind") not in MACRO_KINDS:
+        vignette_error("invalid transition", "%r in.kind must be one of %s" % (vid, ", ".join(MACRO_KINDS)))
+    kind = tr["kind"]
+    allowed = {"cut": {"kind"}, "push": {"kind", "dur", "ease", "occlude"}}.get(kind, {"kind", "dur"})
+    extra = sorted(set(tr) - allowed)
+    if extra:
+        vignette_error("invalid transition", "%r in.%s has unknown fields %s" % (vid, kind, ", ".join(extra)))
+    if (kind == "open") != (k == 0):
+        vignette_error("invalid transition", "%r: the first vignette, and only the first, opens with {\"kind\": \"open\"}" % vid)
+    default, lo, hi = MACRO_KINDS[kind]
+    if kind != "cut" and "dur" in tr and (isinstance(tr["dur"], bool) or not isinstance(tr["dur"], (int, float))
+                                          or not lo <= tr["dur"] <= hi):
+        vignette_error("invalid transition", "%r in.dur must be between %.2f and %.2f seconds" % (vid, lo, hi))
+    if "ease" in tr and tr["ease"] not in MACRO_EASES:
+        vignette_error("invalid transition", "%r in.ease must be one of %s" % (vid, ", ".join(MACRO_EASES)))
+    if "occlude" in tr and not (isinstance(tr["occlude"], bool) or (isinstance(tr["occlude"], str) and look.HEX.fullmatch(tr["occlude"]))):
+        vignette_error("invalid transition", "%r in.occlude must be true, false or a #RRGGBB colour" % vid)
+    return dict(tr, dur=float(tr.get("dur", default)))
+
+
 def resolve_vignettes():
     try:
         data = json.load(io.open("vignettes.json", encoding="utf-8"))
@@ -269,14 +304,15 @@ def resolve_vignettes():
             if not isinstance(a, dict) or isinstance(a.get("sentence"), bool) or not isinstance(a.get("sentence"), int) \
                     or a["sentence"] < 1 or not isinstance(a.get("word"), str) or not a["word"].strip():
                 vignette_error("invalid anchor", "%r %s needs a positive sentence and a word" % (vid, what))
-        tr = v.get("in", {"kind": "cut"})
-        if THEME == "toon3d":
-            v["in"] = toon_transition(vid, k, tr)
+        tr = v.get("in", {"kind": "open"} if MACRO and not k else {"kind": "cut"})
+        if THEME in ("toon3d", "macro3d"):
+            v["in"] = macro_transition(vid, k, tr) if MACRO else toon_transition(vid, k, tr)
+            sounds = MACRO_SOUNDS if MACRO else CLEANUI_SOUNDS
             sfx = v.get("sfx", [])
             if not isinstance(sfx, list) or any(not isinstance(s, dict) or s.get("beat") not in beats
-                                                or s.get("sound") not in CLEANUI_SOUNDS for s in sfx):
+                                                or s.get("sound") not in sounds for s in sfx):
                 vignette_error("invalid sfx", "%r sfx must be a list of {beat, sound}, with a beat of this row and a sound from %s"
-                               % (vid, ", ".join(CLEANUI_SOUNDS)))
+                               % (vid, ", ".join(sounds)))
             if not os.path.isfile(os.path.join("vignettes", vid + ".js")):
                 vignette_error("missing vignette module", "%r: vignettes/%s.js" % (vid, vid))
             continue
@@ -339,6 +375,25 @@ def toon_cues(rows, ec):
     return sorted(cues, key=lambda c: (c["t"], c["sound"]))
 
 
+def macro_cues(rows, ec):
+    """macro3d ledger cues for add-sfx.py: a boom BOOM_LEAD before each big move (the opening, the white frame of a
+    zoom-through, a blown-out cut, an iris), at least BOOM_GAP apart, then each row's sfx beat (a row may add a boom)."""
+    booms = []
+    for k, v in enumerate(rows):
+        kind, d = v["in"]["kind"], v["in"]["dur"]
+        moment = {"open": 0.10 + BOOM_LEAD, "zoom": v["t"] + round(d * 15) / 30.0, "blowout": v["t"], "iris": v["t"]}.get(kind)
+        if moment is None:
+            continue
+        t = round(max(0.0, moment - BOOM_LEAD), 3)
+        if booms and t - booms[-1] < BOOM_GAP:
+            print("  sfx: boom at %.2f dropped, %.2f s after the last boom" % (t, t - booms[-1]))
+            continue
+        booms.append(t)
+    cues = [{"t": t, "sound": "boom"} for t in booms]
+    cues += [{"t": v["beats"][s["beat"]], "sound": s["sound"]} for v in rows for s in v.get("sfx", [])]
+    return sorted(cues, key=lambda c: (c["t"], c["sound"]))
+
+
 def check_vignettes(rows, ec):
     quiet = None
     flashes = []
@@ -346,7 +401,7 @@ def check_vignettes(rows, ec):
         v["end"] = rows[k + 1]["t"] if k + 1 < len(rows) else ec
         if THEME == "toon3d" and v["in"].get("open") and v["in"]["dur"] == TOON_OPEN[0]:  # the default crane shortens to fit a short first sentence
             v["in"]["dur"] = max(TOON_OPEN[1], min(TOON_OPEN[0], int((v["end"] - v["t"]) * 60) / 100.0))
-        if THEME == "toon3d" and v["in"]["kind"] != "cut" and v["in"]["dur"] > (v["end"] - v["t"]) * 0.6:
+        if THEME in ("toon3d", "macro3d") and v["in"]["kind"] != "cut" and v["in"]["dur"] > (v["end"] - v["t"]) * 0.6:
             vignette_error("transition too long", "%r %s of %.2fs exceeds 60%% of the vignette (%.2fs)"
                            % (v["id"], v["in"]["kind"], v["in"]["dur"], v["end"] - v["t"]))
         for name, t in v["beats"].items():
@@ -359,6 +414,10 @@ def check_vignettes(rows, ec):
         kind = v["in"]["kind"]
         if THEME == "toon3d" and kind != "cut":
             continue   # move and light play inside the incoming vignette and need no portal or silence
+        if MACRO and kind != "cut":
+            if kind in MACRO_FLASHES:
+                flashes.append((v["t"], v["id"]))
+            continue   # every macro3d transition but the cut plays inside the incoming vignette
         if kind == "fly":
             if not re.search(r"\bportal\s*[:(]", io.open(os.path.join("vignettes", prev["id"] + ".js"), encoding="utf-8").read()):
                 vignette_error("fly without portal", "%r flies out of %r, whose build returns no portal()" % (v["id"], prev["id"]))
@@ -389,7 +448,7 @@ VIGNETTES = resolve_vignettes() if VIGNETTED else None
 if VIGNETTED:
     spoken_end = max((x["e"] for x in syl), default=VO - 0.30)
     ec = round(max(VIGNETTES[-1]["t"] + 2.50, spoken_end + 0.30), 2)   # the end card waits for the last spoken syllable
-    SC = [("toon" if THEME == "toon3d" else SC[0][0], 0.00), ("ec", ec)]
+    SC = [({"toon3d": "toon", "macro3d": "macro"}.get(THEME, SC[0][0]), 0.00), ("ec", ec)]
     START = dict(SC)
     END = round(SC[-1][1] + EC_DUR, 2)
     NEXT = {sid: (SC[k + 1][1] if k + 1 < len(SC) else END) for k, (sid, _) in enumerate(SC)}
@@ -903,11 +962,17 @@ else:
         seams.append({"id": "%s->%s" % (a, b), "cut": SC[k][1], "technique": "blur push", "blur": 10,
                       "exit": {"selector": "#w-" + a, "axis": "z", "dir": 1},
                       "entry": {"selector": "#w-" + b, "axis": "z", "dir": 1}})
+if MACRO:   # the kit fades the last shot to black (seams.js fadeOut, P29); the end card then cuts in, silent
+    for s in seams:
+        s.update(swoosh=False, type="hard", technique="fade to black")
+        s["exit"]["axis"] = s["entry"]["axis"] = "x"   # a hard switch: seam-stamp gives a z row a blurred, scaled entry
 ledger = {"fps": 30, "seams": seams}
 if CUED:  # add-sfx.py reads these: each beat sound, at its recorded time
     ledger["cues"] = CLEANUI["sfx"]
 if THEME == "toon3d":  # add-sfx.py reads these: a swoosh per hard cut and the rationed row sfx
     ledger["cues"] = toon_cues(VIGNETTES, START["ec"])
+if MACRO:  # add-sfx.py reads these: a boom per big move and the row sfx
+    ledger["cues"] = macro_cues(VIGNETTES, START["ec"])
 if PC:  # camera moves between shots live inside the canvas: not HyperFrames seams
     ledger["shots"] = [{k: s[k] for k in ("id", "kind", "in", "t", "end", "dur", "station")} for s in CLEANUI["shots"]]
 if LAUNCH or CHATFLOW:  # shot seams live inside the canvas: not HyperFrames seams

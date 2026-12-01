@@ -6,10 +6,10 @@ and write project files in the working directory (`SCRIPT.md`, `beats.json`, `as
 
 ## Themes and project branding
 
-`new-project.py` requires `--theme neon3d|toon3d|cleanui|stickman|clips|promptcanvas|launch|chatflow`; there is no default theme. It copies the selected theme into
+`new-project.py` requires `--theme neon3d|toon3d|macro3d|cleanui|stickman|clips|promptcanvas|launch|chatflow`; there is no default theme. It copies the selected theme into
 the project's `parts/`, records the theme in `meta.json`, and copies that theme's assets. An older project without a
 `theme` value builds as neon3d. A project that names a removed theme stops with
-`theme <name> was removed; only neon3d, toon3d, cleanui, stickman, clips, promptcanvas, launch and chatflow are supported`. In `build.py`, `BRAND_NAME` defaults to `Soi Repo`
+`theme <name> was removed; only neon3d, toon3d, macro3d, cleanui, stickman, clips, promptcanvas, launch and chatflow are supported`. In `build.py`, `BRAND_NAME` defaults to `Soi Repo`
 and `BRAND_LOGO` is empty, so the end card shows no logo.
 `SLOGAN` starts as `Slogan của bạn`. On every build, the nearest `brand/brand.json` above the project, the channel's brand file,
 overrides all three; `build.py` prints the values it used.
@@ -32,7 +32,7 @@ npm run check
 
 | script | generic? | edit per project |
 |---|---|---|
-| `new-project.py` | **yes** | — run from the skill: shared template + selected theme + scripts + assets into a new folder; `--theme neon3d|toon3d|cleanui|stickman|clips|promptcanvas|launch|chatflow` (required); `--format 9x16|16x9`, default 9x16, 16x9 for every theme |
+| `new-project.py` | **yes** | — run from the skill: shared template + selected theme + scripts + assets into a new folder; `--theme neon3d|toon3d|macro3d|cleanui|stickman|clips|promptcanvas|launch|chatflow` (required); `--format 9x16|16x9`, default 9x16, 16x9 for every theme |
 | `prep-voice.py` | **yes** | `--tempo` only when the author chooses a faster read |
 | `tts.py` | **yes** | — Vietnamese voice from SCRIPT.md via VieNeu-TTS on Colab, or on this machine with `--provider local`: default voice Hải Đăng, `--voice <preset>`, `--ref <clip.wav>`, `--list`; or via Vibi with `--provider vibi` (`VIBI_API_KEY` from `.env`, `--voice <ElevenLabs id>`, `--lang`, `--model`); or via the ElevenLabs API with `--provider elevenlabs` (`ELEVENLABS_API_KEY` from `.env`, same options plus `--list`); applies the `scriptmd.py` marks; levels it with prep-voice.py |
 | `asr.py` | mostly | `language="vi"`; model as argv (`small`, `medium`) via OpenAI Whisper on Colab, or whisper.cpp on this machine with `--local` through `hyperframes transcribe` |
@@ -79,6 +79,12 @@ Toon3d projects receive the same root files plus `look.json` and the toon kit. `
 transition kind other than `cut`, `move`, or `light`, out-of-range durations, a first vignette that does not
 open with the crane, and bad `sfx` rows. It writes a swoosh per hard cut and the rationed pops as ledger cues
 for `add-sfx.py`. See the [toon3d theme guide](../references/themes/toon3d.md).
+
+Macro3d projects receive the same root files plus `look.json`, the macro3d kit and fonts, and the theme's `bed.mp3` and
+`sfx-boom.mp3` in `assets/audio/`. `build.py` rejects a transition kind other than `open`, `cut`, `push`, `dissolve`,
+`iris`, `zoom`, `defocus`, or `blowout`, out-of-range durations, a first vignette that does not open with `open`, and bad
+`sfx` rows. It writes the rationed booms as ledger cues for `add-sfx.py`. `karaoke.py` writes plain caption cards with
+no word lighting. See the [macro3d theme guide](../references/themes/macro3d.md).
 
 ## Patching an index.html the author has previewed
 

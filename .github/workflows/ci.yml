@@ -119,6 +119,15 @@ jobs:
           echo "$got"
           test "$got" = de8050a5256a66fdfb17482ede6fbea42e8c978e0dbd5150eda6d9b45790470c
 
+      - name: Macro3d build checks
+        run: python3 tests/macro3d-build-test.py
+
+      - name: Macro3d fixture hash
+        run: |
+          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-macro3d" --theme macro3d | tail -1)"
+          echo "$got"
+          test "$got" = 32a7c4a1c2d24ef35d90ece6953da2590c865a157e72f1950dba36fad9df4a2f
+
       - name: Promptcanvas build checks
         run: python3 tests/promptcanvas-build-test.py
 

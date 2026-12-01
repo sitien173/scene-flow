@@ -34,11 +34,11 @@ If you are not sure which voice to use, just pick a source and scene-flow uses t
 
 Pick a music bed and a level of sound effects for your channel. The music bed can be any track; Claude measures it and levels it under the voice. Use only music you have the right to use. Say whether you want more or fewer sound effects.
 
-scene-flow ships no sound files. At the storyboard step, Claude picks the music bed and each sound effect through `media-use` with Openverse or through `real-sfx`, saves them in the project's `assets/audio/` folder, and records their licenses. The `caption-writer` agent credits each CC BY sound in the post description.
+scene-flow ships no sound files except the `macro3d` music bed and boom. At the storyboard step, Claude picks the music bed and each sound effect through `media-use` with Openverse or through `real-sfx`, saves them in the project's `assets/audio/` folder, and records their licenses. The `caption-writer` agent credits each CC BY sound in the post description.
 
 Default placement of sound effects:
 
-- **Sound effects:** a whoosh on each scene change, one thud at the start of the video, a pop when an important icon appears, and a click for an important number. `cleanui`, `stickman`, and `clips` have a whoosh only on hard cuts and at the start of each chapter. `promptcanvas` has a whoosh only on its whip and zoom-through camera moves. `launch` has a whoosh only on its fast camera seams and the closing pull back. `chatflow` has a whoosh only on its fast shot changes: slide, rise, morph, push, whip, and the dark wipe.
+- **Sound effects:** a whoosh on each scene change, one thud at the start of the video, a pop when an important icon appears, and a click for an important number. `cleanui`, `stickman`, and `clips` have a whoosh only on hard cuts and at the start of each chapter. `promptcanvas` has a whoosh only on its whip and zoom-through camera moves. `launch` has a whoosh only on its fast camera seams and the closing pull back. `chatflow` has a whoosh only on its fast shot changes: slide, rise, morph, push, whip, and the dark wipe. `macro3d` has no whoosh, only a deep boom just before its big transitions.
 
 ### 4. Visual look
 
@@ -48,6 +48,7 @@ Claude asks which look to use for each video. Keep a channel to one or two looks
 |---|---|---|
 | `neon3d` | Short 3D scenes on a dark neon stage with bloom | Technology, AI tools, software, digital products |
 | `toon3d` | One outlined cartoon 3D world, the camera flying between setups, callout labels with leader lines | Science explainers, how things work |
+| `macro3d` | Studio 3D in the manner of a hardware explainer: polished chrome, glass and glowing accents, a camera that pushes into surfaces and pulls back, title cards, a magnifier that types a tiny number, white captions on a dark box. Ships its own music bed and boom | Hardware, components, how machines work |
 | `cleanui` | A light 2D stage with rounded cards and icon tiles, word-by-word captions in the top band, and an original mascot | AI tools, apps, software, and step-by-step how-tos |
 | `stickman` | Hand-drawn stick figures, a dog, and everyday objects on a plain page, all drawn in code | Stories, life lessons, light explainers |
 | `clips` | One AI-generated video clip per scene, with captions and sound from scene-flow. Prompt packs for stick-figure styles are included | Stories that need real motion or a cartoon look |
@@ -190,13 +191,13 @@ If you have no idea yet, Claude asks what you like, who you want to talk to, and
 Create a new video for the channel:
 
 ```bash
-./new-video.sh <slug> "Video name" <neon3d|toon3d|cleanui|stickman|clips|promptcanvas|launch|chatflow> [voice file]
+./new-video.sh <slug> "Video name" <neon3d|toon3d|macro3d|cleanui|stickman|clips|promptcanvas|launch|chatflow> [voice file]
 ```
 
 On Windows:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <neon3d|toon3d|cleanui|stickman|clips|promptcanvas|launch|chatflow> [voice file]
+powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <neon3d|toon3d|macro3d|cleanui|stickman|clips|promptcanvas|launch|chatflow> [voice file]
 ```
 
 Put what applies to every video of the channel in `AGENTS.md`, for example brand colors, address terms, a fixed closing line, or "at most 5 hashtags, always include #xuhuong". For each video, open Claude Code in that video's folder, not in the channel folder. If you use Git, ignore `publish/` and each video's `renders/`, `snapshots/`, and `assets/audio/src/` folders, since they are large.
