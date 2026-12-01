@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.5](https://github.com/sitien173/scene-flow/compare/v0.10.4...v0.10.5) (2026-12-01)
+
+
+### Features
+
+* **stock:** search free stock photos from Pexels, Pixabay and Unsplash ([#82](https://github.com/sitien173/scene-flow/issues/82)) ([fc28856](https://github.com/sitien173/scene-flow/commit/fc288566886e2578d35d32e7e942f9170de20177))
+
 ## [0.10.4](https://github.com/sitien173/scene-flow/compare/v0.10.3...v0.10.4) (2026-12-01)
 
 
