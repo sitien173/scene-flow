@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.6](https://github.com/sitien173/scene-flow/compare/v0.10.5...v0.10.6) (2026-12-01)
+
+
+### Features
+
+* **scene-flow:** add macro3d theme ([#84](https://github.com/sitien173/scene-flow/issues/84)) ([94fd228](https://github.com/sitien173/scene-flow/commit/94fd228108d243e3b116a76e925e790008e9be8e))
+
 ## [0.10.5](https://github.com/sitien173/scene-flow/compare/v0.10.4...v0.10.5) (2026-12-01)
 
 
