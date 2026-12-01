@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.3](https://github.com/sitien173/scene-flow/compare/v0.10.2...v0.10.3) (2026-12-01)
+
+
+### Features
+
+* bundle rea-video skill ([#77](https://github.com/sitien173/scene-flow/issues/77)) ([3c171a6](https://github.com/sitien173/scene-flow/commit/3c171a6895527962e7ffde0b9c968531530bc769))
+* propose a plugin issue when a video needs an uncovered change ([#79](https://github.com/sitien173/scene-flow/issues/79)) ([8d52458](https://github.com/sitien173/scene-flow/commit/8d5245806a5748d17cea888d07e10dd1af2697c6))
+
 ## [0.10.2](https://github.com/sitien173/scene-flow/compare/v0.10.1...v0.10.2) (2026-11-29)
 
 
