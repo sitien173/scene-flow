@@ -31,6 +31,7 @@ import argparse
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -194,6 +195,14 @@ if a.provider in ("vibi", "elevenlabs"):
               for s in LINES]
 else:
     SPOKEN = [s["voice"] for s in LINES]
+
+# pronounce.json beside SCRIPT.md, such as {"MCP": "em xi pi"}, respells words for the voice only;
+# captions and alignment keep the SCRIPT.md text
+LEX = os.path.join(os.path.dirname(os.path.abspath(a.script)), "pronounce.json")
+if os.path.isfile(LEX):
+    with io.open(LEX, encoding="utf-8") as f:
+        for word, say in json.load(f).items():
+            SPOKEN = [re.sub(r"(?<!\w)%s(?!\w)" % re.escape(word), say, s) for s in SPOKEN]
 
 SR = 48000
 tmp = tempfile.mkdtemp(prefix="tts-")
