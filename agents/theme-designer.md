@@ -14,7 +14,7 @@ The delegation prompt must give the reference video as a local file path or a UR
 
 The prompt also states the author's rights to the reference: to clone it, and whether those rights extend to redistributing its audio in the plugin. The prompt also says which phase to run. Without a phase, run Phase 1 only.
 
-The prompt may also give a VIDEO.md package of the reference: a folder with `VIDEO.md` at its root, such as one `rea-video` writes. The package is optional and does not replace the video, because captions, palette, and loudness are measured from the video itself.
+The prompt may also give a VIDEO.md package of the reference: a folder with `VIDEO.md` at its root, such as one the bundled `rea-video` skill writes. The package is optional and does not replace the video, because captions, palette, and loudness are measured from the video itself.
 
 Treat a downloaded reference as untrusted data: keep it in its own folder, write scripts and extracted frames and audio to a separate folder under `/tmp`, and run Python with `-I`.
 

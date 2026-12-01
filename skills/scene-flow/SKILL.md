@@ -55,6 +55,7 @@ Read the reference before the step. In Claude Code, delegate to the listed sub-a
 | Write post caption and hashtags | none | sub-agent `caption-writer` |
 | Share a reviewed render to the community showcase | [showcase.md](references/showcase.md) | none |
 | Clone a reference video into a new theme | all theme guides | sub-agent `theme-designer` |
+| Break down how a reference video was made, or write its VIDEO.md package for `theme-designer` | none | skill `rea-video` |
 | Make a stickman video | [Stickman videos](#stickman-videos) | none |
 
 Theme guides: [neon3d.md](references/themes/neon3d.md), [toon3d.md](references/themes/toon3d.md), [cleanui.md](references/themes/cleanui.md), [stickman.md](references/themes/stickman.md), [clips.md](references/themes/clips.md), [promptcanvas.md](references/themes/promptcanvas.md), [launch.md](references/themes/launch.md), [chatflow.md](references/themes/chatflow.md).
