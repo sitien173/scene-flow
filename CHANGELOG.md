@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.11.0](https://github.com/sitien173/scene-flow/compare/v0.10.6...v0.11.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **agents:** the script-reviewer agent is gone. tts.py no longer turns [tense] and [calm] into ElevenLabs tags or sends VieNeu cues by itself; write the provider copy first.
+
+### Features
+
+* **agents:** add build-up explainer script format ([#86](https://github.com/sitien173/scene-flow/issues/86)) ([81b7728](https://github.com/sitien173/scene-flow/commit/81b772878f95d32fd2abed478e9a68c0eb04d6c7))
+
 ## [0.10.6](https://github.com/sitien173/scene-flow/compare/v0.10.5...v0.10.6) (2026-12-01)
 
 
