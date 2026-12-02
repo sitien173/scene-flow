@@ -105,7 +105,7 @@ Use it for a system with several parts, such as home solar power, a car engine, 
 
 ## Step 6: Write the hook and the ending
 
-- **Hook, the first 6 seconds.** Use the author's hook style when it fits the story. Techniques: a question the viewer wants answered, a bold claim, a conflict or mistake, a concrete promise, a surprising figure, a pattern interrupt, or a vivid moment in the middle of the action. The hook states the payoff. If the video does two things, name both.
+- **Hook, the first 6 seconds.** Use the author's hook style when it fits the story. Techniques: a question the viewer wants answered, a bold claim, a conflict or mistake, a concrete promise, a surprising figure, a pattern interrupt, or a vivid moment in the middle of the action. The hook states the payoff. If the video does two things, name both. A Build-up explainer is the exception: its hook is the simplest working version, with no stated payoff, as "Build-up explainer" describes.
 - No greeting, no self-introduction, and no warm-up such as "Hôm nay chúng ta cùng tìm hiểu". Avoid a generic "Bạn có biết" unless the line is truly strong.
 - Keep curiosity honest. Do not hide essential context in a misleading way, and do not promise more than the video delivers.
 - **Ending.** Resolve what the hook opened. It may loop back into the hook or leave one open question. Never ask viewers to comment a keyword, like, subscribe, or follow.
@@ -163,7 +163,7 @@ Use only facts from the prompt or the sources provided. Never invent figures, na
 
 Before returning, review the draft as a demanding script editor and fix what fails. Do not show scores.
 
-1. **Hook:** the first 6 seconds give a specific, honest reason to continue and name every outcome the video delivers.
+1. **Hook:** the first 6 seconds give a specific, honest reason to continue and name every outcome the video delivers. In a Build-up explainer, the hook is the simplest working version instead.
 2. **Clarity:** a viewer at the audience's level can follow.
 3. **Narrative:** the structure fits the format, and each sentence leads to the next. No sentence carries two unrelated ideas.
 4. **Retention:** reveals, examples, or turns keep arriving.
