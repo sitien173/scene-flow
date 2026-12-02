@@ -33,7 +33,6 @@ Read the reference before the step. In Claude Code, delegate to the listed sub-a
 | Find a video topic | none | sub-agent `topic-scout` |
 | Write or revise `SCRIPT.md` | [style.md §8 and §9](references/style.md#9-the-script) | sub-agent `script-writer` |
 | Fact-check the script | [style.md §8](references/style.md#8-content-and-accuracy) | sub-agent `fact-checker` |
-| Review hook, pacing, length | [style.md §3 and §9](references/style.md) | sub-agent `script-reviewer` |
 | Plan scenes and visuals | [style.md §3 to §6](references/style.md), theme guide | sub-agent `storyboard` |
 | Align voice to script | [alignment.md](references/alignment.md) | none |
 | Get stock, images, icons, cutouts | [style.md §5](references/style.md#5-real-media) | `scripts/stock.py`, skill `media-use` |
@@ -67,7 +66,7 @@ Every sub-agent inherits the session's model unless the call names one. Name a c
 | Sub-agent | Claude Code, Agent tool `model` | Codex, stated in the request | agy |
 |---|---|---|---|
 | `caption-writer` | `haiku` | `gpt-6-luna`, reasoning effort `high` | `flash`, set in the agent file |
-| `topic-scout`, `script-reviewer`, `storyboard`, `scene-composer`, `model-builder`, `video-reviewer` | `sonnet` | `gpt-6.2-sol` | `flash`, set in the agent file |
+| `topic-scout`, `storyboard`, `scene-composer`, `model-builder`, `video-reviewer` | `sonnet` | `gpt-6.2-sol` | `flash`, set in the agent file |
 | `script-writer`, `fact-checker`, `theme-designer` | none | none | inherit |
 
 - Only step down. When the session already runs the listed model or a cheaper one, name none.
@@ -98,16 +97,16 @@ No logo or mascot ships, and no sound file ships except the macro3d bed and boom
 ## Order of work
 
 1. **Read the author style, then ask for the theme.** Read `AGENTS.md` in the folder that holds the author's projects, or the nearest `AGENTS.md` above the project, such as a channel folder from the `scene-flow-channel` skill. If it is missing, ask the author whether to create it from [author/AGENTS.template.md](author/AGENTS.template.md); see [Recording feedback](#recording-feedback). There is no default theme. Before creating any project, ask which of neon3d, toon3d, macro3d, cleanui, stickman, clips, promptcanvas, launch, or chatflow to use, and mark the latest project's theme as the suggestion when there is one. Never pick a theme the author has not named. Ask for the format in the same message: `9x16` for TikTok, Reels, and Shorts, or `16x9` for YouTube long-form; mark the latest project's `format` in `meta.json` as the suggestion. `16x9` exists for every theme; read [style.md §10](references/style.md#10-formats). Carry the latest project's other style choices forward.
-2. **Get the script.** `SCRIPT.md` holds one sentence per plain line, exactly as spoken. `plan-beats.py` skips lines starting with `#`, `-`, `>`, or `|`, so a markdown table yields zero sentences. Three optional marks, read by `scripts/scriptmd.py`, never reach alignment or captions: a leading `[tense]`, `[normal]`, or `[calm]` sets the delivery, which `tts.py` sends to ElevenLabs and Vibi on `eleven_v3` as an audio tag; a `[pause:0.6s]` line sets the silence after the sentence above it; and `[cười]`, `[thở dài]`, or `[hắng giọng]` inside a sentence is a non-verbal cue that only VieNeu-TTS performs, experimental upstream. `pronounce.json` beside `SCRIPT.md`, such as `{"MCP": "em xi pi"}`, respells whole words for `tts.py` only. Captions and alignment keep the `SCRIPT.md` text. Do not add a term to `pronounce.json` unless TTS mispronounces it in the generated audio or the author asks for it.
+2. **Get the script.** `SCRIPT.md` holds one sentence per plain line, exactly as spoken. `plan-beats.py` skips lines starting with `#`, `-`, `>`, or `|`, so a markdown table yields zero sentences. `SCRIPT.md` knows no TTS provider. Three optional marks, read by `scripts/scriptmd.py`, state intent and never reach alignment or captions: a leading `[tense]`, `[normal]`, or `[calm]` sets the delivery; a `[pause:0.6s]` line sets the silence after the sentence above it; and `[laugh]`, `[sigh]`, or `[clear-throat]` inside a sentence is a non-verbal cue. `scriptmd.py` also reads `[cười]`, `[thở dài]`, and `[hắng giọng]` as those three cues. Each provider's markup goes in its provider copy; see [voice-sources.md](references/voice-sources.md). `pronounce.json` beside `SCRIPT.md`, such as `{"MCP": "em xi pi"}`, respells whole words for `tts.py` only. Captions and alignment keep the `SCRIPT.md` text. Do not add a term to `pronounce.json` unless TTS mispronounces it in the generated audio or the author asks for it.
 
    The author may bring a script written anywhere, such as ChatGPT, in any shape: a scene table, labelled prose, or paragraphs. Normalize it into `SCRIPT.md` before step 3:
    - Save the author's text unchanged as `SCRIPT.source.md`.
    - Keep only the spoken words: the voiceover column of a table, or the body of prose. Drop beat labels such as `Hook:`, timestamps, list numbers, quotes around a line, markdown, and visual, camera, music, or sound notes; those stay in `SCRIPT.source.md` for the storyboard.
    - Put one sentence per line, splitting at `.`, `?`, and `!`. Keep the author's words and their order. Change only numbers, times, percentages, and symbols into the words a speaker says, such as `90%` into "chín mươi phần trăm".
-   - Carry over what maps onto the marks: tone cues as `[tense]`, `[normal]`, or `[calm]`; a pause without a length as `[pause:0.6s]`; and a laugh, sigh, or throat clear as `[cười]`, `[thở dài]`, or `[hắng giọng]`. Leave out marks the source does not suggest.
+   - Carry over what maps onto the marks: tone cues as `[tense]`, `[normal]`, or `[calm]`; a pause without a length as `[pause:0.6s]`; and a laugh, sigh, or throat clear as `[laugh]`, `[sigh]`, or `[clear-throat]`. Leave out marks the source does not suggest.
    - Run `python "<skill>/scripts/scriptmd.py" SCRIPT.md`. It prints the sentences, or stops on lines that still hold markdown, timestamps, labels, or list numbers.
    - Tell the author what changed, which sentences pass 20 syllables, and that the facts are not checked yet. Do not rewrite the script unless the author asks.
-3. **Get the voice.** If there is no recording yet, see [Voice sources](#voice-sources).
+3. **Get the voice.** If there is no recording yet, see [Voice sources](#voice-sources). Before `tts.py` runs, write the provider copy, as [voice-sources.md](references/voice-sources.md) describes.
 4. **Start the project.**
    ```bash
    python "<skill>/scripts/new-project.py" "<folder>" --name "Tên video" --voice "<recording>" --theme <theme> --format <format>

@@ -196,7 +196,7 @@ Nếu đã có kịch bản, dán thẳng vào tin nhắn. Sau đó nhờ Claude
 Kiểm chứng thông tin trong kịch bản và chỉ ra câu nào khó đọc thành tiếng.
 ```
 
-Lệnh tắt: `/scene-flow:script` để viết hoặc sửa, `/scene-flow:review` để kiểm chứng và nhận xét.
+Lệnh tắt: `/scene-flow:script` để viết hoặc sửa, `/scene-flow:review` để kiểm chứng.
 
 ### 3. Chọn giọng đọc
 
@@ -292,7 +292,7 @@ Trong Claude Code, gõ các lệnh sau để chạy từng bước:
 | `/scene-flow:channel` | Dựng thư mục kênh hoặc gợi ý ý tưởng kênh |
 | `/scene-flow:topic` | Tìm chủ đề đang nổi trong lĩnh vực của bạn |
 | `/scene-flow:script` | Viết hoặc sửa kịch bản |
-| `/scene-flow:review` | Kiểm chứng thông tin và nhận xét kịch bản |
+| `/scene-flow:review` | Kiểm chứng thông tin trong kịch bản |
 | `/scene-flow:new` | Tạo project video |
 | `/scene-flow:voice` | Tạo giọng AI trên Colab |
 | `/scene-flow:align` | Căn kịch bản khớp với giọng đọc |

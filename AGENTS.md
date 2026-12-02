@@ -14,7 +14,7 @@ or tests it.
 
 ```text
 skills/scene-flow/SKILL.md      entry point the agent reads; routing table, order of work, hard rules
-skills/scene-flow/references/   style.md (rules for every author), themes/*.md, alignment, audio mix, traps, verification
+skills/scene-flow/references/   style.md (rules for every author), themes/*.md, voice-providers/*.md, alignment, audio mix, traps, verification
 skills/scene-flow/scripts/      pipeline scripts; scripts/README.md documents each one
 skills/scene-flow/template/     starter project copied by scripts/new-project.py; one folder per theme in themes/
 skills/scene-flow/author/       AGENTS.template.md, the author-preferences file users copy next to their projects

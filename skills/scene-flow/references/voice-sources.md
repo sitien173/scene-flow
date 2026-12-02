@@ -2,6 +2,15 @@
 
 Read from [SKILL.md](../SKILL.md#voice-sources) when a script arrives without audio.
 
+**Provider copy.** `SCRIPT.md` knows no TTS provider. Before `tts.py` runs, write the provider copy beside `SCRIPT.md`: the same sentences in the provider's native markup, one line per sentence. Use the sub-agent `script-writer` where sub-agents exist. Otherwise follow the provider guide yourself. The guide names the official page to fetch first.
+
+| `tts.py --provider` | Copy | Guide |
+|---|---|---|
+| `elevenlabs`, `vibi` | `voice/elevenlabs.md` | [voice-providers/elevenlabs.md](voice-providers/elevenlabs.md) |
+| `colab`, `local` | `voice/vieneu.md` | [voice-providers/vieneu.md](voice-providers/vieneu.md) |
+
+`tts.py` checks the copy word by word against `SCRIPT.md` and stops on a difference. Without a copy, it sends plain sentences with no markup. A self-recording needs no copy.
+
 1. **Self-recording.** Give the author the script line by line and wait for the audio.
 2. **Third-party TTS** such as ElevenLabs or OpenAI. The key goes in `~/.config/scene-flow/.env` (see [Setup](../SKILL.md#setup)).
    For Vibi (`api.vibi.pro`, ElevenLabs voices), with `VIBI_API_KEY` in that file, `tts.py` does the whole voice with `python scripts/tts.py --provider vibi [--voice <ElevenLabs voice id>] [--lang vi] [--model eleven_v3]`. Default voice is Quang Toan (`ZsjEJaLQy3sgvwxicmDx`). Vibi charges credits per character of `SCRIPT.md`. The run has no time limit, prints its progress, and can take several minutes. Run it in the background and wait for it to finish, so a command timeout does not kill it after credits are spent.

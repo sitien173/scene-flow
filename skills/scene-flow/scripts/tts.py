@@ -17,10 +17,10 @@
 #   python scripts/tts.py --provider elevenlabs           # ElevenLabs API directly, same options as vibi
 #   python scripts/tts.py --provider elevenlabs --list    # voices in the ElevenLabs account
 #
-# SCRIPT.md marks (scriptmd.py): a [pause:0.6s] line sets the silence after the sentence above it,
-# for every provider. With vibi or elevenlabs on eleven_v3 or eleven_v4, a leading [tense] or [calm]
-# is sent as an audio tag; [normal] and every tag on VieNeu are dropped. VieNeu (colab, local) also gets the
-# [cười], [thở dài], [hắng giọng] cues; vibi and elevenlabs get the sentence without them.
+# SCRIPT.md is provider-neutral (scriptmd.py). A [pause:0.6s] line sets the silence after the sentence
+# above it, for every provider. The text sent to the provider comes from the provider copy beside
+# SCRIPT.md, voice/elevenlabs.md for vibi and elevenlabs, voice/vieneu.md for colab and local, checked
+# word by word against SCRIPT.md. Without a copy, each sentence is sent as plain text with no marks.
 #
 # Needs a server from colab-session.py up, or COLAB_URL and COLAB_TOKEN in ~/.config/scene-flow/.env.
 # --provider local needs vieneu installed here and runs on CUDA when torch sees a GPU, else on CPU.
@@ -189,12 +189,13 @@ LINES = scriptmd.read(a.script)
 if not LINES:
     sys.exit("%s has no sentences — one sentence per plain line" % a.script)
 SENT = [s["text"] for s in LINES]
-if a.provider in ("vibi", "elevenlabs"):
-    tagged = a.model.startswith(("eleven_v3", "eleven_v4"))
-    SPOKEN = ["[%s] %s" % (s["tone"], s["text"]) if tagged and s["tone"] in ("tense", "calm") else s["text"]
-              for s in LINES]
+COPY = os.path.join(os.path.dirname(os.path.abspath(a.script)), "voice",
+                    ("elevenlabs" if a.provider in ("vibi", "elevenlabs") else "vieneu") + ".md")
+if os.path.isfile(COPY):
+    SPOKEN = scriptmd.read_voice(COPY, LINES)
 else:
-    SPOKEN = [s["voice"] for s in LINES]
+    print("  no %s; sending plain sentences with no provider markup" % os.path.relpath(COPY))
+    SPOKEN = list(SENT)
 
 # pronounce.json beside SCRIPT.md, such as {"MCP": "em xi pi"}, respells words for the voice only;
 # captions and alignment keep the SCRIPT.md text
