@@ -31,7 +31,7 @@ from colab import CLIENT_ID, STATE_PATH
 COLAB_DIR = Path(__file__).resolve().parent.parent / "colab"
 # server: (file, pip packages, seconds until the tunnel URL; media downloads its weights first)
 SERVERS = {
-    "speech": ("server.py", ["vieneu==3.8.5", "openai-whisper", "fastapi", "uvicorn"], 180),
+    "speech": ("server.py", ["vieneu", "openai-whisper", "fastapi", "uvicorn"], 180),
     "media": ("media_server.py", ["fastapi", "uvicorn"], 3600),
 }
 REMOTE_DIR = "/content"
