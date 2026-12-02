@@ -231,7 +231,7 @@ If you already have a script, paste it into the message. Then ask Claude to chec
 Fact-check the script and point out sentences that are hard to read aloud.
 ```
 
-Shortcuts: `/scene-flow:script` to write or revise, `/scene-flow:review` to fact-check and review.
+Shortcuts: `/scene-flow:script` to write or revise, `/scene-flow:review` to fact-check.
 
 ### 3. Choose a voice
 
@@ -327,7 +327,7 @@ In Claude Code, type these commands to run one step at a time:
 | `/scene-flow:channel` | Sets up a channel folder or suggests channel ideas |
 | `/scene-flow:topic` | Finds trending topics for your niche |
 | `/scene-flow:script` | Writes or edits the script |
-| `/scene-flow:review` | Checks facts and reviews the script |
+| `/scene-flow:review` | Checks facts in the script |
 | `/scene-flow:new` | Creates a video project |
 | `/scene-flow:voice` | Generates the AI voice on Colab |
 | `/scene-flow:align` | Lines up the script with the voice |
