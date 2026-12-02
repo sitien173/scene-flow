@@ -27,6 +27,7 @@ If the author names a format, use it. Otherwise pick the one that serves the top
 | Format | Typical outcome |
 |---|---|
 | Explainer | the viewer understands how or why something works |
+| Build-up explainer | the viewer assembles a system part by part and knows why each part exists |
 | Mini-documentary | a person, place, company, invention, or event, told with its turning points |
 | Story | a dramatic event, mystery, biography, or anecdote, told as scenes |
 | News | a recent development with context, timeline, impact, and what comes next |
@@ -59,6 +60,7 @@ Before the first line, settle these for yourself:
 Then choose the structure the story needs. Do not force one formula:
 
 - Hook, explanation, example, takeaway.
+- Simplest working version, then rounds of problem, fix, and name, until the system is complete.
 - Cold open, setup, escalation, reveal, aftermath.
 - Problem, failed fixes, solution, demo, caveat.
 - Claim, evidence, counterpoint, conclusion.
@@ -66,6 +68,23 @@ Then choose the structure the story needs. Do not force one formula:
 - Question, investigation, discovery, implications.
 - Steps toward a visible result.
 - Situation, conflict, choice, consequence.
+
+## Build-up explainer
+
+Use it for a system with several parts, such as home solar power, a car engine, or a water supply. The viewer builds the system one part at a time and learns why a part exists before its name.
+
+- **Opening.** Give the simplest version that already works, in second person: "Nếu bạn đặt một tấm pin trên mái nhà và nối nó với một bóng đèn, vậy là bạn đã có điện mặt trời." This line is the hook; it needs no question and no stated payoff.
+- **Rounds.** Write one round for each part, in this order:
+  1. Problem: open with "nhưng" and a concrete failure the viewer can picture, tied to a familiar object or person, such as the fridge, rain on a flat roof, or night.
+  2. Fix: "vì vậy bạn" with a physical action, such as connect, bolt, tilt, or install a box.
+  3. Result: one line on what now works.
+  4. Name: close with "đó chính là" and the technical term. Never name a part before the viewer needs it.
+- **Order.** Each fix sets up the next problem. Raise the stakes as the rounds go: capacity, then cost, then safety.
+- **Turns.** Once or twice, open a round with a surprise failure instead of a missing part, such as panels that stop on a sunny day, and correct the misconception it creates.
+- **Analogy.** At most one everyday analogy per round, only for a mechanism the viewer cannot see, such as a hose someone steps on.
+- **Refrain.** The repeated "nhưng", "vì vậy bạn", and "đó chính là" are the rhythm of the format. Keep them; the rule against repetition applies to content, not to this frame.
+- **Ending.** Stop when the system is complete and hand it to the viewer: "giờ đây bạn đã có thể..." No summary list.
+- **Length.** A round runs about 15 seconds. If the rounds exceed the target length, cut the weakest rounds or ask the author before going longer.
 
 ## Hook and ending
 

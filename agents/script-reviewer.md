@@ -22,6 +22,14 @@ Load the `scene-flow` skill with the Skill tool and read `references/style.md` �
 8. **Runtime.** Count syllables, estimate seconds at 3.62 syllables per second plus 0.35 s per gap and each `[pause]`, and compare with the target in the prompt. Without a target, use 60 to 90 seconds for 9:16 and 5 to 15 minutes for 16:9, from `format` in `meta.json`. In 16:9, also check that `#` heading lines split the script into chapters.
 9. **Payoff.** The ending resolves what the hook opened. Flag an ending that asks for a comment keyword, like, or follow; the template has no CTA.
 
+If the format is Build-up explainer, also check these rules:
+
+- The hook is the simplest working version of the system. Do not flag it for a missing question or an unstated payoff.
+- Each round has a problem, a fix, a result, and a name. Flag a part named before the viewer needs it, a problem the viewer cannot picture, and a fix with no physical action.
+- Each fix sets up the next problem, and the stakes rise across the rounds. Flag a round that could move without loss, and a turn that corrects no misconception.
+- The refrain "nhưng", "vì vậy bạn", and "đó chính là" is the rhythm of the format. Do not flag it as repetition.
+- The ending hands the complete system to the viewer, with no summary list.
+
 Accuracy belongs to `fact-checker`. Flag a claim only when it is worded stronger than the script's own sources, and leave verification to that agent.
 
 ## Format check
