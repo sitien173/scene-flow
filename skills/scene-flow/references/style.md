@@ -44,7 +44,7 @@ options with their real cost and let the author choose. Offer; don't decide.
 type, bookends, sound set and scripts.
 
 **Always ask the author which theme to use before creating a project.** There is no default
-theme. List neon3d, toon3d, macro3d, cleanui, stickman, clips, promptcanvas, launch, and chatflow, and mark the latest project's theme as the
+theme. List neon3d, toon3d, macro3d, cleanui, stickman, promptcanvas, launch, and chatflow, and mark the latest project's theme as the
 suggestion when there is one. Never pick a theme the author has not named. Ask for the format at
 the same time; see [§10](#10-formats). Then read the selected guide in [themes/](themes/).
 
@@ -194,8 +194,7 @@ picture of its meaning (§4). Take the first source that fits:
 | 4 | HeyGen asset search through `media-use`, licence checked per file | a concrete object, place or person that free stock does not return |
 | 5 | text-to-image on the Colab media server or an image tool in the agent session, optional | an abstract idea that no search returns |
 
-Text-to-video is not part of this pipeline, except in the clips theme, where each scene plays a supplied
-clip. In every other theme, motion comes from the composition.
+Text-to-video is not part of this pipeline. Motion comes from the composition.
 
 Search free stock with `scripts/stock.py`. It reads `PEXELS_API_KEY`, `PIXABAY_API_KEY` and
 `UNSPLASH_ACCESS_KEY` from `~/.config/scene-flow/.env` and skips a provider that has no key. If no key

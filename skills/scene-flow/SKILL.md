@@ -3,7 +3,7 @@ name: scene-flow
 description: >-
   Build a narrated video in HyperFrames, a vertical short (TikTok, Reels, Shorts; 1080x1920) or a
   YouTube long-form video (16:9; 1920x1080), from a script and a voiceover, with picture and voice in sync to the syllable. The voice can be the author's
-  recording, a TTS API, or VieNeu-TTS on a local GPU or a Colab server. Themes: neon3d, toon3d, macro3d, cleanui, stickman, clips, promptcanvas, launch, chatflow;
+  recording, a TTS API, or VieNeu-TTS on a local GPU or a Colab server. Themes: neon3d, toon3d, macro3d, cleanui, stickman, promptcanvas, launch, chatflow;
   the author picks one for every project. Ships the project template, pipeline, and assets. Use it for ANY
   narrated short: when the author sends a script to make into a video, says "làm video",
   "tạo video tiktok", "đây là file audio nói", "đây là voice", "giọng đọc", "tôi sẽ thu âm",
@@ -43,8 +43,6 @@ Read the reference before the step. In Claude Code, delegate to the listed sub-a
 | Compose 3D vignettes for neon3d, toon3d, or macro3d | theme guide, [traps.md](references/traps.md) | sub-agent `scene-composer` |
 | Build cleanui cards, tiles, and the mascot | [cleanui.md](references/themes/cleanui.md) | none |
 | Build stickman scenes from the kit drawings | [stickman.md](references/themes/stickman.md) | none |
-| Place generated or filmed clips on the voice | [clips.md](references/themes/clips.md) | none |
-| Write prompts for clips from an image or video model | [clips.md](references/themes/clips.md#prompt-packs) | none |
 | Plan promptcanvas shots, cards, and effects on the camera canvas | [promptcanvas.md](references/themes/promptcanvas.md) | none |
 | Plan launch shots, screens, and effects around the laptop | [launch.md](references/themes/launch.md) | none |
 | Plan chatflow shots, diagrams, app screens, and kinetic lines | [chatflow.md](references/themes/chatflow.md) | none |
@@ -57,7 +55,7 @@ Read the reference before the step. In Claude Code, delegate to the listed sub-a
 | Break down how a reference video was made, or write its VIDEO.md package for `theme-designer` | none | skill `rea-video` |
 | Make a stickman video | [Stickman videos](#stickman-videos) | none |
 
-Theme guides: [neon3d.md](references/themes/neon3d.md), [toon3d.md](references/themes/toon3d.md), [macro3d.md](references/themes/macro3d.md), [cleanui.md](references/themes/cleanui.md), [stickman.md](references/themes/stickman.md), [clips.md](references/themes/clips.md), [promptcanvas.md](references/themes/promptcanvas.md), [launch.md](references/themes/launch.md), [chatflow.md](references/themes/chatflow.md).
+Theme guides: [neon3d.md](references/themes/neon3d.md), [toon3d.md](references/themes/toon3d.md), [macro3d.md](references/themes/macro3d.md), [cleanui.md](references/themes/cleanui.md), [stickman.md](references/themes/stickman.md), [promptcanvas.md](references/themes/promptcanvas.md), [launch.md](references/themes/launch.md), [chatflow.md](references/themes/chatflow.md).
 
 ### Sub-agent models
 
@@ -96,7 +94,7 @@ No logo or mascot ships, and no sound file ships except the macro3d bed and boom
 
 ## Order of work
 
-1. **Read the author style, then ask for the theme.** Read `AGENTS.md` in the folder that holds the author's projects, or the nearest `AGENTS.md` above the project, such as a channel folder from the `scene-flow-channel` skill. If it is missing, ask the author whether to create it from [author/AGENTS.template.md](author/AGENTS.template.md); see [Recording feedback](#recording-feedback). There is no default theme. Before creating any project, ask which of neon3d, toon3d, macro3d, cleanui, stickman, clips, promptcanvas, launch, or chatflow to use, and mark the latest project's theme as the suggestion when there is one. Never pick a theme the author has not named. Ask for the format in the same message: `9x16` for TikTok, Reels, and Shorts, or `16x9` for YouTube long-form; mark the latest project's `format` in `meta.json` as the suggestion. `16x9` exists for every theme; read [style.md §10](references/style.md#10-formats). Carry the latest project's other style choices forward.
+1. **Read the author style, then ask for the theme.** Read `AGENTS.md` in the folder that holds the author's projects, or the nearest `AGENTS.md` above the project, such as a channel folder from the `scene-flow-channel` skill. If it is missing, ask the author whether to create it from [author/AGENTS.template.md](author/AGENTS.template.md); see [Recording feedback](#recording-feedback). There is no default theme. Before creating any project, ask which of neon3d, toon3d, macro3d, cleanui, stickman, promptcanvas, launch, or chatflow to use, and mark the latest project's theme as the suggestion when there is one. Never pick a theme the author has not named. Ask for the format in the same message: `9x16` for TikTok, Reels, and Shorts, or `16x9` for YouTube long-form; mark the latest project's `format` in `meta.json` as the suggestion. `16x9` exists for every theme; read [style.md §10](references/style.md#10-formats). Carry the latest project's other style choices forward.
 2. **Get the script.** `SCRIPT.md` holds one sentence per plain line, exactly as spoken. `plan-beats.py` skips lines starting with `#`, `-`, `>`, or `|`, so a markdown table yields zero sentences. `SCRIPT.md` knows no TTS provider. Three optional marks, read by `scripts/scriptmd.py`, state intent and never reach alignment or captions: a leading `[tense]`, `[normal]`, or `[calm]` sets the delivery; a `[pause:0.6s]` line sets the silence after the sentence above it; and `[laugh]`, `[sigh]`, or `[clear-throat]` inside a sentence is a non-verbal cue. `scriptmd.py` also reads `[cười]`, `[thở dài]`, and `[hắng giọng]` as those three cues. Each provider's markup goes in its provider copy; see [voice-sources.md](references/voice-sources.md). `pronounce.json` beside `SCRIPT.md`, such as `{"MCP": "em xi pi"}`, respells whole words for `tts.py` only. Captions and alignment keep the `SCRIPT.md` text. Do not add a term to `pronounce.json` unless TTS mispronounces it in the generated audio or the author asks for it.
 
    The author may bring a script written anywhere, such as ChatGPT, in any shape: a scene table, labelled prose, or paragraphs. Normalize it into `SCRIPT.md` before step 3:
@@ -154,7 +152,7 @@ When a script arrives without audio, offer these three options in this order. If
 
 ## Stickman videos
 
-When the author asks for a stickman video, such as "video người que" or "stickman", suggest the `stickman` theme in step 1 and follow the order of work as for any theme. The theme draws a stick figure, a dog, and everyday props in code on a plain page, in 9:16 or 16:9. Read [stickman.md](references/themes/stickman.md) before composing scenes. If the author wants the scenes made by a video model instead, suggest the `clips` theme and write each prompt from a pack in [stickman-styles/](references/stickman-styles/). Read [clips.md](references/themes/clips.md) first. Ask the author before every call to a video generation tool, because it sends the prompt to an outside service.
+When the author asks for a stickman video, such as "video người que" or "stickman", suggest the `stickman` theme in step 1 and follow the order of work as for any theme. The theme draws a stick figure, a dog, and everyday props in code on a plain page, in 9:16 or 16:9. Read [stickman.md](references/themes/stickman.md) before composing scenes.
 
 Stickman videos made from AI-generated video clips are not supported yet. Tell the author so; do not route them elsewhere.
 
@@ -207,7 +205,7 @@ If an author requirement needs a change that scene-flow does not cover, make the
 - **Studio rewrites `index.html` on preview load.** Edit `parts/` and rebuild with `make.sh`. For a file the author edited in Studio, patch through `scripts/edit_helpers.py` (`replace_el`, `retop`, `sub`). Write patch scripts with the file-editing tool, never with shell heredocs or `python -c`.
 - **Keys and tokens never enter a project file, a video, or the chat output.**
 - **Bundled skills stay in the plugin.** Use the copies under `<plugin>/skills/`, such as `hyperframes`, `media-use`, and `real-sfx`, even if a global copy exists. Never run `hyperframes skills`, `skills update`, or `npx skills add`, and pass `--skip-skills` to `hyperframes init`. The plugin update installs newer skills.
-- **Cleanui, stickman, and clips have a swoosh only on hard cuts, promptcanvas only on whip and zoom moves, launch only on rise, push, pull, and whip seams and the end pull, and chatflow only on slide, rise, morph, push, whip, and wipe shots.** Their seams or shots are set per row in `cues.json` and the theme guides override the every-cut rule. Read [references/themes/cleanui.md](references/themes/cleanui.md), [references/themes/stickman.md](references/themes/stickman.md), [references/themes/clips.md](references/themes/clips.md), [references/themes/promptcanvas.md](references/themes/promptcanvas.md), [references/themes/launch.md](references/themes/launch.md), or [references/themes/chatflow.md](references/themes/chatflow.md) before writing a scene or choosing a sound. Macro3d has no swoosh; it plays its bundled boom before its big transitions, per [references/themes/macro3d.md](references/themes/macro3d.md).
+- **Cleanui and stickman have a swoosh only on hard cuts, promptcanvas only on whip and zoom moves, launch only on rise, push, pull, and whip seams and the end pull, and chatflow only on slide, rise, morph, push, whip, and wipe shots.** Their seams or shots are set per row in `cues.json` and the theme guides override the every-cut rule. Read [references/themes/cleanui.md](references/themes/cleanui.md), [references/themes/stickman.md](references/themes/stickman.md), [references/themes/promptcanvas.md](references/themes/promptcanvas.md), [references/themes/launch.md](references/themes/launch.md), or [references/themes/chatflow.md](references/themes/chatflow.md) before writing a scene or choosing a sound. Macro3d has no swoosh; it plays its bundled boom before its big transitions, per [references/themes/macro3d.md](references/themes/macro3d.md).
 
 ## Reading author feedback
 

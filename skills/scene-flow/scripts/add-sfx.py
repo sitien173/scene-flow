@@ -77,8 +77,8 @@ THUD = [] if THEME == "macro3d" else [(0.00, "thud", G_THUD)]   # macro3d opens 
 LEDGER = json.load(io.open("ledger.json", encoding="utf-8"))
 # A seam row may set "swoosh": false (cleanui: slides and fades get none, only hard cuts do); every other seam row gets one.
 SWOOSH = [(float(r["cut"]), "swoosh", G_SWOOSH) for r in LEDGER["seams"] if r.get("swoosh", True)]
-CLEANUI = THEME in ("cleanui", "stickman", "clips", "toon3d", "macro3d", "promptcanvas", "launch", "chatflow")
-# cleanui, stickman, clips and launch: build.py resolves each cues.json `sfx` beat into a ledger cue; toon3d: each vignettes.json
+CLEANUI = THEME in ("cleanui", "stickman", "toon3d", "macro3d", "promptcanvas", "launch", "chatflow")
+# cleanui, stickman and launch: build.py resolves each cues.json `sfx` beat into a ledger cue; toon3d: each vignettes.json
 # row's `sfx` beat (pops rationed) and a swoosh per hard cut; promptcanvas: each beat sound and a swoosh per whip
 # or zoom-through shot; launch: a swoosh per rise, push, pull or whip shot, and at the end pull; chatflow: a swoosh per
 # seam CHATFLOW_IN flags; macro3d: a boom per big move and each vignettes.json row's sfx beat. neon3d ignores ledger cues.

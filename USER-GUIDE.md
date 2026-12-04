@@ -110,7 +110,7 @@ Kịch bản:
 ```
 *(English gloss: Create a TikTok video about topic. Voice file: "recordings/voice.wav". 1. Include product logos. 2. Use visuals/recordings instead of text. 3. Use intro.mp4 for the opening. Script: one sentence per line.)*
 
-There is no default theme. Before creating each project, Claude asks which theme to use and suggests the previous project's theme. To answer up front, include `--theme neon3d`, `--theme toon3d`, `--theme macro3d`, `--theme cleanui`, `--theme stickman`, `--theme clips`, `--theme promptcanvas`, `--theme launch`, or `--theme chatflow` in your prompt.
+There is no default theme. Before creating each project, Claude asks which theme to use and suggests the previous project's theme. To answer up front, include `--theme neon3d`, `--theme toon3d`, `--theme macro3d`, `--theme cleanui`, `--theme stickman`, `--theme promptcanvas`, `--theme launch`, or `--theme chatflow` in your prompt.
 
 Claude also asks for the format: 9:16 for TikTok, Reels, and YouTube Shorts, or 16:9 for a regular YouTube video of 5 to 15 minutes or longer. 16:9 works with every theme. A 16:9 video gets plain subtitles at the bottom instead of word-by-word captions. Each project keeps one format.
 
@@ -123,8 +123,6 @@ The macro3d theme looks like a studio product film about hardware: polished chro
 The cleanui theme shows a light 2D stage for AI tools and apps. Rounded cards and icon tiles appear one by one, captions sit in the top band and light up word by word, and an original teal mascot appears in each chapter. The project has a `cues.json` file that sets the timing of each beat. See [the cleanui theme guide](skills/scene-flow/references/themes/cleanui.md).
 
 The stickman theme shows hand-drawn stick figures, a dog, and everyday objects on a plain page. Claude draws them in code, so there are no image files to supply. Like cleanui, the project has a `cues.json` file that sets the timing of each scene and beat. See [the stickman theme guide](skills/scene-flow/references/themes/stickman.md).
-
-The clips theme plays one AI-generated video clip per scene, with the captions, voice, and sound made by scene-flow. You make each clip in a video tool and save it to `assets/video/`. Claude writes the prompts from the stick-figure style packs and can call a connected video tool, but only after you confirm each call, because it sends the prompt to an outside service and may cost credits. See [the clips theme guide](skills/scene-flow/references/themes/clips.md).
 
 The promptcanvas theme shows one white canvas. Each request is typed into a prompt box, the result stands up behind it as a card, and a virtual camera flies along a teal line from one request to the next. It ends with an overview of every card and the brand mark. The project has a `cues.json` file that lists the camera shots and the timing of each beat. See [the promptcanvas theme guide](skills/scene-flow/references/themes/promptcanvas.md).
 

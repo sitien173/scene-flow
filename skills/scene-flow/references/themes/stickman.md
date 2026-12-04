@@ -202,4 +202,3 @@ The fixture hash is in `.github/workflows/ci.yml`. Then take snapshots as in [ve
 
 - Only the B5 explainer drawings are ported. Other upstream styles are not part of the theme.
 - The drawings use the kit's fixed colours, so a dark page needs new drawing colours in the kit.
-- For stickman videos made with a video model, use the [clips](clips.md) theme.

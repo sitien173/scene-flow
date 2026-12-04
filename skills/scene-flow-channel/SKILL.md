@@ -37,7 +37,6 @@ Do one step at a time and wait for the author's answer.
    | `macro3d` | hardware and how machines work, in clean studio 3D with chrome, glass, macro close-ups, and a magnifier callout |
    | `cleanui` | AI tools, apps, and software explained step by step on a light 2D UI |
    | `stickman` | everyday habits, life lessons, and simple explainers acted out by a stick figure on a plain page |
-   | `clips` | stories told with video clips from a video model or a camera, such as stickman clips |
    | `promptcanvas` | AI assistants and workflows shown as typed requests and result cards on one canvas the camera flies across |
    | `launch` | app and feature launches shown around one laptop screen, with an island tool panel and a grid recap |
    | `chatflow` | AI assistant and SaaS films on white: wired diagram cards, a chat app, check cards, a dashboard, and kinetic lines on a dark panel |
@@ -64,8 +63,8 @@ Do one step at a time and wait for the author's answer.
      usage line, or the parse error.
 
 6. **Hand over.** Tell the author how to make the first video and offer to run it now:
-   - macOS or Linux: `./new-video.sh [--format 16x9] <slug> "Tên video" <neon3d|toon3d|macro3d|cleanui|stickman|clips|promptcanvas|launch|chatflow> [voice file]`
-   - Windows: `powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|macro3d|cleanui|stickman|clips|promptcanvas|launch|chatflow> [voice file] [-Format 16x9]`
+   - macOS or Linux: `./new-video.sh [--format 16x9] <slug> "Tên video" <neon3d|toon3d|macro3d|cleanui|stickman|promptcanvas|launch|chatflow> [voice file]`
+   - Windows: `powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|macro3d|cleanui|stickman|promptcanvas|launch|chatflow> [voice file] [-Format 16x9]`
    Then open the agent in `videos/<yyyy-mm>-<slug>/` and continue with the `scene-flow` skill,
    starting from a topic or a script.
 

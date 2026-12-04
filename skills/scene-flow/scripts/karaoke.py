@@ -45,8 +45,8 @@ COMPOUNDS = [
 META = json.load(io.open("meta.json", encoding="utf-8"))
 THEME = META.get("theme", "neon3d")
 SUBTITLES = META.get("format", "9x16") == "16x9"
-if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, macro3d, cleanui, stickman, clips, promptcanvas, launch and chatflow are supported" % THEME)
+if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d", "clips"):
+    raise SystemExit("theme %s was removed; only neon3d, toon3d, macro3d, cleanui, stickman, promptcanvas, launch and chatflow are supported" % THEME)
 THEME_SETTINGS = {
     "neon3d": {
         "maxu": 5, "maxc": 22, "maxc_side": 22,
@@ -84,12 +84,6 @@ THEME_SETTINGS = {
         "maxu": 4, "maxc": 16, "maxc_side": 16,
         "lit_shadow": "LIT", "unlit_shadow": "LIT",
         "minu": 1, "hard": True, "plain": True,
-    },
-    # captions over footage: white words with neon3d's dark halo, the word being read lit in the accent colour
-    "clips": {
-        "maxu": 5, "maxc": 20, "maxc_side": 20,
-        "lit_shadow": "DHALO", "unlit_shadow": "DHALO",
-        "minu": 3,
     },
     # launch: the whole phrase sits in a pill under the screen; the word being read takes the blue keyword gradient
     # (theme.css .kb, so the lit fill is transparent) and returns to ink. The kit draws the pill's entry and exit.
