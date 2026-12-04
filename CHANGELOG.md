@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.12.0](https://github.com/sitien173/scene-flow/compare/v0.11.0...v0.12.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* new-project.py no longer accepts --theme clips. Projects with "theme": "clips" now stop with a removed-theme error in build.py and karaoke.py.
+
+### Features
+
+* remove clips theme ([#89](https://github.com/sitien173/scene-flow/issues/89)) ([7be7bfa](https://github.com/sitien173/scene-flow/commit/7be7bfa395dc17ab28be0a4e65fd87cca3aa3866))
+
 ## [0.11.0](https://github.com/sitien173/scene-flow/compare/v0.10.6...v0.11.0) (2026-12-02)
 
 
