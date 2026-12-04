@@ -37,7 +37,7 @@ Let the format from `# Cấu trúc` set the picture's backbone:
 
 ## Rules for 3D themes
 
-When the theme guide is a 3D theme, such as `neon3d`. `cleanui`, `stickman`, `clips`, `promptcanvas`, `launch`, and `chatflow` follow their own guides:
+When the theme guide is a 3D theme, such as `neon3d`. `cleanui`, `stickman`, `promptcanvas`, `launch`, and `chatflow` follow their own guides:
 
 - Build pictures from procedural elements that render the same on every frame: `InstancedMesh` grids, honeycombs, and crowds; particle systems; energy paths; hologram maps; shader effects such as selective bloom, Fresnel, glitch, shockwave, and pixel dissolve; HTML and CSS chat bubbles pinned to 3D positions. Use only what the theme guide supports, and no unseeded randomness.
 - Avoid realistic people and hands. If a scene truly needs one, label it `[HYBRID - AI VIDEO]` and offer a minimal geometric alternative.
@@ -48,13 +48,6 @@ When the theme guide is a 3D theme, such as `neon3d`. `cleanui`, `stickman`, `cl
 
 - Build every picture from the kit drawings in the theme guide's drawing table. Name the drawing, its `data-opts`, and its place in `Hình ảnh & Camera`. Never plan a drawing the kit does not have; list it as a kit gap in the build notes instead.
 - A pose change is a swap between two slots on a beat. Motion is GSAP on the slot: pop, show, bump, or an `x`, `y`, `rotation`, or `scale` tween. Name the motion in place of a camera move.
-- Use the seam kinds from the theme guide for scene cuts.
-
-## Rules for the clips theme
-
-- Every scene is one generated video clip. Write its prompt from one pack in `references/stickman-styles/`, or from another style the author names. Keep the pack's fixed blocks word for word and change only the scene and action.
-- Put the camera move inside the prompt. Ask for no speech, music, or on-screen text, because voice, sound, and captions come from the pipeline.
-- Plan each scene at 8 seconds or less, because video tools often cannot set the length.
 - Use the seam kinds from the theme guide for scene cuts.
 
 ## Rules for other themes
@@ -74,6 +67,6 @@ Write `STORYBOARD.md` in the project folder when the prompt gives one; otherwise
 
    `Lời thoại` quotes the sentences without tone marks. Put caption keywords in `Text / UI Overlay`. Name the picture source in `Hình ảnh & Camera` when it is not procedural.
 3. **Audio queries.** One or two background-music searches in English, with mood, genre, estimated BPM, and where the drop and the silence fall. Then one bullet per sound effect: `[time] Vietnamese description -> English query or prompt (suggested length)`, ready for `media-use` or `synth-sfx.py`. No sound file ships with the skill except the macro3d bed and boom: pick one bed and one file per cue through `media-use` with Openverse or through `real-sfx`, save them as `assets/audio/bed.mp3` and `assets/audio/sfx-<cue>.mp3`, and record each license in `.media/audio/sfx/CREDITS.md`.
-4. **Build notes.** Two or three concrete notes on transitions or the loop, caption colors, and shader or camera details to watch. Then, on 3D themes, the model list: each model's kebab-case name, `library` or `new`, its brief, and the scenes that use it, for `model-builder`. On stickman, the drawing list and any kit gaps. On clips, one prompt per scene, the style pack used, and the clip file name `assets/video/<scene>.mp4`. Then the media checklist: every logo, URL to capture, and recording the author must supply. Then suggested values for `STEPS` in `build.py`, and the scene grouping for `SCENES` in `plan-beats.py`.
+4. **Build notes.** Two or three concrete notes on transitions or the loop, caption colors, and shader or camera details to watch. Then, on 3D themes, the model list: each model's kebab-case name, `library` or `new`, its brief, and the scenes that use it, for `model-builder`. On stickman, the drawing list and any kit gaps. Then the media checklist: every logo, URL to capture, and recording the author must supply. Then suggested values for `STEPS` in `build.py`, and the scene grouping for `SCENES` in `plan-beats.py`.
 
 Write in Vietnamese unless the prompt asks otherwise.

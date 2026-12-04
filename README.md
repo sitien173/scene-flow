@@ -38,7 +38,7 @@ scene-flow không kèm sẵn file âm thanh nào, trừ nhạc nền và tiếng
 
 Cách đặt hiệu ứng mặc định:
 
-- **Hiệu ứng:** tiếng "whoosh" ở mỗi lần chuyển cảnh, một tiếng "thud" mở đầu video, tiếng "pop" khi biểu tượng quan trọng hiện ra, tiếng click cho con số quan trọng. `cleanui`, `stickman` và `clips` chỉ có "whoosh" ở cắt cảnh dứt khoát và ở đầu mỗi chương. `promptcanvas` chỉ có "whoosh" ở cú lia nhanh và cú zoom xuyên. `launch` chỉ có "whoosh" ở các cú chuyển máy quay nhanh và cú lùi máy cuối video. `chatflow` chỉ có "whoosh" ở các cú chuyển cảnh nhanh: trượt, nâng, biến hình, đẩy, lia và màn tối quét vào. `macro3d` không có "whoosh", chỉ có tiếng boom trầm ngay trước các cú chuyển lớn.
+- **Hiệu ứng:** tiếng "whoosh" ở mỗi lần chuyển cảnh, một tiếng "thud" mở đầu video, tiếng "pop" khi biểu tượng quan trọng hiện ra, tiếng click cho con số quan trọng. `cleanui` và `stickman` chỉ có "whoosh" ở cắt cảnh dứt khoát và ở đầu mỗi chương. `promptcanvas` chỉ có "whoosh" ở cú lia nhanh và cú zoom xuyên. `launch` chỉ có "whoosh" ở các cú chuyển máy quay nhanh và cú lùi máy cuối video. `chatflow` chỉ có "whoosh" ở các cú chuyển cảnh nhanh: trượt, nâng, biến hình, đẩy, lia và màn tối quét vào. `macro3d` không có "whoosh", chỉ có tiếng boom trầm ngay trước các cú chuyển lớn.
 
 ### 4. Phong cách hình ảnh
 
@@ -51,7 +51,6 @@ Claude hỏi bạn chọn phong cách cho mỗi video. Một kênh nên giữ m�
 | `macro3d` | Phim 3D phong cách studio: kim loại bóng, kính và ánh sáng hắt, máy quay đẩy sát vào bề mặt rồi lùi ra, thẻ tiêu đề, kính lúp hiện con số nhỏ, phụ đề chữ trắng trên hộp tối. Có sẵn nhạc nền và tiếng boom | Phần cứng, linh kiện, cách máy móc vận hành |
 | `cleanui` | Nền sáng 2D, thẻ và ô biểu tượng bo góc, chữ phụ đề tô sáng từng từ, nhân vật mascot gốc. Hiển thị các bước dùng công cụ AI và phần mềm | Công cụ AI, ứng dụng, phần mềm, hướng dẫn từng bước |
 | `stickman` | Người que, chú chó và đồ vật quen thuộc vẽ tay trên nền giấy trơn, tất cả vẽ bằng code | Câu chuyện, bài học cuộc sống, giải thích nhẹ nhàng |
-| `clips` | Mỗi cảnh là một clip video do AI tạo, phụ đề và âm thanh do scene-flow lo. Có sẵn bộ prompt cho phong cách người que | Câu chuyện cần chuyển động thật hoặc nét hoạt hình |
 | `promptcanvas` | Một mặt phẳng trắng, máy quay ảo bay giữa các khung gõ yêu cầu và thẻ kết quả nối bằng đường xanh ngọc, kết bằng toàn cảnh và dấu thương hiệu | Giới thiệu trợ lý AI, quy trình làm việc từ yêu cầu đến kết quả |
 | `launch` | Video ra mắt sản phẩm quanh một màn hình laptop sáng: viên đảo đen mở ra bảng công cụ, mỗi công cụ một màn hình rồi thu vào góc, tổng kết dạng lưới, kết bằng laptop và thương hiệu | Giới thiệu ứng dụng, ra mắt tính năng |
 | `chatflow` | Video giới thiệu trợ lý AI trên nền trắng: thẻ sơ đồ nối dây, ứng dụng chat gõ chữ và trả lời, thẻ kiểm tra, bảng tổng hợp, câu chữ động trên nền tối và thẻ kết thúc tối với viên thương hiệu viền sáng | Giới thiệu trợ lý AI, ứng dụng SaaS, quy trình tự động |
@@ -156,13 +155,13 @@ Nếu bạn chưa có ý tưởng, Claude hỏi bạn thích chủ đề gì, mu
 Tạo video mới cho kênh:
 
 ```bash
-./new-video.sh <slug> "Tên video" <neon3d|toon3d|macro3d|cleanui|stickman|clips|promptcanvas|launch|chatflow> [file giọng đọc]
+./new-video.sh <slug> "Tên video" <neon3d|toon3d|macro3d|cleanui|stickman|promptcanvas|launch|chatflow> [file giọng đọc]
 ```
 
 Trên Windows:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|macro3d|cleanui|stickman|clips|promptcanvas|launch|chatflow> [file giọng đọc]
+powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|macro3d|cleanui|stickman|promptcanvas|launch|chatflow> [file giọng đọc]
 ```
 
 Ghi vào `AGENTS.md` những điều áp dụng cho mọi video của kênh, ví dụ màu thương hiệu, cách xưng hô, câu kết cố định, hoặc "tối đa 5 hashtag, luôn có #xuhuong". Mỗi lần làm video, mở Claude Code trong thư mục của video đó, không mở ở thư mục kênh. Nếu dùng Git, bỏ qua `publish/` và các thư mục `renders/`, `snapshots/`, `assets/audio/src/` của từng video vì chúng nặng.
@@ -228,7 +227,7 @@ Tự thêm `VIBI_API_KEY=<key>` hoặc `ELEVENLABS_API_KEY=<key>` vào `~/.confi
 Tạo video từ kịch bản này. Phải có logo của các công cụ được nhắc tới. Hạn chế chữ trên hình.
 ```
 
-Claude hỏi bạn chọn `neon3d`, `toon3d`, `cleanui`, `stickman` hay `clips`, căn hình theo giọng đọc, rồi gửi link xem thử. Nhắc tên phong cách ngay trong prompt nếu bạn đã biết mình muốn gì.
+Claude hỏi bạn chọn `neon3d`, `toon3d`, `cleanui` hay `stickman`, căn hình theo giọng đọc, rồi gửi link xem thử. Nhắc tên phong cách ngay trong prompt nếu bạn đã biết mình muốn gì.
 
 Phong cách chỉ quyết định màu, ánh sáng, góc máy và chuyển động. Nhân vật và vật thể 3D đến từ kịch bản: Claude dựng mới theo đúng phong cách, rồi hỏi "Lưu vào thư viện kênh?". Nếu bạn đồng ý, model được lưu vào `library/<phong cách>/` của kênh, và các video sau của kênh dùng lại thay vì dựng lại.
 

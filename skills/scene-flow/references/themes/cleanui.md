@@ -90,8 +90,7 @@ untimed scene, because a video must not sit inside a timed element. `build.py` f
 </div>
 ```
 
-Use landscape footage. The card is cover-fit, so a vertical clip loses its top and bottom; a vertical clip that
-must play whole belongs in the clips theme. The video plays muted; the voiceover stays the only voice track.
+Use landscape footage. The card is cover-fit, so a vertical clip loses its top and bottom. The video plays muted; the voiceover stays the only voice track.
 
 `build.py` errors: `invalid media`, `missing media`, `media hash mismatch`, `media too short`, and
 `missing media slot` when `scenes.part` lacks exactly one `@@media:<id>@@` for the scene.

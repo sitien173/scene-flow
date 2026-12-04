@@ -101,15 +101,6 @@ jobs:
           echo "$got"
           test "$got" = b68bbf7de19403660e60b4a3832f6e0aaf75c428d145f8771d65c909b6decb01
 
-      - name: Clips build checks
-        run: python3 tests/clips-build-test.py
-
-      - name: Clips fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-clips" --theme clips | tail -1)"
-          echo "$got"
-          test "$got" = ebe54ee179d9082e237d94672ff47d26994f5ceabbb2a2e9c240545546fd51a2
-
       - name: Toon3d build checks
         run: python3 tests/toon3d-build-test.py
 

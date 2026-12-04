@@ -80,7 +80,6 @@ python3 tests/neon3d-build-test.py
 node tests/glb-test.mjs
 python3 tests/cleanui-build-test.py
 python3 tests/stickman-build-test.py
-python3 tests/clips-build-test.py
 python3 tests/toon3d-build-test.py
 python3 tests/macro3d-build-test.py
 python3 tests/promptcanvas-build-test.py

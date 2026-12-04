@@ -6,10 +6,10 @@ and write project files in the working directory (`SCRIPT.md`, `beats.json`, `as
 
 ## Themes and project branding
 
-`new-project.py` requires `--theme neon3d|toon3d|macro3d|cleanui|stickman|clips|promptcanvas|launch|chatflow`; there is no default theme. It copies the selected theme into
+`new-project.py` requires `--theme neon3d|toon3d|macro3d|cleanui|stickman|promptcanvas|launch|chatflow`; there is no default theme. It copies the selected theme into
 the project's `parts/`, records the theme in `meta.json`, and copies that theme's assets. An older project without a
 `theme` value builds as neon3d. A project that names a removed theme stops with
-`theme <name> was removed; only neon3d, toon3d, macro3d, cleanui, stickman, clips, promptcanvas, launch and chatflow are supported`. In `build.py`, `BRAND_NAME` defaults to `Soi Repo`
+`theme <name> was removed; only neon3d, toon3d, macro3d, cleanui, stickman, promptcanvas, launch and chatflow are supported`. In `build.py`, `BRAND_NAME` defaults to `Soi Repo`
 and `BRAND_LOGO` is empty, so the end card shows no logo.
 `SLOGAN` starts as `Slogan của bạn`. On every build, the nearest `brand/brand.json` above the project, the channel's brand file,
 overrides all three; `build.py` prints the values it used.
@@ -32,7 +32,7 @@ npm run check
 
 | script | generic? | edit per project |
 |---|---|---|
-| `new-project.py` | **yes** | — run from the skill: shared template + selected theme + scripts + assets into a new folder; `--theme neon3d|toon3d|macro3d|cleanui|stickman|clips|promptcanvas|launch|chatflow` (required); `--format 9x16|16x9`, default 9x16, 16x9 for every theme |
+| `new-project.py` | **yes** | — run from the skill: shared template + selected theme + scripts + assets into a new folder; `--theme neon3d|toon3d|macro3d|cleanui|stickman|promptcanvas|launch|chatflow` (required); `--format 9x16|16x9`, default 9x16, 16x9 for every theme |
 | `prep-voice.py` | **yes** | `--tempo` only when the author chooses a faster read |
 | `tts.py` | **yes** | — Vietnamese voice from SCRIPT.md via VieNeu-TTS on Colab, or on this machine with `--provider local`: default voice Hải Đăng, `--voice <preset>`, `--ref <clip.wav>`, `--list`; or via Vibi with `--provider vibi` (`VIBI_API_KEY` from `.env`, `--voice <ElevenLabs id>`, `--lang`, `--model`); or via the ElevenLabs API with `--provider elevenlabs` (`ELEVENLABS_API_KEY` from `.env`, same options plus `--list`); sends the provider copy `voice/elevenlabs.md` or `voice/vieneu.md` when it exists, checked word by word against SCRIPT.md, else plain sentences; applies `[pause]` lines; levels it with prep-voice.py |
 | `asr.py` | mostly | `language="vi"`; model as argv (`small`, `medium`) via OpenAI Whisper on Colab, or whisper.cpp on this machine with `--local` through `hyperframes transcribe` |
@@ -49,7 +49,7 @@ npm run check
 | `make-media.py` | engine yes | the `CLIPS` and `CROPS` lists (segments, crops, blur boxes) |
 | `cdp.mjs` | **yes** | — `shot <url> <out.png> [--w --h --dpr --wait --js --clip --pad]`, `eval <url> <out.txt> --expr`, `page <url> <out.webp> --targets "name=selector,..." [--json --max-h --wait]` |
 | `look.py` | **yes** | — loads and checks `look.json` for `build.py` and `karaoke.py`; colors are `#RRGGBB` or another role name |
-| `build.py` | mostly | `SC` (cuts), `STEPS`, `BRAND_NAME`, `BRAND_LOGO`, `SLOGAN`, `PARTS`; for clips it checks each scene's clip file, sha256, and length, and renders the `callouts` in `cues.json` |
+| `build.py` | mostly | `SC` (cuts), `STEPS`, `BRAND_NAME`, `BRAND_LOGO`, `SLOGAN`, `PARTS` |
 | `karaoke.py` | mostly | `SIDES`, `DARK`, `SKIP`; add `COMPOUNDS` for new two-syllable words |
 | `add-sfx.py` | mostly | `RISER`, `LASER`, `CLICK`, `POP`, `EXTRA`, `BED`. Duration, voice end and swooshes are read from the files. Every laser, ledger cues included, is led by 0.05 s. Warns on pops closer than 3 s or within 0.5 s of a swoosh, except the end-card pop |
 | `lint.py` | **yes** | — run last by `make.sh`; fails on a `bounce` or `elastic` ease, a duplicate id, or a `<use>` with no target id; warns on raw hex colors in `parts/scenes.part` and `parts/timeline.js` and on a `font-size` under 40px in `parts/scenes.part`. `npm run check` covers safe zones, overlap, overflow, and rendered text size |
