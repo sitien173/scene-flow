@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/sitien173/scene-flow/compare/v0.12.0...v0.12.1) (2026-12-07)
+
+
+### Features
+
+* add papercraft theme ([#91](https://github.com/sitien173/scene-flow/issues/91)) ([036e57c](https://github.com/sitien173/scene-flow/commit/036e57c2cc854dc5101e6349aecde06d541231a5))
+
 ## [0.12.0](https://github.com/sitien173/scene-flow/compare/v0.11.0...v0.12.0) (2026-12-04)
 
 
