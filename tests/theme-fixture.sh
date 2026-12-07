@@ -24,6 +24,7 @@ if [[ "$THEME" == "cleanui" ]]; then VOICE_SECONDS=36.50; fi  # the cleanui samp
 if [[ "$THEME" == "stickman" ]]; then VOICE_SECONDS=22.50; fi  # the stickman sample SCRIPT.md has 54 words, the last ends at 21.8 s
 if [[ "$THEME" == "toon3d" ]]; then VOICE_SECONDS=42.80; fi  # the toon3d sample SCRIPT.md has 105 words, the last ends at 42.2 s
 if [[ "$THEME" == "macro3d" ]]; then VOICE_SECONDS=38.80; fi  # the macro3d sample SCRIPT.md has 95 words, the last ends at 38.2 s
+if [[ "$THEME" == "papercraft" ]]; then VOICE_SECONDS=26.80; fi  # the papercraft sample SCRIPT.md has 65 words, the last ends at 26.2 s
 if [[ "$THEME" == "promptcanvas" ]]; then VOICE_SECONDS=45.60; fi  # the promptcanvas sample SCRIPT.md has 112 words, the last ends at 45.0 s
 if [[ "$THEME" == "launch" ]]; then VOICE_SECONDS=36.50; fi  # the launch sample SCRIPT.md has 89 words, the last ends at 35.8 s
 if [[ "$THEME" == "chatflow" ]]; then VOICE_SECONDS=35.70; fi  # the chatflow sample SCRIPT.md has 87 words, the last ends at 35.0 s

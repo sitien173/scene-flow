@@ -3,7 +3,7 @@
 #
 # A colour is #RRGGBB, or the name of a palette role. A palette role may name another role only when that
 # role holds #RRGGBB itself (one step, no chains). build.py writes the roles as CSS variables, karaoke.py reads
-# the caption colours, and the neon3d, toon3d and macro3d kits read the same values in the page through window.SF_LOOK.
+# the caption colours, and the neon3d, toon3d, macro3d and papercraft kits read the same values in the page through window.SF_LOOK.
 import io
 import json
 import re
@@ -31,6 +31,15 @@ SPEC = {
                                   "counter", "leader", "ink"), "color"),
         "background": dict.fromkeys(("top", "bottom", "floor", "macro", "space", "dark-top", "dark-bottom"), "color"),
         "caption": {"text": "color"},
+    },
+    # papercraft: ground and stock are the page and the card stock, leak the colour shadows let through (never grey);
+    # the other palette roles print the sample valley. background holds the light; caption the paper strip.
+    "papercraft": {
+        "palette": dict.fromkeys(("ground", "stock", "leak", "ink", "accent", "grass", "hill", "hill-far", "leaf",
+                                  "leaf-accent", "trunk", "rock", "snow", "water", "water-deep", "cloud", "cloud-dark",
+                                  "sun", "sun-ray", "roof", "wall", "rain"), "color"),
+        "background": dict.fromkeys(("key", "fill", "sky", "haze"), "color"),
+        "caption": dict.fromkeys(("lit", "unlit", "strip", "edge"), "color"),
     },
     "cleanui": {
         "palette": dict.fromkeys(("paper", "surface", "ink", "on-ink", "on-accent", "unread", "accent", "mascot", "face",

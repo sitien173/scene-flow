@@ -1,0 +1,32 @@
+      :root {
+        --font:"Be Vietnam Pro","Segoe UI",sans-serif;
+      }
+      html, body { width:1080px; height:1920px; margin:0; padding:0; overflow:hidden; background:var(--ground); }
+      body { color:var(--ink); font-family:var(--font); -webkit-font-smoothing:antialiased; }
+      #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--ground); }
+
+      .scene { position:absolute; inset:0; z-index:1; }
+      .wrap { position:absolute; inset:0; will-change:transform, opacity; }
+      #papercraft-canvas { position:absolute; inset:0; display:block; width:1080px; height:1920px; }
+      #w-ec { background:var(--ground); }
+
+      .watermark { position:absolute; z-index:12; display:flex; align-items:center; gap:12px; color:var(--ink);
+                   font-size:24px; font-weight:700; letter-spacing:0.01em; opacity:0.6; }
+      .watermark img { display:block; width:44px; height:44px; object-fit:contain; }
+      #watermark-top { top:312px; left:42px; }
+      #watermark-bottom { right:42px; bottom:48px; }
+
+      /* captions on a cream paper strip: a thin dark cut edge, a pale lip on the lit top edge, a short soft warm shadow
+         below and to the right, a hand-placed tilt. Unread words are a muted ink, spoken words turn ink and stay ink. */
+      #kara { position:absolute; z-index:21; inset:0; pointer-events:none; }
+      .kc { position:absolute; left:192px; right:192px; top:300px; height:124px; text-align:center; }
+      .kin { display:inline-block; box-sizing:border-box; max-width:100%; padding:6px 30px 10px; color:var(--caption-unlit);
+             background:var(--caption-strip); border:3px solid var(--caption-edge); border-radius:7px 11px 8px 12px / 11px 7px 12px 8px;
+             box-shadow:inset 0 2px 0 rgba(255,251,240,0.9), 6px 10px 14px rgba(110,64,24,0.32);
+             font-size:60px; font-weight:800; line-height:100px; white-space:nowrap; transform:rotate(-0.6deg); opacity:0; }
+      .kw { position:relative; display:inline-block; padding:0 3px; }
+      .kb { position:relative; color:var(--caption-unlit); }
+
+      #ec-logo { position:absolute; top:548px; left:420px; display:block; width:240px; height:240px; object-fit:contain; }
+      #ec-brand { position:absolute; top:850px; left:72px; width:936px; color:var(--ink); font-size:72px; font-weight:800; line-height:1.15; text-align:center; }
+      #ec-slogan { position:absolute; top:960px; left:84px; width:912px; color:var(--ink); opacity:0.75; font-size:44px; font-weight:600; line-height:1.4; text-align:center; }

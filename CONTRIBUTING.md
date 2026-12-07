@@ -34,6 +34,7 @@ python3 tests/cleanui-build-test.py
 python3 tests/stickman-build-test.py
 python3 tests/toon3d-build-test.py
 python3 tests/macro3d-build-test.py
+python3 tests/papercraft-build-test.py
 python3 tests/promptcanvas-build-test.py
 python3 tests/launch-build-test.py
 python3 tests/chatflow-build-test.py
@@ -46,6 +47,8 @@ The last command must print `a19efe35c663982de3bf18e9557bf5f97d37341c9c8fb0e97ae
 The toon3d fixture, `bash tests/theme-fixture.sh /tmp/sf-check-toon3d --theme toon3d | tail -1`, must print `de8050a5256a66fdfb17482ede6fbea42e8c978e0dbd5150eda6d9b45790470c`.
 
 The macro3d fixture, `bash tests/theme-fixture.sh /tmp/sf-check-macro3d --theme macro3d | tail -1`, must print `32a7c4a1c2d24ef35d90ece6953da2590c865a157e72f1950dba36fad9df4a2f`.
+
+The papercraft fixture, `bash tests/theme-fixture.sh /tmp/sf-check-papercraft --theme papercraft | tail -1`, must print `5375c73c60bb431cc10548312a3d1152320a3ffcc82c64f187251511e5423982`.
 
 The promptcanvas fixture, `bash tests/theme-fixture.sh /tmp/sf-check-promptcanvas --theme promptcanvas | tail -1`, must print `d04b1752f7dbc45acc1f73a89f73ab5d98492d52c400a966784128cd31fb6193`.
 
