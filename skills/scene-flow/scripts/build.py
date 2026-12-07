@@ -23,15 +23,16 @@ import look
 META = json.load(io.open("meta.json", encoding="utf-8"))
 THEME = META.get("theme", "neon3d")
 if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d", "clips"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, macro3d, cleanui, stickman, promptcanvas, launch and chatflow are supported" % THEME)
-if THEME not in ("neon3d", "toon3d", "macro3d", "cleanui", "stickman", "promptcanvas", "launch", "chatflow"):
+    raise SystemExit("theme %s was removed; only neon3d, toon3d, macro3d, papercraft, cleanui, stickman, promptcanvas, launch and chatflow are supported" % THEME)
+if THEME not in ("neon3d", "toon3d", "macro3d", "papercraft", "cleanui", "stickman", "promptcanvas", "launch", "chatflow"):
     raise SystemExit("unknown theme: " + THEME)
 CUED = THEME in ("cleanui", "stickman", "promptcanvas", "launch", "chatflow")   # themes whose scenes, beats and sounds come from cues.json
 PC = THEME == "promptcanvas"   # its cues.json scenes are camera shots on one canvas, not HyperFrames scenes
 LAUNCH = THEME == "launch"   # its cues.json scenes are shots of one product screen, drawn by assets/launch/kit
 CHATFLOW = THEME == "chatflow"   # its cues.json scenes are shots of an app film on one canvas, drawn by assets/chatflow/kit
-VIGNETTED = THEME in ("neon3d", "toon3d", "macro3d")          # 3D themes whose vignettes come from vignettes.json
+VIGNETTED = THEME in ("neon3d", "toon3d", "macro3d", "papercraft")   # 3D themes whose vignettes come from vignettes.json
 MACRO = THEME == "macro3d"   # toon3d's vignette rules with the macro3d transitions (assets/macro3d/kit/seams.js)
+PAPER = THEME == "papercraft"   # toon3d's vignette rules with hinge transitions (assets/papercraft/kit/index.js windows)
 LOOK = look.load(THEME)   # colours and background from look.json (scripts/look.py)
 FORMATS = {"9x16": (1080, 1920), "16x9": (1920, 1080)}   # meta.json "format" -> frame width, height in px
 FORMAT = META.get("format", "9x16")
@@ -166,6 +167,14 @@ MACRO_FLASHES = ("zoom", "blowout")   # a near-white full frame: at most 3 withi
 MACRO_SOUNDS = ("boom", "pop", "click")
 BOOM_LEAD = 0.25   # the reference's booms land 0.17 to 0.43 s before the motion they mark
 BOOM_GAP = 3.0     # seconds between two booms; the reference spaces them 4.5 to 9 s apart
+# papercraft: kind -> (default dur, min, max) in seconds. A rise is upright after PAPER_UPRIGHT s and still after about
+# 1.05 s; a fold lies flat after PAPER_LAND s (FlapSpring in assets/papercraft/kit/paper-motion.js, measured), so a fold
+# needs the old pieces flat before the new ones rise.
+PAPER_KINDS = {"cut": (0.0, 0.0, 0.0), "open": (1.6, 1.0, 3.0), "glide": (1.2, 0.6, 2.5), "fold": (1.4, 1.0, 2.0)}
+PAPER_SOUNDS = ("flap", "slap", "rustle")
+PAPER_GAP = 0.5        # seconds between two paper sounds (papercraft SKILL.md law 11: sparse, one per gesture)
+PAPER_LAND = 0.68      # kit index.js LAND
+PAPER_UPRIGHT = 0.23   # a rising card snaps upright this long after it starts (FlapSpring)
 
 
 def vignette_error(problem, detail):
@@ -270,6 +279,23 @@ def macro_transition(vid, k, tr):
     return dict(tr, dur=float(tr.get("dur", default)))
 
 
+def paper_transition(vid, k, tr):
+    """papercraft in: open (first vignette only) | glide | fold | cut, each with an optional dur; returns it with dur filled in."""
+    if not isinstance(tr, dict) or tr.get("kind") not in PAPER_KINDS:
+        vignette_error("invalid transition", "%r in.kind must be one of %s" % (vid, ", ".join(PAPER_KINDS)))
+    kind = tr["kind"]
+    extra = sorted(set(tr) - ({"kind"} if kind == "cut" else {"kind", "dur"}))
+    if extra:
+        vignette_error("invalid transition", "%r in.%s has unknown fields %s" % (vid, kind, ", ".join(extra)))
+    if (kind == "open") != (k == 0):
+        vignette_error("invalid transition", "%r: the first vignette, and only the first, opens with {\"kind\": \"open\"}" % vid)
+    default, lo, hi = PAPER_KINDS[kind]
+    if kind != "cut" and "dur" in tr and (isinstance(tr["dur"], bool) or not isinstance(tr["dur"], (int, float))
+                                          or not lo <= tr["dur"] <= hi):
+        vignette_error("invalid transition", "%r in.dur must be between %.2f and %.2f seconds" % (vid, lo, hi))
+    return dict(tr, dur=float(tr.get("dur", default)), auto="dur" not in tr)
+
+
 def resolve_vignettes():
     try:
         data = json.load(io.open("vignettes.json", encoding="utf-8"))
@@ -304,10 +330,10 @@ def resolve_vignettes():
             if not isinstance(a, dict) or isinstance(a.get("sentence"), bool) or not isinstance(a.get("sentence"), int) \
                     or a["sentence"] < 1 or not isinstance(a.get("word"), str) or not a["word"].strip():
                 vignette_error("invalid anchor", "%r %s needs a positive sentence and a word" % (vid, what))
-        tr = v.get("in", {"kind": "open"} if MACRO and not k else {"kind": "cut"})
-        if THEME in ("toon3d", "macro3d"):
-            v["in"] = macro_transition(vid, k, tr) if MACRO else toon_transition(vid, k, tr)
-            sounds = MACRO_SOUNDS if MACRO else CLEANUI_SOUNDS
+        tr = v.get("in", {"kind": "open"} if (MACRO or PAPER) and not k else {"kind": "cut"})
+        if THEME in ("toon3d", "macro3d", "papercraft"):
+            v["in"] = paper_transition(vid, k, tr) if PAPER else macro_transition(vid, k, tr) if MACRO else toon_transition(vid, k, tr)
+            sounds = PAPER_SOUNDS if PAPER else MACRO_SOUNDS if MACRO else CLEANUI_SOUNDS
             sfx = v.get("sfx", [])
             if not isinstance(sfx, list) or any(not isinstance(s, dict) or s.get("beat") not in beats
                                                 or s.get("sound") not in sounds for s in sfx):
@@ -394,6 +420,33 @@ def macro_cues(rows, ec):
     return sorted(cues, key=lambda c: (c["t"], c["sound"]))
 
 
+def paper_cues(rows, ec):
+    """papercraft ledger cues for add-sfx.py: a flap when the first piece of an open snaps upright, a slap when a fold's
+    first piece lands and a flap when its new pieces snap upright, then each row's sfx beat. Paper sounds keep PAPER_GAP
+    apart: two author rows closer than that stop the build, an automatic cue closer than that to any other is dropped."""
+    auto = []
+    for v in rows:
+        kind, d = v["in"]["kind"], v["in"]["dur"]
+        if kind == "open":
+            auto.append((v["t"] + 0.1 + PAPER_UPRIGHT, "flap"))
+        elif kind == "fold":
+            auto += [(v["t"] + PAPER_LAND - 0.08, "slap"), (v["t"] + 0.2 * d + PAPER_LAND + PAPER_UPRIGHT, "flap")]
+    rows_sfx = sorted((v["beats"][s["beat"]], s["sound"], v["id"]) for v in rows for s in v.get("sfx", []))
+    for (a, _, va), (b, _, vb) in zip(rows_sfx, rows_sfx[1:]):
+        if b - a < PAPER_GAP:
+            vignette_error("sfx too close", "%r at %.2f and %r at %.2f are %.2f s apart; paper sounds need %.1f s"
+                           % (va, a, vb, b, b - a, PAPER_GAP))
+    cues = [{"t": round(t, 3), "sound": s} for t, s, _ in rows_sfx]
+    for t, sound in sorted(auto):
+        t = round(t, 3)
+        near = [c for c in cues if abs(c["t"] - t) < PAPER_GAP] + ([{"t": ec}] if abs(ec - t) < PAPER_GAP else [])
+        if near:
+            print("  sfx: %s at %.2f dropped, within %.1f s of the sound at %.2f" % (sound, t, PAPER_GAP, near[0]["t"]))
+            continue
+        cues.append({"t": t, "sound": sound})
+    return sorted(cues, key=lambda c: (c["t"], c["sound"]))
+
+
 def check_vignettes(rows, ec):
     quiet = None
     flashes = []
@@ -401,7 +454,10 @@ def check_vignettes(rows, ec):
         v["end"] = rows[k + 1]["t"] if k + 1 < len(rows) else ec
         if THEME == "toon3d" and v["in"].get("open") and v["in"]["dur"] == TOON_OPEN[0]:  # the default crane shortens to fit a short first sentence
             v["in"]["dur"] = max(TOON_OPEN[1], min(TOON_OPEN[0], int((v["end"] - v["t"]) * 60) / 100.0))
-        if THEME in ("toon3d", "macro3d") and v["in"]["kind"] != "cut" and v["in"]["dur"] > (v["end"] - v["t"]) * 0.6:
+        if PAPER and v["in"].pop("auto") and v["in"]["kind"] != "cut":   # a default dur shortens to fit a short vignette
+            lo = PAPER_KINDS[v["in"]["kind"]][1]
+            v["in"]["dur"] = max(lo, min(v["in"]["dur"], int((v["end"] - v["t"]) * 60) / 100.0))
+        if THEME in ("toon3d", "macro3d", "papercraft") and v["in"]["kind"] != "cut" and v["in"]["dur"] > (v["end"] - v["t"]) * 0.6:
             vignette_error("transition too long", "%r %s of %.2fs exceeds 60%% of the vignette (%.2fs)"
                            % (v["id"], v["in"]["kind"], v["in"]["dur"], v["end"] - v["t"]))
         for name, t in v["beats"].items():
@@ -412,8 +468,8 @@ def check_vignettes(rows, ec):
             continue
         prev = rows[k - 1]
         kind = v["in"]["kind"]
-        if THEME == "toon3d" and kind != "cut":
-            continue   # move and light play inside the incoming vignette and need no portal or silence
+        if THEME in ("toon3d", "papercraft") and kind != "cut":
+            continue   # these transitions play inside the incoming vignette and need no portal or silence
         if MACRO and kind != "cut":
             if kind in MACRO_FLASHES:
                 flashes.append((v["t"], v["id"]))
@@ -448,7 +504,7 @@ VIGNETTES = resolve_vignettes() if VIGNETTED else None
 if VIGNETTED:
     spoken_end = max((x["e"] for x in syl), default=VO - 0.30)
     ec = round(max(VIGNETTES[-1]["t"] + 2.50, spoken_end + 0.30), 2)   # the end card waits for the last spoken syllable
-    SC = [({"toon3d": "toon", "macro3d": "macro"}.get(THEME, SC[0][0]), 0.00), ("ec", ec)]
+    SC = [({"toon3d": "toon", "macro3d": "macro", "papercraft": "paper"}.get(THEME, SC[0][0]), 0.00), ("ec", ec)]
     START = dict(SC)
     END = round(SC[-1][1] + EC_DUR, 2)
     NEXT = {sid: (SC[k + 1][1] if k + 1 < len(SC) else END) for k, (sid, _) in enumerate(SC)}
@@ -918,6 +974,8 @@ if THEME == "toon3d":  # add-sfx.py reads these: a swoosh per hard cut and the r
     ledger["cues"] = toon_cues(VIGNETTES, START["ec"])
 if MACRO:  # add-sfx.py reads these: a boom per big move and the row sfx
     ledger["cues"] = macro_cues(VIGNETTES, START["ec"])
+if PAPER:  # add-sfx.py reads these: a flap or slap per hinge move and the row sfx
+    ledger["cues"] = paper_cues(VIGNETTES, START["ec"])
 if PC:  # camera moves between shots live inside the canvas: not HyperFrames seams
     ledger["shots"] = [{k: s[k] for k in ("id", "kind", "in", "t", "end", "dur", "station")} for s in CLEANUI["shots"]]
 if LAUNCH or CHATFLOW:  # shot seams live inside the canvas: not HyperFrames seams

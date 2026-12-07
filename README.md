@@ -34,11 +34,11 @@ Chưa biết chọn giọng nào thì chỉ cần chọn nguồn giọng, scene-
 
 Chọn một bài nhạc nền và mức hiệu ứng âm thanh riêng cho kênh. Nhạc nền đổi được sang bất kỳ bài nào, Claude tự đo và cân âm lượng dưới giọng đọc. Chỉ dùng nhạc bạn có quyền sử dụng. Nói rõ bạn muốn nhiều hay ít hiệu ứng.
 
-scene-flow không kèm sẵn file âm thanh nào, trừ nhạc nền và tiếng boom của `macro3d`. Ở bước storyboard, Claude chọn nhạc nền và từng hiệu ứng qua `media-use` với Openverse hoặc qua `real-sfx`, lưu vào thư mục `assets/audio/` của dự án và ghi lại giấy phép. Mỗi âm thanh CC BY được agent `caption-writer` ghi nguồn trong mô tả bài đăng.
+scene-flow không kèm sẵn file âm thanh nào, trừ nhạc nền và tiếng boom của `macro3d`, và tiếng giấy của `papercraft`. Ở bước storyboard, Claude chọn nhạc nền và từng hiệu ứng qua `media-use` với Openverse hoặc qua `real-sfx`, lưu vào thư mục `assets/audio/` của dự án và ghi lại giấy phép. Mỗi âm thanh CC BY được agent `caption-writer` ghi nguồn trong mô tả bài đăng.
 
 Cách đặt hiệu ứng mặc định:
 
-- **Hiệu ứng:** tiếng "whoosh" ở mỗi lần chuyển cảnh, một tiếng "thud" mở đầu video, tiếng "pop" khi biểu tượng quan trọng hiện ra, tiếng click cho con số quan trọng. `cleanui` và `stickman` chỉ có "whoosh" ở cắt cảnh dứt khoát và ở đầu mỗi chương. `promptcanvas` chỉ có "whoosh" ở cú lia nhanh và cú zoom xuyên. `launch` chỉ có "whoosh" ở các cú chuyển máy quay nhanh và cú lùi máy cuối video. `chatflow` chỉ có "whoosh" ở các cú chuyển cảnh nhanh: trượt, nâng, biến hình, đẩy, lia và màn tối quét vào. `macro3d` không có "whoosh", chỉ có tiếng boom trầm ngay trước các cú chuyển lớn.
+- **Hiệu ứng:** tiếng "whoosh" ở mỗi lần chuyển cảnh, một tiếng "thud" mở đầu video, tiếng "pop" khi biểu tượng quan trọng hiện ra, tiếng click cho con số quan trọng. `cleanui` và `stickman` chỉ có "whoosh" ở cắt cảnh dứt khoát và ở đầu mỗi chương. `promptcanvas` chỉ có "whoosh" ở cú lia nhanh và cú zoom xuyên. `launch` chỉ có "whoosh" ở các cú chuyển máy quay nhanh và cú lùi máy cuối video. `chatflow` chỉ có "whoosh" ở các cú chuyển cảnh nhanh: trượt, nâng, biến hình, đẩy, lia và màn tối quét vào. `macro3d` không có "whoosh", chỉ có tiếng boom trầm ngay trước các cú chuyển lớn. `papercraft` không có "whoosh", chỉ có tiếng giấy lật khi mảnh giấy dựng lên và tiếng giấy đập khi gập cảnh.
 
 ### 4. Phong cách hình ảnh
 
@@ -49,6 +49,7 @@ Claude hỏi bạn chọn phong cách cho mỗi video. Một kênh nên giữ m�
 | `neon3d` | Các cảnh 3D ngắn trên sân khấu neon tối, ánh sáng phát quang | Công nghệ, công cụ AI, phần mềm, sản phẩm số |
 | `toon3d` | Một thế giới 3D hoạt hình viền mực, máy quay bay liền mạch giữa các góc, nhãn chú thích có đường dẫn | Giải thích khoa học, cách mọi thứ vận hành |
 | `macro3d` | Phim 3D phong cách studio: kim loại bóng, kính và ánh sáng hắt, máy quay đẩy sát vào bề mặt rồi lùi ra, thẻ tiêu đề, kính lúp hiện con số nhỏ, phụ đề chữ trắng trên hộp tối. Có sẵn nhạc nền và tiếng boom | Phần cứng, linh kiện, cách máy móc vận hành |
+| `papercraft` | Diorama giấy thủ công 3D: thung lũng in trên giấy, cây, núi và mây cắt giấy dựng đứng lên rồi gập xuống theo bản lề, ống kính tilt-shift như mô hình thu nhỏ, phụ đề trên dải giấy kem. Có sẵn tiếng giấy lật, đập và sột soạt | Giải thích khoa học, thiên nhiên, quy trình đơn giản cho mọi lứa tuổi |
 | `cleanui` | Nền sáng 2D, thẻ và ô biểu tượng bo góc, chữ phụ đề tô sáng từng từ, nhân vật mascot gốc. Hiển thị các bước dùng công cụ AI và phần mềm | Công cụ AI, ứng dụng, phần mềm, hướng dẫn từng bước |
 | `stickman` | Người que, chú chó và đồ vật quen thuộc vẽ tay trên nền giấy trơn, tất cả vẽ bằng code | Câu chuyện, bài học cuộc sống, giải thích nhẹ nhàng |
 | `promptcanvas` | Một mặt phẳng trắng, máy quay ảo bay giữa các khung gõ yêu cầu và thẻ kết quả nối bằng đường xanh ngọc, kết bằng toàn cảnh và dấu thương hiệu | Giới thiệu trợ lý AI, quy trình làm việc từ yêu cầu đến kết quả |
@@ -155,13 +156,13 @@ Nếu bạn chưa có ý tưởng, Claude hỏi bạn thích chủ đề gì, mu
 Tạo video mới cho kênh:
 
 ```bash
-./new-video.sh <slug> "Tên video" <neon3d|toon3d|macro3d|cleanui|stickman|promptcanvas|launch|chatflow> [file giọng đọc]
+./new-video.sh <slug> "Tên video" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [file giọng đọc]
 ```
 
 Trên Windows:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|macro3d|cleanui|stickman|promptcanvas|launch|chatflow> [file giọng đọc]
+powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [file giọng đọc]
 ```
 
 Ghi vào `AGENTS.md` những điều áp dụng cho mọi video của kênh, ví dụ màu thương hiệu, cách xưng hô, câu kết cố định, hoặc "tối đa 5 hashtag, luôn có #xuhuong". Mỗi lần làm video, mở Claude Code trong thư mục của video đó, không mở ở thư mục kênh. Nếu dùng Git, bỏ qua `publish/` và các thư mục `renders/`, `snapshots/`, `assets/audio/src/` của từng video vì chúng nặng.

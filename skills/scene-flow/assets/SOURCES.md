@@ -2,7 +2,7 @@
 
 Assets in `assets/` are shared across projects. `scripts/new-project.py` copies them into each new project.
 The neon3d theme uses Be Vietnam Pro. The toon3d theme uses Be Vietnam Pro. The macro3d theme uses Montserrat and Exo 2.
-No logo ships. No sound file ships except the macro3d music bed and boom listed below. Each project records its own source material (snapshots, clips, logos) in `assets/logos/SOURCES.md`, and the credits of its sounds in `.media/audio/sfx/CREDITS.md`.
+No logo ships. No sound file ships except the macro3d music bed and boom and the papercraft paper foley listed below. Each project records its own source material (snapshots, clips, logos) in `assets/logos/SOURCES.md`, and the credits of its sounds in `.media/audio/sfx/CREDITS.md`.
 
 ## Fonts: `assets/fonts/`
 
@@ -47,6 +47,18 @@ Fonts, woff2 files split into latin, latin-ext, and vietnamese subsets, copied f
 | `audio/sfx-boom.mp3` | The separated effects stem from 49.25 s for 1.40 s, low-passed at 150 Hz and high-passed at 25 Hz, with fades | From 300 to 3000 Hz: -86.1 dB against -27.1 dB for the voice, coherence 0.001; above 3000 Hz: -103.1 dB | `eaa9c36374022fb5a78bba2355b5e411c36c5fe46de73635350ff21c3a3ec0ea` |
 
 The full effects stem does not ship, because its transcript showed sibilance from the narration.
+
+## Papercraft kit and sounds: `assets/papercraft/`
+
+`assets/papercraft/kit/paperkit-2d.js`, `paperkit-3d.js`, and `paper-motion.js` come from `skills/papercraft/assets/lib/` of xikhar/papercraft at commit `30e9aaff8aa244e2237f3ea8921952dcd2e8cda8`, MIT License, Copyright (c) 2026 Shikhar. The licence is `assets/papercraft/LICENSE`. `THIRD_PARTY_NOTICES.md` lists the three-line change in `paperkit-2d.js`. `index.js`, `flap.js`, and `fx.js` are original code written for this project. `frame.js` is copied from the project's own 3D kits. The sample world and vignettes in `template/themes/papercraft/vignettes/` are original code.
+
+`scripts/paper-foley.mjs` rendered the three sounds once from the bundled skill's `assets/lib/paper-sound.js`, MIT, with fixed seeds. No recording or third-party sound is in them.
+
+| File | Made from | SHA-256 |
+|---|---|---|
+| `audio/sfx-flap.mp3` | One rising flap, size 0.6, warm preset | `cc7c036a926a32a8eb0abecf68431230d722983e5f60de75f72537673cdd11cd` |
+| `audio/sfx-slap.mp3` | One folding flap, size 0.7, warm preset | `b4b9f1aac68495fc3494ef80d136afed8db124f183cd6b848555c75e334cdb6e` |
+| `audio/sfx-rustle.mp3` | Four small flaps within 0.27 s, warm preset | `7c4d93cec03ec03c32c67608c731d0506be6007fe1211da80016f5b46439196c` |
 
 ## Stickman assets: `assets/stickman/`
 

@@ -6,10 +6,10 @@ and write project files in the working directory (`SCRIPT.md`, `beats.json`, `as
 
 ## Themes and project branding
 
-`new-project.py` requires `--theme neon3d|toon3d|macro3d|cleanui|stickman|promptcanvas|launch|chatflow`; there is no default theme. It copies the selected theme into
+`new-project.py` requires `--theme neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow`; there is no default theme. It copies the selected theme into
 the project's `parts/`, records the theme in `meta.json`, and copies that theme's assets. An older project without a
 `theme` value builds as neon3d. A project that names a removed theme stops with
-`theme <name> was removed; only neon3d, toon3d, macro3d, cleanui, stickman, promptcanvas, launch and chatflow are supported`. In `build.py`, `BRAND_NAME` defaults to `Soi Repo`
+`theme <name> was removed; only neon3d, toon3d, macro3d, papercraft, cleanui, stickman, promptcanvas, launch and chatflow are supported`. In `build.py`, `BRAND_NAME` defaults to `Soi Repo`
 and `BRAND_LOGO` is empty, so the end card shows no logo.
 `SLOGAN` starts as `Slogan của bạn`. On every build, the nearest `brand/brand.json` above the project, the channel's brand file,
 overrides all three; `build.py` prints the values it used.
@@ -32,7 +32,7 @@ npm run check
 
 | script | generic? | edit per project |
 |---|---|---|
-| `new-project.py` | **yes** | — run from the skill: shared template + selected theme + scripts + assets into a new folder; `--theme neon3d|toon3d|macro3d|cleanui|stickman|promptcanvas|launch|chatflow` (required); `--format 9x16|16x9`, default 9x16, 16x9 for every theme |
+| `new-project.py` | **yes** | — run from the skill: shared template + selected theme + scripts + assets into a new folder; `--theme neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow` (required); `--format 9x16|16x9`, default 9x16, 16x9 for every theme |
 | `prep-voice.py` | **yes** | `--tempo` only when the author chooses a faster read |
 | `tts.py` | **yes** | — Vietnamese voice from SCRIPT.md via VieNeu-TTS on Colab, or on this machine with `--provider local`: default voice Hải Đăng, `--voice <preset>`, `--ref <clip.wav>`, `--list`; or via Vibi with `--provider vibi` (`VIBI_API_KEY` from `.env`, `--voice <ElevenLabs id>`, `--lang`, `--model`); or via the ElevenLabs API with `--provider elevenlabs` (`ELEVENLABS_API_KEY` from `.env`, same options plus `--list`); sends the provider copy `voice/elevenlabs.md` or `voice/vieneu.md` when it exists, checked word by word against SCRIPT.md, else plain sentences; applies `[pause]` lines; levels it with prep-voice.py |
 | `asr.py` | mostly | `language="vi"`; model as argv (`small`, `medium`) via OpenAI Whisper on Colab, or whisper.cpp on this machine with `--local` through `hyperframes transcribe` |
@@ -58,6 +58,7 @@ npm run check
 | `render-colab.py` | **yes** | Run from the skill via `python "<skill>/scripts/render-colab.py" "<project>"`; it is not copied into each project. Uses a temporary Colab T4 session by default. `--seconds <n>` limits duration, `-o <file>` sets output, `--dry-run` prints the plan, and `--local` uses software WebGL without browser GPU. |
 | `edit_helpers.py` | **yes** | — import it; see below |
 | `audit-sync.py` | **yes** | — |
+| `paper-foley.mjs` | **yes** | — maintainers only, not copied into projects: `node scripts/paper-foley.mjs` renders the papercraft `sfx-flap.mp3`, `sfx-slap.mp3`, and `sfx-rustle.mp3` into `assets/papercraft/audio/` from the bundled skill's `paper-sound.js`; needs `ffmpeg` |
 | `synth-sfx.py` | **yes** | a synthesised palette, for pieces that do not use the cue files |
 
 ## Checks and renders
@@ -85,6 +86,12 @@ Macro3d projects receive the same root files plus `look.json`, the macro3d kit a
 `iris`, `zoom`, `defocus`, or `blowout`, out-of-range durations, a first vignette that does not open with `open`, and bad
 `sfx` rows. It writes the rationed booms as ledger cues for `add-sfx.py`. `karaoke.py` writes plain caption cards with
 no word lighting. See the [macro3d theme guide](../references/themes/macro3d.md).
+
+Papercraft projects receive the same root files plus `look.json`, the vendored three.js, the papercraft kit and its `LICENSE`,
+and the theme's `sfx-flap.mp3`, `sfx-slap.mp3`, and `sfx-rustle.mp3` in `assets/audio/`. `build.py` rejects a transition kind
+other than `open`, `glide`, `fold`, or `cut`, out-of-range durations, a first vignette that does not open with `open`, and bad
+`sfx` rows, including two author rows closer than 0.5 s. It writes the flap and slap of each transition as ledger cues for
+`add-sfx.py` and drops an automatic cue closer than 0.5 s to another sound. See the [papercraft theme guide](../references/themes/papercraft.md).
 
 ## Patching an index.html the author has previewed
 

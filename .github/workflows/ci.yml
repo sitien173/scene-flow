@@ -119,6 +119,15 @@ jobs:
           echo "$got"
           test "$got" = 32a7c4a1c2d24ef35d90ece6953da2590c865a157e72f1950dba36fad9df4a2f
 
+      - name: Papercraft build checks
+        run: python3 tests/papercraft-build-test.py
+
+      - name: Papercraft fixture hash
+        run: |
+          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-papercraft" --theme papercraft | tail -1)"
+          echo "$got"
+          test "$got" = 5375c73c60bb431cc10548312a3d1152320a3ffcc82c64f187251511e5423982
+
       - name: Promptcanvas build checks
         run: python3 tests/promptcanvas-build-test.py
 

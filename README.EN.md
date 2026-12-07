@@ -34,11 +34,11 @@ If you are not sure which voice to use, just pick a source and scene-flow uses t
 
 Pick a music bed and a level of sound effects for your channel. The music bed can be any track; Claude measures it and levels it under the voice. Use only music you have the right to use. Say whether you want more or fewer sound effects.
 
-scene-flow ships no sound files except the `macro3d` music bed and boom. At the storyboard step, Claude picks the music bed and each sound effect through `media-use` with Openverse or through `real-sfx`, saves them in the project's `assets/audio/` folder, and records their licenses. The `caption-writer` agent credits each CC BY sound in the post description.
+scene-flow ships no sound files except the `macro3d` music bed and boom and the `papercraft` paper sounds. At the storyboard step, Claude picks the music bed and each sound effect through `media-use` with Openverse or through `real-sfx`, saves them in the project's `assets/audio/` folder, and records their licenses. The `caption-writer` agent credits each CC BY sound in the post description.
 
 Default placement of sound effects:
 
-- **Sound effects:** a whoosh on each scene change, one thud at the start of the video, a pop when an important icon appears, and a click for an important number. `cleanui` and `stickman` have a whoosh only on hard cuts and at the start of each chapter. `promptcanvas` has a whoosh only on its whip and zoom-through camera moves. `launch` has a whoosh only on its fast camera seams and the closing pull back. `chatflow` has a whoosh only on its fast shot changes: slide, rise, morph, push, whip, and the dark wipe. `macro3d` has no whoosh, only a deep boom just before its big transitions.
+- **Sound effects:** a whoosh on each scene change, one thud at the start of the video, a pop when an important icon appears, and a click for an important number. `cleanui` and `stickman` have a whoosh only on hard cuts and at the start of each chapter. `promptcanvas` has a whoosh only on its whip and zoom-through camera moves. `launch` has a whoosh only on its fast camera seams and the closing pull back. `chatflow` has a whoosh only on its fast shot changes: slide, rise, morph, push, whip, and the dark wipe. `macro3d` has no whoosh, only a deep boom just before its big transitions. `papercraft` has no whoosh, only a paper flap when pieces stand up and a paper slap when a scene folds.
 
 ### 4. Visual look
 
@@ -49,6 +49,7 @@ Claude asks which look to use for each video. Keep a channel to one or two looks
 | `neon3d` | Short 3D scenes on a dark neon stage with bloom | Technology, AI tools, software, digital products |
 | `toon3d` | One outlined cartoon 3D world, the camera flying between setups, callout labels with leader lines | Science explainers, how things work |
 | `macro3d` | Studio 3D in the manner of a hardware explainer: polished chrome, glass and glowing accents, a camera that pushes into surfaces and pulls back, title cards, a magnifier that types a tiny number, white captions on a dark box. Ships its own music bed and boom | Hardware, components, how machines work |
+| `papercraft` | A 3D paper-craft diorama: a printed paper valley where cut-paper trees, mountains, and clouds stand up and fold down on hinges, a tilt-shift lens like a miniature model, captions on a cream paper strip. Ships its own paper flap, slap, and rustle | Science explainers, nature, simple processes for all ages |
 | `cleanui` | A light 2D stage with rounded cards and icon tiles, word-by-word captions in the top band, and an original mascot | AI tools, apps, software, and step-by-step how-tos |
 | `stickman` | Hand-drawn stick figures, a dog, and everyday objects on a plain page, all drawn in code | Stories, life lessons, light explainers |
 | `promptcanvas` | One white canvas where a virtual camera flies between typed prompts and the result cards behind them, joined by a teal line, ending on an overview and the brand mark | AI assistants and workflows from request to result |
@@ -190,13 +191,13 @@ If you have no idea yet, Claude asks what you like, who you want to talk to, and
 Create a new video for the channel:
 
 ```bash
-./new-video.sh <slug> "Video name" <neon3d|toon3d|macro3d|cleanui|stickman|promptcanvas|launch|chatflow> [voice file]
+./new-video.sh <slug> "Video name" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice file]
 ```
 
 On Windows:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <neon3d|toon3d|macro3d|cleanui|stickman|promptcanvas|launch|chatflow> [voice file]
+powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice file]
 ```
 
 Put what applies to every video of the channel in `AGENTS.md`, for example brand colors, address terms, a fixed closing line, or "at most 5 hashtags, always include #xuhuong". For each video, open Claude Code in that video's folder, not in the channel folder. If you use Git, ignore `publish/` and each video's `renders/`, `snapshots/`, and `assets/audio/src/` folders, since they are large.
