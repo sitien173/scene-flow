@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 """Static checks on a built project, run from the project root after build.py.
 
-Errors (exit 1): a bounce or elastic ease, a duplicate id, a <use> whose target id does not exist,
-or an empty <svg> without child elements.
-Warnings: a raw hex color outside a <mask> in parts/scenes.part or parts/timeline.js,
-a font-size under 40px in parts/scenes.part, parts/theme.css, or parts/layout.css,
-and ledger.json SFX collisions (pop/laser within 0.5s of swoosh, or pop < 3.0s apart).
+Checks the TS and TSX scenes and vignettes against the generated version 1 manifest (src/manifest.json),
+and warns on ledger.json SFX collisions (pop/laser within 0.5s of swoosh, or pop < 3.0s apart).
 Safe zones, overlap, overflow and rendered text size are checked by `npm run check`.
 """
 import io
@@ -13,42 +10,98 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 
 MIN_FONT = 40
-html = io.open("index.html", encoding="utf-8").read()
-markup = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", "", html, flags=re.S | re.I)
-inline = "\n".join(re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, flags=re.S | re.I))
+MANIFEST = Path("src/manifest.json")
+TSX_DIRS = (Path("src/scenes"), Path("src/vignettes"))
+TOKENS = re.compile(
+    r"""//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\x60(?:\\.|[^\x60\\])*\x60"""
+    r"""|[a-zA-Z_$][\w$]*|(?:\d+(?:\.\d*)?|\.\d+)|\?\.|\S"""
+)
+EASE = re.compile(r"(?:bounce|elastic)(?:\.(?:inOut|in|out))?(?=\(|$)")
+HEX_COLOR = re.compile(r"#[0-9a-fA-F]{3,4}(?!\w)|#[0-9a-fA-F]{6}(?!\w)|#[0-9a-fA-F]{8}(?!\w)")
+FONT_SIZE = re.compile(r"(\d+(?:\.\d*)?|\.\d+)(?:px)?")
+TWEEN_METHODS = {"to", "from", "fromTo", "set"}
+TWEEN_CALLBACKS = {"onComplete", "onUpdate", "onStart"}
 errors, warnings = [], []
 
-for m in re.finditer(r"[\"\'](bounce|elastic)\.(in|out|inOut)\b", inline):
-    errors.append("banned ease %s.%s (motion-doctrine)" % m.groups())
-ids = re.findall(r"\sid=\"([^\"]+)\"", markup)
-seen = set()
-for i in ids:
-    if i in seen:
-        errors.append("duplicate id %s" % i)
-    seen.add(i)
-for ref in sorted(set(re.findall(r"<use\b[^>]*?\b(?:xlink:)?href=\"#([^\"]+)\"", markup))):
-    if ref not in seen:
-        errors.append("<use> target #%s does not exist" % ref)
-for m in re.finditer(r"<svg\b([^>]*)>\s*</svg>", markup):
-    attrs = m.group(1)
-    if "data-art=" not in attrs and ("aria-hidden" in attrs or "class=" in attrs):
-        warnings.append("empty <svg> element (%s)" % attrs.strip()[:60])
 
-for part in ("parts/scenes.part", "parts/timeline.js", "parts/theme.css", "parts/layout.css"):
-    if not os.path.exists(part):
-        continue
-    text = io.open(part, encoding="utf-8").read()
-    text = re.sub(r"<mask\b.*?</mask>", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
-    for n, line in enumerate(text.split("\n"), 1):
-        if part in ("parts/scenes.part", "parts/timeline.js"):
-            for m in re.finditer(r"(?<!href=\")(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b", line):
-                warnings.append("%s:%d raw color %s; use a theme variable" % (part, n, m.group(0)))
-        if part.endswith((".part", ".css")):
-            for m in re.finditer(r"(?:font-size\s*:|font\s*:[^;{}]*?\s)([\d.]+)px", line):
-                if float(m.group(1)) < MIN_FONT:
-                    warnings.append("%s:%d font-size %spx is under %dpx" % (part, n, m.group(1), MIN_FONT))
+def unquote(token):
+    if token.startswith(('"', "'", "`")):
+        return token[1:-1]
+    return token
+
+
+def lint_tsx(path, cues, scene):
+    source = path.read_text(encoding="utf-8")
+    matches = [m for m in TOKENS.finditer(source) if not m.group().startswith(("//", "/*"))]
+    tokens = ["", "", ""] + [m.group() for m in matches] + ["", "", ""]
+    # Track direct object arguments of tween calls, not similarly named JSX
+    # props or unrelated objects. Timeline receivers can have any name.
+    scopes = []
+    for i, match in enumerate(matches, 3):
+        token = tokens[i]
+        previous, following = tokens[i - 1], tokens[i + 1]
+        key = unquote(token)
+        location = "%s:%d" % (path.as_posix(), source.count("\n", 0, match.start()) + 1)
+        if token == "(":
+            tween = previous in TWEEN_METHODS and tokens[i - 2] in (".", "?.") and tokens[i - 3] != "Array"
+            scopes.append("tween" if tween else "(")
+        elif token == "{":
+            vars_arg = scopes and scopes[-1] == "tween" and previous in ("(", ",")
+            scopes.append("vars" if vars_arg else "{")
+        elif token == "[":
+            scopes.append("[")
+        elif token in (")", "}", "]") and scopes:
+            scopes.pop()
+
+        if key in TWEEN_CALLBACKS and scopes and scopes[-1] == "vars":
+            before_key = tokens[i - 2] if previous == "async" else previous
+            if before_key in ("{", ",") and following in (":", "(", ",", "}"):
+                errors.append(f"{location} GSAP callback {key} is not allowed in a tween")
+        if key == "ease" and following in (":", "="):
+            ease = EASE.match(unquote(tokens[i + 2]))
+            if ease:
+                errors.append(f"{location} banned ease {ease[0]} (motion-doctrine)")
+        if token in ("Math", "Date") and following in (".", "?."):
+            if (token, tokens[i + 2]) in {("Math", "random"), ("Date", "now")}:
+                errors.append(f"{location} {token}.{tokens[i + 2]} is not deterministic")
+        if token == "fetch" and following == "(":
+            errors.append(f"{location} fetch( is not allowed during render")
+        if token == "useCue" and following == "(" and tokens[i + 3] in (")", ","):
+            cue = unquote(tokens[i + 2])
+            if cue != tokens[i + 2] and "${" not in cue and cue not in cues:
+                errors.append(f"{location} cue {cue} is not in src/manifest.json")
+
+        if not scene:
+            continue
+        if key != token:
+            for color in HEX_COLOR.finditer(key):
+                warnings.append(f"{location} raw color {color[0]}; use a theme variable")
+        if key == "fontSize" and following in (":", "="):
+            value = tokens[i + 3] if tokens[i + 2] == "{" else tokens[i + 2]
+            size = FONT_SIZE.fullmatch(unquote(value))
+            if size and float(size[1]) < MIN_FONT:
+                warnings.append(f"{location} font-size {size[1]}px is under {MIN_FONT}px")
+
+
+def lint_remotion():
+    try:
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        errors.append(f"{MANIFEST.as_posix()}: {error}")
+        return
+    version = manifest.get("version") if isinstance(manifest, dict) else None
+    if type(version) is not int or version != 1:
+        errors.append(f"{MANIFEST.as_posix()} version {version}; expected 1. Run make.sh again.")
+        return
+    for folder in TSX_DIRS:
+        for file in sorted(f for f in folder.rglob("*") if f.suffix in (".ts", ".tsx")):
+            lint_tsx(file, manifest.get("t", {}), scene=folder == TSX_DIRS[0])
+
+
+lint_remotion()
 
 if os.path.exists("ledger.json"):
     ledger = json.load(io.open("ledger.json", encoding="utf-8"))

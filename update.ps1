@@ -84,6 +84,22 @@ try {
     else { Write-Host "  [failed]  scene-flow for $name"; $failed = $true }
   }
 
+  # The Remotion tools need Node.js 22.18 or newer and FFmpeg. The updater reports a gap and does not stop.
+  $nodeVersion = $null
+  if (Test-Command node) { $nodeVersion = (node --version 2>$null) -replace '^v', '' }
+  if (-not $nodeVersion -or ([version]($nodeVersion -replace '^(\d+\.\d+(\.\d+)?).*$', '$1')) -lt [version]'22.18') {
+    Write-Host "`n  [warn]    Node.js 22.18 or newer is required. Run install.ps1 to fix it."
+  }
+  if (-not ((Test-Command ffmpeg) -and (Test-Command ffprobe))) { Write-Host "`n  [warn]    FFmpeg and ffprobe are required. Run install.ps1 to fix it." }
+  Write-Host ''
+  Write-Host '  Remotion has its own license. The Free License covers an individual, for personal or'
+  Write-Host '  commercial use; an organization or team of up to 3 people; a non-profit or not-for-profit'
+  Write-Host '  organization; and evaluation before commercial use. Some non-profit categories need written'
+  Write-Host '  permission from Remotion, such as government entities, educational institutions, commercial'
+  Write-Host '  subsidiaries, trade associations, and organizations that mainly serve commercial interests.'
+  Write-Host '  Other users need a Company License. Check eligibility at'
+  Write-Host '  https://www.remotion.dev/docs/license/faq. This is not legal advice.'
+
   if ($updated) { Write-Host "`nDone. Restart $($updated -join '/') to load the update." }
   elseif (-not $failed) { Write-Host "`nNothing was updated. Run install.ps1 to add scene-flow to an agent." }
 }

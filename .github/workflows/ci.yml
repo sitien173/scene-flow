@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: skills/scene-flow/template/package.json
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -71,12 +73,6 @@ jobs:
           grep -q " NOTICE" /tmp/pack.txt
           ! grep -E " (tests|docs|\.github)/|references/videos/" /tmp/pack.txt
 
-      - name: Theme fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check" | tail -1)"
-          echo "$got"
-          test "$got" = a19efe35c663982de3bf18e9557bf5f97d37341c9c8fb0e97aed0e5e3759667e
-
       - name: Neon3d build checks
         run: python3 tests/neon3d-build-test.py
 
@@ -86,74 +82,68 @@ jobs:
       - name: Cleanui build checks
         run: python3 tests/cleanui-build-test.py
 
-      - name: Cleanui fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-cleanui" --theme cleanui | tail -1)"
-          echo "$got"
-          test "$got" = 0615c83b96d2b0c87590b3598890919b47c50ee7d5a5d69cb21cd8e6be260d89
+      - name: Remotion scaffold
+        run: bash tests/remotion-scaffold-test.sh
 
-      - name: Stickman build checks
-        run: python3 tests/stickman-build-test.py
+      - name: Lint rules
+        run: python3 tests/lint-test.py
 
-      - name: Stickman fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-stickman" --theme stickman | tail -1)"
-          echo "$got"
-          test "$got" = b68bbf7de19403660e60b4a3832f6e0aaf75c428d145f8771d65c909b6decb01
+      - name: Colab render upload tests
+        run: python3 tests/render-colab-test.py
+
+      - name: Audit sync tests
+        run: python3 tests/audit-sync-test.py
+
+      - name: Check tool
+        run: bash tests/check-test.sh
+
+      - name: Neon3d render 9x16
+        run: bash tests/render-smoke.sh neon3d 9x16
+
+      - name: Neon3d render 16x9
+        run: bash tests/render-smoke.sh neon3d 16x9
+
+      - name: Toon3d render 9x16
+        run: bash tests/render-smoke.sh toon3d 9x16
+
+      - name: Toon3d render 16x9
+        run: bash tests/render-smoke.sh toon3d 16x9
+
+      - name: Cleanui render 9x16
+        run: bash tests/render-smoke.sh cleanui 9x16
+
+      - name: Cleanui render 16x9
+        run: bash tests/render-smoke.sh cleanui 16x9
+
+      - name: Cleanui gallery render 9x16
+        run: bash tests/render-smoke.sh cleanui 9x16 --fixture tests/fixtures/cleanui-gallery
+
+      - name: Cleanui gallery render 16x9
+        run: bash tests/render-smoke.sh cleanui 16x9 --fixture tests/fixtures/cleanui-gallery
 
       - name: Toon3d build checks
         run: python3 tests/toon3d-build-test.py
 
-      - name: Toon3d fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-toon3d" --theme toon3d | tail -1)"
-          echo "$got"
-          test "$got" = de8050a5256a66fdfb17482ede6fbea42e8c978e0dbd5150eda6d9b45790470c
+      - name: Manifest checks
+        run: python3 tests/manifest-test.py
 
-      - name: Macro3d build checks
-        run: python3 tests/macro3d-build-test.py
+      - name: Cleanui fixture hash 9x16
+        run: test "$(bash tests/theme-fixture.sh /tmp/sf-check-cleanui-9x16 --theme cleanui --format 9x16 | tail -1)" = da774a4b6ce7b4003f4ba0328efdbe3541699158e47acd097867455100a059cd
 
-      - name: Macro3d fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-macro3d" --theme macro3d | tail -1)"
-          echo "$got"
-          test "$got" = 32a7c4a1c2d24ef35d90ece6953da2590c865a157e72f1950dba36fad9df4a2f
+      - name: Cleanui fixture hash 16x9
+        run: test "$(bash tests/theme-fixture.sh /tmp/sf-check-cleanui-16x9 --theme cleanui --format 16x9 | tail -1)" = d164deaf773984777675f6ba461ed9a29940a251ace4f2595ab010a46210a761
 
-      - name: Papercraft build checks
-        run: python3 tests/papercraft-build-test.py
+      - name: Neon3d fixture hash 9x16
+        run: test "$(bash tests/theme-fixture.sh /tmp/sf-check-neon3d-9x16 --theme neon3d --format 9x16 | tail -1)" = 5e49e3d0e7660d120cc10f0fbc009528f8993ae0324283d0384b5cc37a3247d3
 
-      - name: Papercraft fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-papercraft" --theme papercraft | tail -1)"
-          echo "$got"
-          test "$got" = 5375c73c60bb431cc10548312a3d1152320a3ffcc82c64f187251511e5423982
+      - name: Neon3d fixture hash 16x9
+        run: test "$(bash tests/theme-fixture.sh /tmp/sf-check-neon3d-16x9 --theme neon3d --format 16x9 | tail -1)" = 32a811f356dab7e48a5fe29055f06244f51d1357c62c66296aedb3d75a6a96e1
 
-      - name: Promptcanvas build checks
-        run: python3 tests/promptcanvas-build-test.py
+      - name: Toon3d fixture hash 9x16
+        run: test "$(bash tests/theme-fixture.sh /tmp/sf-check-toon3d-9x16 --theme toon3d --format 9x16 | tail -1)" = 13189f6c5c5cdd8318709ae0df2f9825cfc8350258324a0b18785b885c325880
 
-      - name: Promptcanvas fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-promptcanvas" --theme promptcanvas | tail -1)"
-          echo "$got"
-          test "$got" = d04b1752f7dbc45acc1f73a89f73ab5d98492d52c400a966784128cd31fb6193
-
-      - name: Launch build checks
-        run: python3 tests/launch-build-test.py
-
-      - name: Launch fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-launch" --theme launch | tail -1)"
-          echo "$got"
-          test "$got" = 299ae24c57330c0b3919864999dd0aecc6b1e05a02b01c2574f81bc40c319e10
-
-      - name: Chatflow build checks
-        run: python3 tests/chatflow-build-test.py
-
-      - name: Chatflow fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-chatflow" --theme chatflow | tail -1)"
-          echo "$got"
-          test "$got" = 74d4345adfa577decc4b88ef4aca5abc4423922dc9a20718cd18e51fceac3d27
+      - name: Toon3d fixture hash 16x9
+        run: test "$(bash tests/theme-fixture.sh /tmp/sf-check-toon3d-16x9 --theme toon3d --format 16x9 | tail -1)" = 0d39430f94e11f648f226d3771f608217604ceccb67d283c90360d6cdd3ed372
 
   actionlint:
     runs-on: ubuntu-24.04

@@ -40,7 +40,7 @@ class CleanuiBuild(unittest.TestCase):
         self.assertEqual(FIXTURE_RUN.returncode, 0, "theme-fixture.sh --theme cleanui failed: " + FIXTURE_RUN.stderr[-400:])
         d = tempfile.mkdtemp(dir=TMP)
         shutil.rmtree(d)
-        shutil.copytree(FIXTURE, d, ignore=shutil.ignore_patterns("snapshots"))
+        shutil.copytree(FIXTURE, d, ignore=shutil.ignore_patterns("snapshots", "node_modules"))
         return d
 
     def run_in(self, d, script):
@@ -60,6 +60,13 @@ class CleanuiBuild(unittest.TestCase):
         data = json.load(open(p, encoding="utf-8"))
         change(data)
         json.dump(data, open(p, "w", encoding="utf-8"), ensure_ascii=False)
+
+    def manifest_text(self, d):
+        with open(os.path.join(d, "src", "manifest.json"), encoding="utf-8") as f:
+            return f.read()
+
+    def manifest(self, d):
+        return json.loads(self.manifest_text(d))
 
     def rejects(self, d, detail):
         r = self.run_in(d, "build.py")
@@ -93,9 +100,9 @@ class CleanuiBuild(unittest.TestCase):
     def test_build_is_deterministic(self):
         d = self.project()
         self.assertEqual(self.run_in(d, "build.py").returncode, 0)
-        first = open(os.path.join(d, "index.html"), encoding="utf-8").read()
+        first = self.manifest_text(d)
         self.assertEqual(self.run_in(d, "build.py").returncode, 0)
-        self.assertEqual(first, open(os.path.join(d, "index.html"), encoding="utf-8").read())
+        self.assertEqual(first, self.manifest_text(d))
 
     def test_rejects_beat_outside_its_scene(self):
         d = self.project()
@@ -133,14 +140,15 @@ class CleanuiBuild(unittest.TestCase):
         self.edit_cues(d, lambda c: c["scenes"][6].update({"band": "low"}))
         self.rejects(d, "band must be one of")
 
-    def test_page_has_one_tail_pin_and_caption_container(self):
+    def test_manifest_has_end_and_captions(self):
         d = self.project()
         self.assertEqual(self.run_in(d, "build.py").returncode, 0)
         self.assertEqual(self.run_in(d, "karaoke.py").returncode, 0)
-        page = open(os.path.join(d, "index.html"), encoding="utf-8").read()
-        self.assertEqual(page.count('id="kara"'), 1)
-        self.assertEqual(page.count("tl.set({}, {}, 38.85);"), 1)
-        self.assertNotIn("@@", page)
+        manifest = self.manifest(d)
+        self.assertEqual(manifest["end"], 38.85)
+        self.assertTrue(manifest["captions"])
+        for name in ("parts", "index.html"):
+            self.assertFalse(os.path.exists(os.path.join(d, name)), name)
 
     def add_media(self, d, name="talk.mp4", **media):
         """A media scene 'talk' between pick and done, on "phần" in sentence 7, after every pick beat."""
@@ -153,39 +161,27 @@ class CleanuiBuild(unittest.TestCase):
         row = {"id": "talk", "in": "slide", "at": {"sentence": 7, "word": "phần"},
                "media": dict({"file": "assets/video/" + name, "sha256": digest}, **media)}
         self.edit_cues(d, lambda c: c["scenes"].insert(6, row))
-        p = os.path.join(d, "parts", "scenes.part")
-        text = open(p, encoding="utf-8").read().replace(
-            '      <div class="scene clip" id="sc-ec"',
-            '      <div class="scene" id="sc-talk">\n        <div class="wrap" id="w-talk">@@media:talk@@</div>\n      </div>\n\n'
-            '      <div class="scene clip" id="sc-ec"', 1)
-        open(p, "w", encoding="utf-8").write(text)
 
     def test_media_video_card(self):
         d = self.project()
         self.add_media(d, **{"from": 1})
         r = self.run_in(d, "build.py")
         self.assertEqual(r.returncode, 0, r.stderr)
-        ledger = json.load(open(os.path.join(d, "ledger.json"), encoding="utf-8"))
-        cut = {s["id"]: s["cut"] for s in ledger["seams"]}
-        start, end = cut["pick->talk"], cut["talk->done"]
-        page = open(os.path.join(d, "index.html"), encoding="utf-8").read()
-        self.assertIn('<video id="m-talk" class="clip media" data-start="%.2f" data-duration="%.2f" data-media-start="1.00" '
-                      'data-track-index="2" src="assets/video/talk.mp4" muted playsinline></video>' % (start, end - start), page)
-        self.assertIn('var MEDIA = [["#m-talk",%s]];' % start, page)
-        self.assertIn('[%s,{"top":980,"left":120,"right":300}]' % start, page)  # a media scene defaults to the mid band
-        self.assertNotIn("@@", page)
+        manifest = self.manifest(d)
+        self.assertEqual(manifest["theme"]["media"], {"talk": ["assets/video/talk.mp4", 1.0]})
+        self.assertEqual(manifest["theme"]["bands"]["talk"], "mid")  # a media scene defaults to the mid band
+        self.assertIn("talk", [scene["id"] for scene in manifest["scenes"]])
 
     def test_media_image_card(self):
         d = self.project()
         self.add_media(d, name="still.png")
         self.assertEqual(self.run_in(d, "build.py").returncode, 0)
-        page = open(os.path.join(d, "index.html"), encoding="utf-8").read()
-        self.assertIn('<img id="m-talk" class="media" src="assets/video/still.png" alt="">', page)
+        self.assertEqual(self.manifest(d)["theme"]["media"], {"talk": ["assets/video/still.png", None]})
 
     def test_no_media_leaves_an_empty_list(self):
         d = self.project()
         self.assertEqual(self.run_in(d, "build.py").returncode, 0)
-        self.assertIn("var MEDIA = [];", open(os.path.join(d, "index.html"), encoding="utf-8").read())
+        self.assertEqual(self.manifest(d)["theme"]["media"], {})
 
     def test_rejects_media_hash_mismatch(self):
         d = self.project()
@@ -208,14 +204,7 @@ class CleanuiBuild(unittest.TestCase):
         self.add_media(d, name="still.png", **{"from": 1})
         self.rejects(d, "remove from")
 
-    def test_rejects_media_without_slot(self):
-        d = self.project()
-        self.add_media(d)
-        p = os.path.join(d, "parts", "scenes.part")
-        open(p, "w", encoding="utf-8").write(open(p, encoding="utf-8").read().replace("@@media:talk@@", ""))
-        self.rejects(d, "missing media slot")
-
-    def test_dark_look_reaches_index_and_captions(self):
+    def test_dark_look_reaches_manifest(self):
         d = self.project()
 
         def dark(look):
@@ -223,26 +212,21 @@ class CleanuiBuild(unittest.TestCase):
             look["background"].update(kind="grid", color="#2F3439")
         self.edit_look(d, dark)
         self.assertEqual(self.run_in(d, "build.py").returncode, 0)
-        self.assertEqual(self.run_in(d, "karaoke.py").returncode, 0)
-        page = open(os.path.join(d, "index.html"), encoding="utf-8").read()
-        self.assertIn("--paper:#141617;", page)
-        self.assertIn("--surface:#1E2124;", page)
-        self.assertIn("--on-ink:#141617;", page)
-        self.assertIn("--bg-color:#2F3439;", page)
-        self.assertIn("#bg { background-image:linear-gradient(var(--bg-color) 1px", page)
-        self.assertIn('color: "#EDEDED"', page)  # caption.lit = ink, read by karaoke.py
+        look = self.manifest(d)["look"]
+        self.assertEqual(look["palette"]["paper"], "#141617")
+        self.assertEqual(look["palette"]["surface"], "#1E2124")
+        self.assertEqual(look["palette"]["on-ink"], "#141617")
+        self.assertEqual(look["background"]["color"], "#2F3439")
+        self.assertEqual(look["background"]["kind"], "grid")
+        self.assertEqual(look["caption"]["lit"], "#EDEDED")  # caption.lit = ink
 
-    def test_page_pattern_follows_background_kind(self):
-        rules = {"dots": "radial-gradient(circle, var(--bg-color) 3px",
-                 "grid": "linear-gradient(var(--bg-color) 1px",
-                 "gradient": "background:linear-gradient(180deg, var(--bg-color), var(--bg-to));",
-                 "plain": "background:var(--bg-color);"}
-        for kind, rule in rules.items():
+    def test_background_kind_reaches_manifest(self):
+        for kind in ("dots", "grid", "gradient", "plain"):
             with self.subTest(kind=kind):
                 d = self.project()
                 self.edit_look(d, lambda look: look["background"].update(kind=kind))
                 self.assertEqual(self.run_in(d, "build.py").returncode, 0)
-                self.assertIn(rule, open(os.path.join(d, "index.html"), encoding="utf-8").read())
+                self.assertEqual(self.manifest(d)["look"]["background"]["kind"], kind)
 
     def test_rejects_unknown_background_kind(self):
         d = self.project()
@@ -256,24 +240,24 @@ class CleanuiBuild16x9(unittest.TestCase):
     run_in = CleanuiBuild.run_in
     edit_cues = CleanuiBuild.edit_cues
     rejects = CleanuiBuild.rejects
+    manifest = CleanuiBuild.manifest
+    manifest_text = CleanuiBuild.manifest_text
 
     def project(self):
         self.assertEqual(FIXTURE16_RUN.returncode, 0,
                          "theme-fixture.sh --theme cleanui --format 16x9 failed: " + FIXTURE16_RUN.stderr[-400:])
         d = tempfile.mkdtemp(dir=TMP)
         shutil.rmtree(d)
-        shutil.copytree(FIXTURE16, d, ignore=shutil.ignore_patterns("snapshots"))
+        shutil.copytree(FIXTURE16, d, ignore=shutil.ignore_patterns("snapshots", "node_modules"))
         return d
 
-    def test_page_is_1920x1080_with_plain_subtitles(self):
+    def test_manifest_is_1920x1080_with_bottom_subtitles(self):
         d = self.project()
-        page = open(os.path.join(d, "index.html"), encoding="utf-8").read()
-        self.assertIn('data-width="1920" data-height="1080"', page)
-        self.assertIn(open(os.path.join(d, "parts", "layout.css"), encoding="utf-8").read().strip(), page)
-        self.assertIn("var BANDS = [];", page)
-        self.assertIn('class="kin"', page)
-        self.assertNotIn('class="kw"', page)
-        self.assertNotIn("@@", page)
+        manifest = self.manifest(d)
+        self.assertEqual((manifest["width"], manifest["height"]), (1920, 1080))
+        self.assertEqual(manifest["theme"]["bands"], {})
+        self.assertTrue(manifest["captions"])
+        self.assertEqual({cue["side"] for cue in manifest["captions"]}, {"bottom"})
 
     def test_rejects_band(self):
         d = self.project()

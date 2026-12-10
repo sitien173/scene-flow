@@ -1,16 +1,16 @@
-# Start a new video project from the skill: the template (parts/, package.json, hyperframes.json,
+# Start a new Remotion video project from the skill: the template (src/, package.json, remotion.config.ts,
 # SCRIPT.md), the pipeline scripts, and the house assets (sound effects, music bed,
 # fonts, brand marks) — everything the series uses, in the places the scripts expect.
 #
 # usage:
-#   python "<skill>/scripts/new-project.py" <project-folder> [--name "Video title"] [--voice "<recording>"] --theme neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow [--format 9x16|16x9]
+#   python "<skill>/scripts/new-project.py" <project-folder> [--name "Video title"] [--voice "<recording>"] --theme neon3d|toon3d|cleanui [--format 9x16|16x9]
 #
 # --format picks the frame: 9x16 (1080x1920, the default) or 16x9 (1920x1080). A 16x9 project also takes the files in
-# template/themes/<theme>/16x9/, which replace the theme's files of the same name; parts/layout.css holds the 16:9 layout.
+# template/themes/<theme>/16x9/, which replace the theme's files of the same name.
 #
 # Then, from inside the project folder, follow SKILL.md (voice first): put the script in SCRIPT.md,
 # one sentence per line, and run the alignment chain. Nothing here overwrites an existing file unless
-# --force is given, except .skills-dir, which is rewritten on every run.
+# --force is given.
 import argparse
 import datetime
 import io
@@ -21,41 +21,25 @@ import shutil
 import subprocess
 import sys
 import unicodedata
+from pathlib import Path
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # the pipeline that every project carries in scripts/
 PIPELINE = [
     "colab.py", "prep-voice.py", "tts.py", "asr.py", "plan-beats.py", "align-asr.py",
-    "karaoke.py", "add-sfx.py", "build.py", "look.py", "make.sh", "make-media.py", "cdp.mjs", "edit_helpers.py",
-    "audit-sync.py", "synth-sfx.py",
+    "karaoke.py", "add-sfx.py", "build.py", "manifest.py", "look.py", "make.sh", "make-media.py", "cdp.mjs",
+    "audit-sync.py", "synth-sfx.py", "check.mjs", "snapshot.mjs",
     "postiz.py", "sfx-gain.py", "settings.py", "scriptmd.py", "lint.py", "gen-media.py", "stock.py",
 ]
 # (skill source, project destination)
-ASSETS = [
-    ("assets/fonts", "assets/fonts"),
-    ("assets/vendor/gsap", "assets/vendor/gsap"),
-]
-NEON3D_ASSETS = [("assets/vendor/three", "assets/vendor/three"), ("assets/neon3d", "assets/neon3d")]
-TOON3D_ASSETS = [("assets/vendor/three", "assets/vendor/three"), ("assets/toon3d", "assets/toon3d")]
-# macro3d: the kit and fonts, and the theme's music bed and boom (cut from the reference) into the project's assets/audio/
-MACRO3D_ASSETS = [("assets/vendor/three", "assets/vendor/three"), ("assets/macro3d/kit", "assets/macro3d/kit"),
-                  ("assets/macro3d/fonts", "assets/macro3d/fonts"), ("assets/macro3d/audio", "assets/audio")]
-# papercraft: the kit (the papercraft skill's paperkit, MIT, with its LICENSE) and the paper foley into assets/audio/
-PAPERCRAFT_ASSETS = [("assets/vendor/three", "assets/vendor/three"), ("assets/papercraft/kit", "assets/papercraft/kit"),
-                     ("assets/papercraft/LICENSE", "assets/papercraft/LICENSE"), ("assets/papercraft/audio", "assets/audio")]
-# neon3d, toon3d, macro3d and papercraft: the vignette list and modules live at the project root, read by build.py and the page
-NEON3D_ROOT = ("vignettes.json", "vignettes", "SCRIPT.md", "look.json")
-# cleanui only: the scene list, beats and sounds live at the project root, read by build.py
-CLEANUI_ROOT = ("cues.json", "SCRIPT.md", "look.json")
-# stickman: the same root files as cleanui; the kit draws every stick figure, dog and prop the scenes name
-STICKMAN_ASSETS = [("assets/stickman", "assets/stickman")]
-# promptcanvas: the same root files as cleanui; the kit moves the camera over the canvas and draws every effect
-PROMPTCANVAS_ASSETS = [("assets/promptcanvas", "assets/promptcanvas")]
-# launch: the same root files as cleanui plus vignettes/ (the laptop mockup); the kit draws every shot and effect
-LAUNCH_ASSETS = [("assets/launch", "assets/launch")]
-# chatflow: the same root files as cleanui; the kit draws every shot, seam and effect of the app film
-CHATFLOW_ASSETS = [("assets/chatflow", "assets/chatflow")]
+ASSETS = [("assets/fonts", "assets/fonts")]
+# the theme's data files live at the project root, read by build.py; the theme's vignettes/ folder holds library models
+ROOT_FILES = {
+    "neon3d": ("vignettes.json", "SCRIPT.md", "look.json"),
+    "toon3d": ("vignettes.json", "SCRIPT.md", "look.json"),
+    "cleanui": ("cues.json", "SCRIPT.md", "look.json"),
+}
 
 
 def slug(s):
@@ -81,24 +65,35 @@ ap = argparse.ArgumentParser()
 ap.add_argument("dest")
 ap.add_argument("--name", default=None)
 ap.add_argument("--voice", default=None)
-ap.add_argument("--theme", choices=["neon3d", "toon3d", "macro3d", "papercraft", "cleanui", "stickman", "promptcanvas", "launch", "chatflow"], required=True)
+ap.add_argument("--theme", choices=["neon3d", "toon3d", "cleanui"], required=True)
 ap.add_argument("--format", choices=["9x16", "16x9"], default="9x16")
 ap.add_argument("--force", action="store_true")
+ap.add_argument("--engine", help=argparse.SUPPRESS)   # retired: channel wrappers written before the cutover still pass it
 a = ap.parse_args()
+if a.engine is not None:
+    if a.engine != "remotion":
+        ap.error("--engine is retired and takes only the old value remotion, not %r; remove the option" % a.engine)
+    print("warning: --engine remotion is deprecated and does nothing; remove it from your new-video script", file=sys.stderr)
 
-THEME_DIR = os.path.join(SKILL, "template", "themes", a.theme)
+TEMPLATE = os.path.join(SKILL, "template")
+TEMPLATE_ENTRIES = ("package.json", "remotion.config.ts", "tsconfig.json")
+THEME_DIR = os.path.join(TEMPLATE, "themes", a.theme)
 # theme file name -> source; a 16x9 project takes the files in the theme's 16x9/ folder over the same names
-SOURCES = {e: os.path.join(THEME_DIR, e) for e in os.listdir(THEME_DIR) if e != "16x9"}
+SOURCES = {e: os.path.join(THEME_DIR, e) for e in os.listdir(THEME_DIR) if e not in {"16x9", "src"}}
+theme_src = [Path(THEME_DIR, "src")]
 if a.format != "9x16":
     FORMAT_DIR = os.path.join(THEME_DIR, a.format)
     if not os.path.isdir(FORMAT_DIR):
         sys.exit("theme %s has no %s layout yet; use --format 9x16 or another theme" % (a.theme, a.format))
-    SOURCES.update({e: os.path.join(FORMAT_DIR, e) for e in os.listdir(FORMAT_DIR)})
-clash = sorted(set(SOURCES) & set(os.listdir(os.path.join(SKILL, "template", "parts"))))
-if clash:
-    sys.exit("theme %s collides with template/parts/: %s" % (a.theme, ", ".join(clash)))
+    SOURCES.update({e: os.path.join(FORMAT_DIR, e) for e in os.listdir(FORMAT_DIR) if e != "src"})
+    theme_src.append(Path(FORMAT_DIR, "src"))
 
 dest = os.path.abspath(a.dest)
+legacy = [n for n in ("parts", "hyperframes.json", "index.html") if os.path.exists(os.path.join(dest, n))]
+if legacy and not a.force:
+    sys.exit("%s is a legacy project (it holds %s). Its old package.json and scripts would stay, "
+             "so scaffold into a fresh folder instead and copy your script, voice, and media there."
+             % (dest, ", ".join(legacy)))
 os.makedirs(dest, exist_ok=True)
 pid = slug(os.path.basename(dest))
 name = a.name or os.path.basename(dest)
@@ -108,31 +103,32 @@ if os.path.exists(meta) and not a.force:
     if old.get("id") != "my-video" and old.get("format", "9x16") != a.format:
         sys.exit("%s is a %s project; a new format needs a new folder" % (dest, old.get("format", "9x16")))
 
-for entry in os.listdir(os.path.join(SKILL, "template")):
-    if entry != "themes":  # the chosen theme goes into parts/ below
-        put(os.path.join(SKILL, "template", entry), os.path.join(dest, entry), a.force)
-for entry, src in sorted(SOURCES.items()):
-    if (a.theme in ("neon3d", "toon3d", "macro3d", "papercraft") and entry in NEON3D_ROOT) or (a.theme in ("cleanui", "stickman", "promptcanvas", "launch", "chatflow") and entry in CLEANUI_ROOT) \
-            or (a.theme == "launch" and entry == "vignettes"):
-        target = os.path.join(dest, entry)
-        # the theme's sample script replaces the shared one, never an author's script
-        fresh = entry == "SCRIPT.md" and io.open(target, encoding="utf-8").read() == \
-            io.open(os.path.join(SKILL, "template", "SCRIPT.md"), encoding="utf-8").read()
-        put(src, target, a.force or fresh)
+for entry in os.listdir(TEMPLATE):
+    if entry in ("themes", "src") or entry in TEMPLATE_ENTRIES:
         continue
-    put(src, os.path.join(dest, "parts", entry), a.force)
+    put(os.path.join(TEMPLATE, entry), os.path.join(dest, entry), a.force)
+for entry in TEMPLATE_ENTRIES:
+    put(os.path.join(TEMPLATE, entry), os.path.join(dest, entry), a.force)
+# Resolve overrides before copying so an existing project still honors --force.
+remotion_sources = {}
+for source in [Path(TEMPLATE, "src"), *theme_src]:
+    remotion_sources.update({file.relative_to(source): file for file in source.rglob("*") if file.is_file()})
+for relative, file in remotion_sources.items():
+    put(file, Path(dest, "src", relative), a.force)
+for entry, src in sorted(SOURCES.items()):
+    if entry not in ROOT_FILES[a.theme]:
+        continue
+    target = os.path.join(dest, entry)
+    # the theme's sample script replaces the shared one, never an author's script
+    fresh = entry == "SCRIPT.md" and io.open(target, encoding="utf-8").read() == \
+        io.open(os.path.join(SKILL, "template", "SCRIPT.md"), encoding="utf-8").read()
+    put(src, target, a.force or fresh)
 for f in PIPELINE:
     put(os.path.join(SKILL, "scripts", f), os.path.join(dest, "scripts", f), a.force)
-for src, dst in ASSETS + (NEON3D_ASSETS if a.theme == "neon3d" else []) \
-        + (STICKMAN_ASSETS if a.theme == "stickman" else []) + (TOON3D_ASSETS if a.theme == "toon3d" else []) \
-        + (MACRO3D_ASSETS if a.theme == "macro3d" else []) + (PAPERCRAFT_ASSETS if a.theme == "papercraft" else []) \
-        + (PROMPTCANVAS_ASSETS if a.theme == "promptcanvas" else []) + (LAUNCH_ASSETS if a.theme == "launch" else []) \
-        + (CHATFLOW_ASSETS if a.theme == "chatflow" else []):
+for src, dst in ASSETS:
     put(os.path.join(SKILL, src), os.path.join(dest, dst), a.force)
 for d in ("assets/audio", "assets/logos", "assets/video/src", "assets/img", "research/shots", "snapshots"):
     os.makedirs(os.path.join(dest, d), exist_ok=True)
-pointer = os.path.join(dest, ".skills-dir")
-io.open(pointer, "w", encoding="utf-8", newline="\n").write(os.path.dirname(SKILL) + "\n")
 
 if a.force or not os.path.exists(meta) or json.load(io.open(meta, encoding="utf-8")).get("id") == "my-video":
     json.dump({"id": pid, "name": name, "createdAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"), "theme": a.theme, "format": a.format},
@@ -147,14 +143,13 @@ if p.get("name") in (None, "my-video"):
 print("project: %s  (id %s, %s)" % (dest, pid, a.format))
 if a.voice:
     subprocess.run([sys.executable, os.path.join("scripts", "prep-voice.py"), os.path.abspath(a.voice)], cwd=dest, check=True)
-print('''
-next (from the project folder):
-  1. SCRIPT.md        the script, one sentence per line, exactly as spoken
-  2. python scripts/prep-voice.py "<recording>"        (skip if you passed --voice)
-  3. python scripts/asr.py small
-     python scripts/plan-beats.py                     (edit SCENES first)
-     python scripts/align-asr.py                      (syllable times, cut points in silence)
-  4. author parts/ at the times in syl-times.json, set SC in scripts/build.py
-  5. bash scripts/make.sh  ->  npm run check  ->  npx hyperframes snapshot ...
-  6. npx hyperframes preview --background   — hand over the link; render only when asked
-''')
+npm = "npm.cmd" if os.name == "nt" else "npm"
+npx = "npx.cmd" if os.name == "nt" else "npx"
+subprocess.run([npm, "install"], cwd=dest, check=True)
+if os.environ.get("SF_SKIP_REMOTION_SKILLS") != "1":
+    try:
+        subprocess.run([npx, "remotion", "skills", "add"], cwd=dest, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        print("Warning: Remotion skills installation failed. Retry from the project folder: npx remotion skills add",
+              file=sys.stderr)
+print("Next: prepare the voice and timing inputs, run bash scripts/make.sh, then run npm run dev.")

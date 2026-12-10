@@ -5,9 +5,8 @@
 $ErrorActionPreference = 'Stop'
 $Repo = 'sitien173/scene-flow'
 $Raw = "https://raw.githubusercontent.com/$Repo/main"
-$Hyperframes = 'hyperframes@0.9.84'
 $MinPython = [version]'3.10'
-$MinNode = [version]'22.0'
+$MinNode = [version]'22.18'
 $MinBlender = [version]'4.2'
 
 function Ok($m) { Write-Host "  [ok]      $m" }
@@ -212,13 +211,16 @@ for line in open(sys.argv[1]):
   }
   if (-not $ready) { Stop-Install 'scene-flow is not installed for any coding agent.' }
 
-  Step 'HyperFrames check'
-  Write-Host '  The first check downloads the headless Chrome browser that HyperFrames renders with.'
-  if (Ask 'Run the HyperFrames check now?') {
-    npx --yes $Hyperframes doctor
-    if ($LASTEXITCODE -ne 0) { Write-Host "  Fix the failed items above, then run: npx --yes $Hyperframes doctor" }
-  }
-  else { Write-Host "  Skipped. Run it later with: npx --yes $Hyperframes doctor" }
+  Step 'Remotion license'
+  Write-Host '  Remotion has its own license. The Free License covers an individual, for personal or'
+  Write-Host '  commercial use; an organization or team of up to 3 people; a non-profit or not-for-profit'
+  Write-Host '  organization; and evaluation before commercial use. Some non-profit categories need written'
+  Write-Host '  permission from Remotion, such as government entities, educational institutions, commercial'
+  Write-Host '  subsidiaries, trade associations, and organizations that mainly serve commercial interests.'
+  Write-Host '  Other users need a Company License. Check eligibility at'
+  Write-Host '  https://www.remotion.dev/docs/license/faq. This is not legal advice.'
+  Write-Host '  The first render downloads a headless Chrome browser. To get it earlier, run'
+  Write-Host '  npx remotion browser ensure in a project folder.'
 
   Write-Host "`nDone. Open a new PowerShell window, start $($ready -join '/') in the folder for your videos, and ask for a video."
 }

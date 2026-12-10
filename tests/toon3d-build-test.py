@@ -37,7 +37,7 @@ class Toon3dBuild(unittest.TestCase):
     def project(self):
         d = tempfile.mkdtemp(dir=TMP)
         shutil.rmtree(d)
-        shutil.copytree(FIXTURE, d, ignore=shutil.ignore_patterns("snapshots"))
+        shutil.copytree(FIXTURE, d, ignore=shutil.ignore_patterns("snapshots", "node_modules"))
         return d
 
     def build(self, d):
@@ -81,11 +81,21 @@ class Toon3dBuild(unittest.TestCase):
         self.assertTrue(all(b - a >= 3.0 for a, b in zip(pops, pops[1:])), pops)
         self.assertIn("sfx: pop at", r.stdout)
         # the light state carries over: loop ramps day -> night, end stays at night
-        with open(os.path.join(d, "index.html"), encoding="utf-8") as f:
-            page = f.read()
-        self.assertIn('"id":"loop"', page)
-        self.assertRegex(page, r'"id":"loop".*?"light":\{"from":\{"time":"day","dim":1\.0\},"to":\{"time":"night"')
-        self.assertRegex(page, r'"id":"end".*?"light":\{"from":\{"time":"night"')
+        with open(os.path.join(d, "src", "manifest.json"), encoding="utf-8") as f:
+            rows = {row["id"]: row for row in json.load(f)["theme"]["vignettes"]}
+        self.assertEqual(rows["loop"]["light"]["from"], {"time": "day", "dim": 1.0})
+        self.assertEqual(rows["loop"]["light"]["to"]["time"], "night")
+        self.assertEqual(rows["end"]["light"]["from"]["time"], "night")
+
+    def test_key_words_are_marked_in_the_manifest(self):
+        # karaoke.py KEYS: a unit that spells a key word gets "key": true; every other unit has no key field.
+        keys = {"tủ lạnh", "hơi nóng", "dàn lạnh", "ga lạnh", "máy nén", "dàn nóng", "giảm áp", "lưng tủ"}
+        with open(os.path.join(FIXTURE, "src", "manifest.json"), encoding="utf-8") as f:
+            units = [u for cap in json.load(f)["captions"] for u in cap["units"]]
+        spelled = [u for u in units if re.sub(r"[^\w\s]", "", u["text"].lower()) in keys]
+        self.assertTrue(spelled, "the sample script holds no key word")
+        self.assertTrue(all(u.get("key") is True for u in spelled), spelled)
+        self.assertEqual([u for u in units if "key" in u], spelled)
 
     def test_invalid_transitions(self):
         def first_not_open(vs):
@@ -135,12 +145,11 @@ class Toon3dBuild(unittest.TestCase):
 
     def test_missing_module(self):
         d = self.project()
-        os.remove(os.path.join(d, "vignettes", "pipe.js"))
+        os.remove(os.path.join(d, "src", "vignettes", "pipe.tsx"))
         self.rejects(d, "missing vignette module", "pipe")
 
     def test_banned_api(self):
-        targets = (os.path.join("vignettes", "pipe.js"), os.path.join("vignettes", "fridge", "fridge.js"),
-                   os.path.join("assets", "toon3d", "kit", "fx.js"))
+        targets = (os.path.join("src", "vignettes", "pipe.tsx"), os.path.join("src", "vignettes", "models", "fridge.tsx"))
         for path in targets:
             for code in ("const x = Math['random']();", "// Date.now() would make frames depend on wall time",
                          "requestAnimationFrame(update);"):
@@ -149,6 +158,45 @@ class Toon3dBuild(unittest.TestCase):
                     with open(os.path.join(d, path), "a", encoding="utf-8") as f:
                         f.write("\n" + code + "\n")
                     self.rejects(d, "banned API", path)
+
+    def test_banned_api_in_remotion_vignette(self):
+        for code in ("export const probe = () => performance.now();", "export const probe = () => Math.random();"):
+            with self.subTest(code=code):
+                d = self.project()
+                os.makedirs(os.path.join(d, "src", "vignettes"), exist_ok=True)
+                with open(os.path.join(d, "src", "vignettes", "probe.tsx"), "w", encoding="utf-8") as f:
+                    f.write(code + "\n")
+                self.rejects(d, "banned API", os.path.join("src", "vignettes", "probe.tsx"))
+
+    def test_remotion_theme_sources_use_no_banned_api(self):
+        # The Remotion theme and vignette sources must draw every frame from time alone.
+        banned = re.compile(r"\b(useFrame|Math\.random|Date\.now|performance\.now|requestAnimationFrame)\b")
+        src = os.path.join(ROOT, "skills", "scene-flow", "template", "themes", "toon3d", "src")
+        for base, _, names in os.walk(src):
+            for name in names:
+                if name.endswith((".ts", ".tsx")):
+                    path = os.path.join(base, name)
+                    with open(path, encoding="utf-8") as f:
+                        for number, line in enumerate(f, 1):
+                            code = line.split("//", 1)[0]
+                            with self.subTest(path=path, line=number):
+                                self.assertIsNone(banned.search(code), line)
+
+    def test_theme_css_has_no_contrast_bypass(self):
+        # A gradient image on .sf-stage made scripts/check.mjs skip the contrast test. Text needs its own backing.
+        path = os.path.join(ROOT, "skills", "scene-flow", "template", "themes", "toon3d", "src", "theme", "theme.css")
+        with open(path, encoding="utf-8") as f:
+            css = f.read()
+        stage = re.search(r"\.sf-stage\s*\{[^}]*\}", css).group(0)
+        self.assertNotIn("gradient", stage)
+        key = re.search(r"\.kb-key\s*\{[^}]*\}", css).group(0)
+        self.assertIn("var(--caption-key)", key, "key words take the key color of the look")
+
+    def test_first_vignette_opens_with_the_crane(self):
+        with open(os.path.join(FIXTURE, "vignettes.json"), encoding="utf-8") as f:
+            first = json.load(f)["vignettes"][0]
+        self.assertTrue(first["in"].get("open"), "the first vignette must open with the crane")
+        self.assertEqual(first["in"]["kind"], "move")
 
     def test_rejects_bad_look_colour(self):
         d = self.project()
@@ -165,18 +213,15 @@ class Toon3dBuild(unittest.TestCase):
 
 
 class Toon3dBuild16x9(unittest.TestCase):
-    def test_page_is_1920x1080_with_plain_subtitles(self):
-        with open(os.path.join(FIXTURE16, "index.html"), encoding="utf-8") as f:
-            page = f.read()
-        with open(os.path.join(FIXTURE16, "parts", "layout.css"), encoding="utf-8") as f:
-            layout = f.read().strip()
-        self.assertIn('data-width="1920" data-height="1080"', page)
-        self.assertIn('<canvas id="toon3d-canvas" width="1920" height="1080"', page)
-        self.assertIn("const WIDTH = 1920;\n        const HEIGHT = 1080;", page)
-        self.assertIn(layout, page)
-        self.assertIn('class="kin"', page)
-        self.assertNotIn('class="kw"', page)
-        self.assertNotIn("@@", page)
+    def test_manifest_is_1920x1080_with_bottom_subtitles(self):
+        with open(os.path.join(FIXTURE16, "src", "manifest.json"), encoding="utf-8") as f:
+            manifest = json.load(f)
+        self.assertEqual((manifest["width"], manifest["height"]), (1920, 1080))
+        self.assertTrue(manifest["captions"])
+        self.assertEqual({cue["side"] for cue in manifest["captions"]}, {"bottom"})
+        self.assertFalse([u for cue in manifest["captions"] for u in cue["units"] if "key" in u], "plain subtitles carry no key")
+        for name in ("parts", "index.html"):
+            self.assertFalse(os.path.exists(os.path.join(FIXTURE16, name)), name)
 
 
 if __name__ == "__main__":

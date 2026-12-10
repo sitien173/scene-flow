@@ -1,9 +1,8 @@
-# The look of a project: look.json holds every colour the theme draws with, and the cleanui, stickman, promptcanvas,
-# launch and chatflow page background.
+# The look of a project: look.json holds every colour the theme draws with, and the cleanui page background.
 #
 # A colour is #RRGGBB, or the name of a palette role. A palette role may name another role only when that
 # role holds #RRGGBB itself (one step, no chains). build.py writes the roles as CSS variables, karaoke.py reads
-# the caption colours, and the neon3d, toon3d, macro3d and papercraft kits read the same values in the page through window.SF_LOOK.
+# the caption colours, and the neon3d and toon3d kits read the same values in the page through window.SF_LOOK.
 import io
 import json
 import re
@@ -25,51 +24,10 @@ SPEC = {
         "background": {"sky": "color", "sky-dusk": "color", "sky-night": "color", "window": "color"},
         "caption": {"lit": "color", "unlit": "color", "key": "color"},
     },
-    "macro3d": {
-        "palette": dict.fromkeys(("beam", "beam-hot", "beam-deep", "green", "green-soft", "scan", "ping", "dot", "dot-hot",
-                                  "panel", "metal", "mirror", "porcelain", "label-panel", "keyword", "unit", "label",
-                                  "counter", "leader", "ink"), "color"),
-        "background": dict.fromkeys(("top", "bottom", "floor", "macro", "space", "dark-top", "dark-bottom"), "color"),
-        "caption": {"text": "color"},
-    },
-    # papercraft: ground and stock are the page and the card stock, leak the colour shadows let through (never grey);
-    # the other palette roles print the sample valley. background holds the light; caption the paper strip.
-    "papercraft": {
-        "palette": dict.fromkeys(("ground", "stock", "leak", "ink", "accent", "grass", "hill", "hill-far", "leaf",
-                                  "leaf-accent", "trunk", "rock", "snow", "water", "water-deep", "cloud", "cloud-dark",
-                                  "sun", "sun-ray", "roof", "wall", "rain"), "color"),
-        "background": dict.fromkeys(("key", "fill", "sky", "haze"), "color"),
-        "caption": dict.fromkeys(("lit", "unlit", "strip", "edge"), "color"),
-    },
     "cleanui": {
         "palette": dict.fromkeys(("paper", "surface", "ink", "on-ink", "on-accent", "unread", "accent", "mascot", "face",
                                   "term", "term-text", "term-dim", "line"), "color"),
         "background": {"kind": "kind", "color": "color", "to": "color", "pitch": "pitch"},
-        "caption": {"lit": "color", "unlit": "color"},
-    },
-    "stickman": {
-        "palette": dict.fromkeys(("paper", "surface", "ink", "on-ink", "unread", "accent"), "color"),
-        "background": {"kind": "kind", "color": "color", "to": "color", "pitch": "pitch"},
-        "caption": {"lit": "color", "unlit": "color"},
-    },
-    "promptcanvas": {
-        "palette": dict.fromkeys(("paper", "surface", "ink", "on-ink", "unread", "accent", "tray", "shadow", "mark",
-                                  "ec-dark", "ec-glow", "ec-dot"), "color"),
-        "background": {"kind": "kind", "color": "color", "to": "color", "pitch": "pitch"},
-        "caption": {"lit": "color", "unlit": "color"},
-    },
-    "launch": {
-        "palette": dict.fromkeys(("paper", "ground", "recap", "canvas", "surface", "island", "on-island", "ink", "navy",
-                                  "accent", "key-to", "logo-a", "logo-b", "logo-c", "pill", "idle", "good", "line",
-                                  "metal", "bezel"), "color"),
-        "background": {"color": "color", "to": "color"},
-        "caption": {"lit": "color", "unlit": "color"},
-    },
-    "chatflow": {
-        "palette": dict.fromkeys(("paper", "blob", "canvas", "surface", "chip", "ink", "ink-2", "muted", "line", "idle",
-                                  "placeholder", "skeleton", "button", "accent", "accent-2", "teal", "key", "file-a",
-                                  "file-b", "dark", "dark-glow", "pill", "kin-dim", "kin-lit", "packet"), "color"),
-        "background": {"color": "color", "to": "color"},
         "caption": {"lit": "color", "unlit": "color"},
     },
 }

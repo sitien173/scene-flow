@@ -3,7 +3,7 @@
 #   python "<skill>/scripts/gpu-check.py"
 #
 # Prints what it found, then "recommendation: local" or "recommendation: colab" with the install
-# steps that are still missing. Local means asr.py --local (whisper.cpp through hyperframes transcribe)
+# steps that are still missing. Local means asr.py --local (whisper-cli)
 # and tts.py --provider local (VieNeu-TTS in this Python). Run from the skill; not copied into projects.
 import importlib.util
 import platform
@@ -28,7 +28,7 @@ def nvidia():
 
 gpus = nvidia()
 apple = sys.platform == "darwin" and platform.machine() == "arm64"
-whisper = settings.get("HYPERFRAMES_WHISPER_PATH") or shutil.which("whisper-cli")
+whisper = settings.get("WHISPER_CLI_PATH") or shutil.which("whisper-cli")
 vieneu = importlib.util.find_spec("vieneu") is not None
 
 if gpus:
@@ -49,11 +49,10 @@ if not whisper:
     if apple:
         print("  whisper.cpp with Metal:  brew install whisper-cpp")
     else:
-        # hyperframes builds whisper.cpp itself with a plain `cmake -B build`, which is CPU only
         print("  whisper.cpp with CUDA:")
         print("    git clone https://github.com/ggml-org/whisper.cpp && cd whisper.cpp")
         print("    cmake -B build -DGGML_CUDA=1 && cmake --build build -j --config Release")
-        print("    then add HYPERFRAMES_WHISPER_PATH=<full path of build/bin/whisper-cli> to %s" % settings.PATH)
+        print("    then add WHISPER_CLI_PATH=<full path of build/bin/whisper-cli> to %s" % settings.PATH)
 if not vieneu:
     if apple:
         print('  VieNeu-TTS (ONNX, faster than MPS on Apple Silicon):  pip install vieneu')

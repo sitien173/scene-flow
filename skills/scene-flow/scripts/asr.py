@@ -12,18 +12,20 @@
 # Needs a server from colab-session.py up, or COLAB_URL and COLAB_TOKEN in ~/.config/scene-flow/.env. Output is words with start/end
 # times, which the map can then be built from as measurement instead of inference.
 #
-# --local runs whisper.cpp on this machine through hyperframes transcribe instead; gpu-check.py says
+# --local runs whisper-cli on this machine instead; gpu-check.py says
 # when that is worth it. The words then carry no confidence, which nothing downstream reads.
-# A whisper-cli built with CUDA is passed to hyperframes from HYPERFRAMES_WHISPER_PATH in that .env.
+# Set WHISPER_CLI_PATH in that .env to use a specific build. A model name such as "small"
+# uses models/ggml-small.bin; pass the path to a multilingual .bin file to use another location.
 #   python scripts/asr.py [model] [audio] [--local]
 import io
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
+import wave
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import colab
@@ -41,22 +43,32 @@ if not os.path.isfile(AUDIO):
     sys.exit("audio file not found: %s" % AUDIO)
 
 if LOCAL:
-    # --engine whisper: Parakeet does not cover Vietnamese. --dir in a temp folder, because transcribe
-    # rewrites caption arrays in every HTML file under --dir.
-    tmp = tempfile.mkdtemp(prefix="asr-")
-    env = {k: v for k, v in os.environ.items() if k != "HYPERFRAMES_WHISPER_PATH"}
-    if settings.get("HYPERFRAMES_WHISPER_PATH"):
-        env["HYPERFRAMES_WHISPER_PATH"] = settings.get("HYPERFRAMES_WHISPER_PATH")
-    done = subprocess.run([shutil.which("npx") or "npx", "--yes", "hyperframes@0.9.84", "transcribe",
-                           os.path.abspath(AUDIO), "--engine", "whisper", "--model", MODEL, "--language", "vi",
-                           "--json", "--dir", tmp], stdout=subprocess.PIPE, text=True, encoding="utf-8", env=env)
-    if done.returncode:
-        sys.exit("local ASR failed: %s" % done.stdout.strip()[-500:])
-    info = json.loads(done.stdout.strip().splitlines()[-1])
-    words = [{"w": w["text"], "s": w["start"], "e": w["end"]}
-             for w in json.load(io.open(info["transcriptPath"], encoding="utf-8"))]
-    result = {"model": MODEL, "language": "vi", "duration": info["durationSeconds"], "segments": [], "words": words}
-    json.dump(result, io.open("asr-words.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    whisper = settings.get("WHISPER_CLI_PATH") or "whisper-cli"
+    model_path = Path(MODEL) if MODEL.endswith(".bin") else Path("models") / f"ggml-{MODEL.removesuffix('.en')}.bin"
+    with tempfile.TemporaryDirectory(prefix="asr-") as tmp:
+        wav = Path(tmp) / "voice.wav"
+        output = Path(tmp) / "transcript"
+        try:
+            subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.abspath(AUDIO), "-vn",
+                            "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(wav)],
+                           check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            with wave.open(str(wav), "rb") as audio:
+                duration = round(audio.getnframes() / audio.getframerate(), 3)
+            # With word splitting, each JSON transcription segment is one timed word.
+            subprocess.run([whisper, "--model", str(model_path), "--file", str(wav), "--language", "vi",
+                            "--max-len", "1", "--split-on-word", "--suppress-nst",
+                            "--output-json", "--output-file", str(output)],
+                           check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            transcript = json.loads(output.with_suffix(".json").read_text(encoding="utf-8"))
+        except subprocess.CalledProcessError as exc:
+            sys.exit("local ASR failed: %s" % (exc.stderr.strip()[-500:] or str(exc)))
+        except (OSError, ValueError, EOFError, wave.Error) as exc:
+            sys.exit("local ASR failed: %s" % exc)
+    words = [{"w": row["text"].strip(), "s": row["offsets"]["from"] / 1000, "e": row["offsets"]["to"] / 1000}
+             for row in transcript["transcription"] if row["text"].strip()]
+    result = {"model": MODEL, "language": "vi", "duration": duration, "segments": [], "words": words}
+    with io.open("asr-words.json", "w", encoding="utf-8") as f:
+        json.dump(result, f, ensure_ascii=False, indent=1)
     print("%d words -> asr-words.json" % len(words))
     sys.exit(0)
 

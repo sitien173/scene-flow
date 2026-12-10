@@ -1,9 +1,9 @@
 # Create videos\<yyyy-mm>-<slug>\ with scene-flow, then apply the branding from brand\brand.json.
-# usage: powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice-recording] [-Format 9x16|16x9]
+# usage: powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <neon3d|toon3d|cleanui> [voice-recording] [-Format 9x16|16x9]
 param(
   [Parameter(Mandatory = $true)][ValidatePattern('^[a-z0-9]+(-[a-z0-9]+)*$')][string]$Slug,
   [Parameter(Mandatory = $true)][string]$Name,
-  [Parameter(Mandatory = $true)][ValidateSet('neon3d', 'toon3d', 'macro3d', 'papercraft', 'cleanui', 'stickman', 'promptcanvas', 'launch', 'chatflow')][string]$Theme,
+  [Parameter(Mandatory = $true)][ValidateSet('neon3d', 'toon3d', 'cleanui')][string]$Theme,
   [string]$Voice,
   [ValidateSet('9x16', '16x9')][string]$Format = '9x16'
 )
@@ -33,7 +33,7 @@ try {
   $projectArgs = @((Join-Path $skill 'scripts/new-project.py'), $dest, '--name', $Name, '--theme', $Theme, '--format', $Format)
   if ($Voice) { $projectArgs += @('--voice', $Voice) }
   & python @projectArgs
-  if ($LASTEXITCODE -ne 0) { throw "new-project.py failed with exit code $LASTEXITCODE" }
+  if ($LASTEXITCODE -ne 0) { throw "new-project.py failed with code $LASTEXITCODE" }
   Copy-Item -Path 'brand/logos/*' -Destination (Join-Path $dest 'assets/logos') -Recurse -Force
 
   $branding = @'
@@ -50,7 +50,7 @@ if not brand.get("logo"):
     print("brand/brand.json has no logo; the end card keeps the template logo")
 '@
   $branding | & python - (Join-Path $dest 'scripts/build.py')
-  if ($LASTEXITCODE -ne 0) { throw "branding failed with exit code $LASTEXITCODE" }
+  if ($LASTEXITCODE -ne 0) { throw "branding failed with code $LASTEXITCODE" }
   Write-Output "Created $dest"
 }
 finally {

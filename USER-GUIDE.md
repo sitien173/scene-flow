@@ -4,7 +4,7 @@ This guide is designed for creators and non-programmers. Follow the steps in seq
 
 ## 1. Installation
 
-Run the one-line installer from the [README](README.EN.md#install). You need at least one coding agent installed first: Claude Code, Codex, Pi, agy, or the Antigravity IDE. The installer does not install an agent. It checks Git, Python, Node.js, FFmpeg, and the Python packages, offers optional Blender for detailed 3D models, then adds the scene-flow plugin to each agent it finds, and asks before installing anything. When it finishes, open a new terminal and start your agent.
+Run the one-line installer from the [README](README.EN.md#install). You need at least one coding agent installed first: Claude Code, Codex, Pi, agy, or the Antigravity IDE. The installer does not install an agent. It checks Git, Python, Node.js 22.18 or newer, FFmpeg, and the Python packages, offers optional Blender for detailed 3D models, then adds the scene-flow plugin to each agent it finds, and asks before installing anything. When it finishes, open a new terminal and start your agent.
 
 ## 2. Preparing Content
 
@@ -78,7 +78,7 @@ Select one of four audio sources:
      ```bash
      python skills/scene-flow/scripts/gpu-check.py
      ```
-     It looks for an NVIDIA GPU or Apple Silicon. On `recommendation: local`, it prints the install steps that are still missing: `vieneu` for the voice, and whisper.cpp for ASR. With an NVIDIA GPU, whisper.cpp must be built with CUDA and the line `HYPERFRAMES_WHISPER_PATH=<path of its whisper-cli>` added to `~/.config/scene-flow/.env`; otherwise `hyperframes transcribe` builds a copy that runs on the CPU only.
+     It looks for an NVIDIA GPU or Apple Silicon. On `recommendation: local`, it prints the install steps that are still missing: `vieneu` for the voice, and whisper.cpp for ASR. With an NVIDIA GPU, whisper.cpp must be built with CUDA and the line `WHISPER_CLI_PATH=<path of its whisper-cli>` added to `~/.config/scene-flow/.env`; otherwise `asr.py --local` runs the `whisper-cli` that it finds on PATH.
    - Generate the voice and run ASR on this machine. The options are the same as on Colab:
      ```bash
      python scripts/tts.py --provider local --voice "<name>"
@@ -110,7 +110,7 @@ Kịch bản:
 ```
 *(English gloss: Create a TikTok video about topic. Voice file: "recordings/voice.wav". 1. Include product logos. 2. Use visuals/recordings instead of text. 3. Use intro.mp4 for the opening. Script: one sentence per line.)*
 
-There is no default theme. Before creating each project, Claude asks which theme to use and suggests the previous project's theme. To answer up front, include `--theme neon3d`, `--theme toon3d`, `--theme macro3d`, `--theme papercraft`, `--theme cleanui`, `--theme stickman`, `--theme promptcanvas`, `--theme launch`, or `--theme chatflow` in your prompt.
+There is no default theme. Before creating each project, Claude asks which theme to use. It suggests the previous project's theme only when that theme is neon3d, toon3d, or cleanui. To answer up front, include `--theme neon3d`, `--theme toon3d`, or `--theme cleanui` in your prompt.
 
 Claude also asks for the format: 9:16 for TikTok, Reels, and YouTube Shorts, or 16:9 for a regular YouTube video of 5 to 15 minutes or longer. 16:9 works with every theme. A 16:9 video gets plain subtitles at the bottom instead of word-by-word captions. Each project keeps one format.
 
@@ -118,19 +118,7 @@ The neon3d theme shows short neon 3D scenes with one idea each. Each scene start
 
 The toon3d theme shows one cartoon 3D world with ink outlines on a light background. The camera flies between setups in that world, changes the time of day, or cuts. Callout labels point at objects, and the caption keywords turn red. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains how a fridge moves heat. See [the toon3d theme guide](skills/scene-flow/references/themes/toon3d.md).
 
-The macro3d theme looks like a studio product film about hardware: polished chrome, dark glass, and glowing accents on an empty blue-grey set. The camera pushes into surfaces, passes into macro close-ups, and pulls back out. Title cards wipe in with a glowing edge, and a magnifier pops out of an object to type a tiny number. Captions are short white cards on a dark box. The theme ships its own music bed and a deep boom. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains how a disk drive stores a photo. See [the macro3d theme guide](skills/scene-flow/references/themes/macro3d.md).
-
-The papercraft theme shows a paper-craft diorama in 3D. Cut-paper trees, mountains, clouds, and a sun stand up on hinges over a printed paper valley, and a tilt-shift lens makes the valley look like a small model. Scenes change with a camera glide, a fold where the pieces fall flat and new ones stand up, or a cut. Captions sit on a cream paper strip. The theme ships its own paper flap, slap, and rustle sounds and no music. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains the water cycle. See [the papercraft theme guide](skills/scene-flow/references/themes/papercraft.md).
-
 The cleanui theme shows a light 2D stage for AI tools and apps. Rounded cards and icon tiles appear one by one, captions sit in the top band and light up word by word, and an original teal mascot appears in each chapter. The project has a `cues.json` file that sets the timing of each beat. See [the cleanui theme guide](skills/scene-flow/references/themes/cleanui.md).
-
-The stickman theme shows hand-drawn stick figures, a dog, and everyday objects on a plain page. Claude draws them in code, so there are no image files to supply. Like cleanui, the project has a `cues.json` file that sets the timing of each scene and beat. See [the stickman theme guide](skills/scene-flow/references/themes/stickman.md).
-
-The promptcanvas theme shows one white canvas. Each request is typed into a prompt box, the result stands up behind it as a card, and a virtual camera flies along a teal line from one request to the next. It ends with an overview of every card and the brand mark. The project has a `cues.json` file that lists the camera shots and the timing of each beat. See [the promptcanvas theme guide](skills/scene-flow/references/themes/promptcanvas.md).
-
-The launch theme is a bright product launch around one laptop screen. Short titles rise on a white background, a black island pill opens into a tool panel, each tool gets its own screen that then shrinks into a corner, a grid sums them up, and the video ends on the laptop with your brand above it. Captions are one light pill under the screen. The project has a `cues.json` file that lists the shots and the timing of each beat. See [the launch theme guide](skills/scene-flow/references/themes/launch.md).
-
-The chatflow theme is a bright film about an AI assistant. Cards on a white background wire up to each other, a chat app types a question and streams the answer, check cards and a checklist tick through the work, a dashboard sums it up, and a short line in big words appears on a dark panel. The video ends on a dark card with your brand in a pill whose edge lights up. Captions are one line in a band above the picture; spoken words turn black. The project has a `cues.json` file that lists the shots and the timing of each beat. See [the chatflow theme guide](skills/scene-flow/references/themes/chatflow.md).
 
 If you have not recorded audio yet, omit the audio file path. Claude offers the voice options above. To synthesize voice via Colab, state: `Dùng giọng AI từ Colab`.
 
@@ -138,7 +126,7 @@ If screen recordings contain private information (conversation names, emails, fi
 
 ## 4. Preview and Feedback
 
-When generation completes, Claude provides a preview link such as `http://localhost:3002/#project/<name>`. Open the link in your browser and press play.
+When generation completes, Claude starts Remotion Studio and gives you the link that it prints, usually `http://localhost:3000`. Open the link in your browser and press play.
 
 To adjust the composition, describe what needs refinement:
 
@@ -171,15 +159,19 @@ echo '@AGENTS.md' > CLAUDE.md
 
 The template contains example preferences. Edit them to match your style and delete the ones that do not apply. Claude Code loads this `CLAUDE.md` in every project below the folder. Do not create the file in your home folder, because Claude Code would then load it in every session you start there.
 
-If HyperFrames Studio reports "the preview did not reload" or continues displaying previous frames, reload the browser tab (F5) and wait 20 seconds.
+If Remotion Studio continues to display previous frames, reload the browser tab (F5). A long 3D video can be slow in Studio, so ask Claude to preview one scene at a time.
 
 ### 3D characters and objects
 
-A 3D look such as `neon3d` sets color, light, camera, and motion. It has no built-in characters or objects. When your script needs one, Claude builds an original model in that look and keeps it in the project's `vignettes/<name>/` folder. In a channel folder, Claude first looks in the channel's `library/<look>/` and reuses a saved model. After the video passes its checks, Claude asks whether to save each new model to the library. Nothing is saved without your answer. Each video keeps its own copy, so changing a library model later does not change videos you already made.
+A 3D look such as `neon3d` sets color, light, camera, and motion. It has no built-in characters or objects. When your script needs one, Claude builds an original model in that look and keeps it in the project's `src/vignettes/models/` folder. In a channel folder, Claude first looks in the channel's `library/<look>/` and reuses a saved model. After the video passes its checks, Claude asks whether to save each new model to the library. Nothing is saved without your answer. Each video keeps its own copy, so changing a library model later does not change videos you already made.
 
 ## 5. Exporting Video
 
 When the preview looks right, enter **"render video"**. Claude renders a 1080x1920 MP4 file, or 1920x1080 for a 16:9 project, to the project's `renders/` directory.
+
+### Remotion license
+
+scene-flow draws video with Remotion, which has its own license. The Free License covers an individual, for personal or commercial use; an organization or team of up to 3 people; a non-profit or not-for-profit organization; and evaluation before commercial use. Some non-profit categories need written permission from Remotion, such as government entities, educational institutions, commercial subsidiaries, trade associations, and organizations that mainly serve commercial interests. Other users need a Company License. Check eligibility at https://www.remotion.dev/docs/license/faq. This is not legal advice. The installer does not ask about it.
 
 ## 6. Publishing with Postiz
 

@@ -74,6 +74,21 @@ for a in "${agents[@]}"; do
   fi
 done
 
+# The Remotion tools need Node.js 22.18 or newer and FFmpeg. The updater reports a gap and does not stop.
+node_version=$(node -p process.versions.node 2>/dev/null || true)
+if [[ -z $node_version ]] || ! awk -v a="$node_version" 'BEGIN { split(a, x, "."); exit !(x[1] + 0 > 22 || (x[1] + 0 == 22 && x[2] + 0 >= 18)) }'; then
+  printf '\n  [warn]    Node.js 22.18 or newer is required%s. Run install.sh to fix it.\n' "${node_version:+ (found $node_version)}"
+fi
+{ has ffmpeg && has ffprobe; } || printf '\n  [warn]    FFmpeg and ffprobe are required. Run install.sh to fix it.\n'
+printf '\n'
+printf '  Remotion has its own license. The Free License covers an individual, for personal or\n'
+printf '  commercial use; an organization or team of up to 3 people; a non-profit or not-for-profit\n'
+printf '  organization; and evaluation before commercial use. Some non-profit categories need written\n'
+printf '  permission from Remotion, such as government entities, educational institutions, commercial\n'
+printf '  subsidiaries, trade associations, and organizations that mainly serve commercial interests.\n'
+printf '  Other users need a Company License. Check eligibility at\n'
+printf '  https://www.remotion.dev/docs/license/faq. This is not legal advice.\n'
+
 if (( ${#updated[@]} )); then printf '\nDone. Restart %s to load the update.\n' "$(IFS=/; echo "${updated[*]}")"
 elif (( ! failed )); then printf '\nNothing was updated. Run install.sh to add scene-flow to an agent.\n'
 fi

@@ -6,7 +6,7 @@ Guide for coding agents that change this repository. To make a video with the pl
 ## What this is
 
 scene-flow is an Agent Skills plugin for Claude Code, Codex, Pi, and agy. It builds a narrated
-video in HyperFrames, a 9:16 short or a 16:9 YouTube video, from a script and a voiceover, with picture and voice aligned per
+video in Remotion, a 9:16 short or a 16:9 YouTube video, from a script and a voiceover, with picture and voice aligned per
 syllable. The skill in `skills/scene-flow/` is the product. Everything else packages, documents,
 or tests it.
 
@@ -19,7 +19,7 @@ skills/scene-flow/scripts/      pipeline scripts; scripts/README.md documents ea
 skills/scene-flow/template/     starter project copied by scripts/new-project.py; one folder per theme in themes/
 skills/scene-flow/author/       AGENTS.template.md, the author-preferences file users copy next to their projects
 skills/scene-flow/colab/        server.py for Whisper ASR and VieNeu-TTS on a Colab GPU
-skills/scene-flow/assets/       fonts, logos, audio, 3D kits; licenses in SOURCES.md
+skills/scene-flow/assets/       fonts; licenses in SOURCES.md
 skills/scene-flow-channel/      skill that sets up a channel folder; templates/ holds new-video.sh and new-video.ps1
 skills/<other>/                 bundled third-party skills, unmodified from upstream
 agents/                         Claude Code sub-agents (topic-scout, script-writer, ...); the source for the agy and Codex copies
@@ -53,10 +53,9 @@ tests/                          CI checks; see "Checks"
   author.
 - Renders must be deterministic: frames depend only on time. No network calls or unseeded
   randomness during render.
-- The HyperFrames version `0.9.84` is pinned in several files, including `template/package.json`,
-  `SKILL.md`, references, `scripts/render-colab.py`, `commands/render.md`, and both installers.
-  Change every match of `grep -rl 0.9.84 .` together. Minimum tool versions in `SKILL.md` and the
-  installers must also agree.
+- The Remotion version `4.0.549` is pinned for `remotion` and every `@remotion/*` package in
+  `template/package.json`. `tests/check-versions.sh` fails on any other pin. Change every match of
+  `grep -rl 4.0.549 .` together. Minimum tool versions in `SKILL.md` and the installers must also agree.
 - `commands/` work only in Claude Code. `agents/*.md` stays in Claude format; `convert-agents.py`
   makes the agy and Codex copies. Skill text must still work on hosts without agents.
 - Root `agents/*.md` fails `agy plugin validate`, so agy installs only the staged copy from
@@ -76,23 +75,36 @@ bash tests/check-versions.sh
 bash tests/check-bundled.sh
 python3 tests/postiz-test.py
 python3 tests/stock-test.py
+python3 tests/manifest-test.py
+python3 tests/lint-test.py
+python3 tests/render-colab-test.py
+python3 tests/audit-sync-test.py
 python3 tests/neon3d-build-test.py
-node tests/glb-test.mjs
 python3 tests/cleanui-build-test.py
-python3 tests/stickman-build-test.py
 python3 tests/toon3d-build-test.py
-python3 tests/macro3d-build-test.py
-python3 tests/papercraft-build-test.py
-python3 tests/promptcanvas-build-test.py
-python3 tests/launch-build-test.py
-python3 tests/chatflow-build-test.py
+node tests/glb-test.mjs
+bash tests/remotion-scaffold-test.sh
+bash tests/check-test.sh
+bash tests/render-smoke.sh cleanui 9x16
+bash tests/render-smoke.sh cleanui 16x9
+bash tests/render-smoke.sh cleanui 9x16 --fixture tests/fixtures/cleanui-gallery
+bash tests/render-smoke.sh cleanui 16x9 --fixture tests/fixtures/cleanui-gallery
+bash tests/render-smoke.sh neon3d 9x16
+bash tests/render-smoke.sh neon3d 16x9
+bash tests/render-smoke.sh toon3d 9x16
+bash tests/render-smoke.sh toon3d 16x9
 claude plugin validate --strict .
-bash tests/theme-fixture.sh /tmp/sf-check | tail -1
+test "$(bash tests/theme-fixture.sh /tmp/sf-check-cleanui-9x16 --theme cleanui --format 9x16 | tail -1)" = da774a4b6ce7b4003f4ba0328efdbe3541699158e47acd097867455100a059cd
+test "$(bash tests/theme-fixture.sh /tmp/sf-check-cleanui-16x9 --theme cleanui --format 16x9 | tail -1)" = d164deaf773984777675f6ba461ed9a29940a251ace4f2595ab010a46210a761
+test "$(bash tests/theme-fixture.sh /tmp/sf-check-neon3d-9x16 --theme neon3d --format 9x16 | tail -1)" = 5e49e3d0e7660d120cc10f0fbc009528f8993ae0324283d0384b5cc37a3247d3
+test "$(bash tests/theme-fixture.sh /tmp/sf-check-neon3d-16x9 --theme neon3d --format 16x9 | tail -1)" = 32a811f356dab7e48a5fe29055f06244f51d1357c62c66296aedb3d75a6a96e1
+test "$(bash tests/theme-fixture.sh /tmp/sf-check-toon3d-9x16 --theme toon3d --format 9x16 | tail -1)" = 13189f6c5c5cdd8318709ae0df2f9825cfc8350258324a0b18785b885c325880
+test "$(bash tests/theme-fixture.sh /tmp/sf-check-toon3d-16x9 --theme toon3d --format 16x9 | tail -1)" = 0d39430f94e11f648f226d3771f608217604ceccb67d283c90360d6cdd3ed372
 ```
 
-The fixture must print `a19efe35c663982de3bf18e9557bf5f97d37341c9c8fb0e97aed0e5e3759667e`. If a
-change intentionally alters the generated video, update the hash in `.github/workflows/ci.yml` and
-`CONTRIBUTING.md`.
+Each fixture command must succeed. It compares the sha256 of `src/manifest.json` that
+`make.sh` writes for one theme and one format. If a change intentionally alters the generated
+timing, update the six hashes in `.github/workflows/ci.yml`, `CONTRIBUTING.md`, and this file.
 
 ## Commits
 

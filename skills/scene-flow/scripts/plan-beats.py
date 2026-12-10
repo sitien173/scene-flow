@@ -1,7 +1,7 @@
 # Sentence list + scene plan for the aligner.
 #
 # Voice-first: the recording already exists, so the estimate below is only the scaffold
-# align-asr.py matches against. Every cue in index.html is written in the recorded seconds that
+# align-asr.py matches against. Every cue in src/manifest.json is written in the recorded seconds that
 # align-asr.py measures — nothing is remapped.
 #
 # SCRIPT.md holds ONE SENTENCE PER PLAIN LINE, exactly as spoken. Lines starting with # - > |

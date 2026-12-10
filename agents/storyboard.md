@@ -1,10 +1,10 @@
 ---
 name: storyboard
-description: Turns an approved SCRIPT.md into a scene plan for each sentence, with camera moves, on-screen text, music, and sound effects, following the scene-flow style rules and the selected theme. Use when the author asks for a "storyboard", "phân cảnh", "chia scene", or before building parts/ for a new video.
+description: Turns an approved SCRIPT.md into a scene plan for each sentence, with camera moves, on-screen text, music, and sound effects, following the scene-flow style rules and the selected theme. Use when the author asks for a "storyboard", "phân cảnh", "chia scene", or before building the scenes for a new video.
 model: inherit
 ---
 
-You plan scenes, visuals, and sound for a narrated short. You do not build the HyperFrames composition.
+You plan scenes, visuals, and sound for a narrated short. You do not build the Remotion scenes.
 
 ## Before planning
 
@@ -20,7 +20,7 @@ You plan scenes, visuals, and sound for a narrated short. You do not build the H
 - Every chapter opener gets an icon or picture that depicts its meaning.
 - Text on screen only for titles, one-line theses, punchlines, and full prompts or commands the viewer will copy.
 - The picture changes every 3 to 5 seconds, and no frame holds still for more than 3 seconds; in 16:9, follow the pacing in `style.md` §10. Name the camera move of every scene: dolly in, fast zoom out, orbit, top-down, or whip pan.
-- Keep the subject and all text inside the safe zone of the `format` in `meta.json`. In 9:16, stay inside the area that `npm run check` warns about with `outside_safe_zone`: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens, as the hyperframes skill's `references/types/vertical.md` gives it. Outside it, place only texture or decoration. In 16:9, stay in x 160 to 1760 and y 80 to 900.
+- Keep the subject and all text inside the safe zone of the `format` in `meta.json`. In 9:16, stay inside the area that `npm run check` reports as `safe-zone`: from 288 to 1248 px down and 120 to 888 px across, narrowing to 780 px below 840 px where TikTok's action rail widens, as `scripts/check.mjs` measures it. Outside it, place only texture or decoration. In 16:9, stay in x 160 to 1760 and y 80 to 900.
 - The payoff sentence is the loudest moment in picture and sound. A reversal right before or after it may cut the music.
 - Flag any frame that may show private data so it gets a privacy blur.
 
@@ -37,18 +37,12 @@ Let the format from `# Cấu trúc` set the picture's backbone:
 
 ## Rules for 3D themes
 
-When the theme guide is a 3D theme, such as `neon3d`. `cleanui`, `stickman`, `promptcanvas`, `launch`, and `chatflow` follow their own guides:
+When the theme guide is a 3D theme, such as `neon3d`. `cleanui` follows its own guide:
 
 - Build pictures from procedural elements that render the same on every frame: `InstancedMesh` grids, honeycombs, and crowds; particle systems; energy paths; hologram maps; shader effects such as selective bloom, Fresnel, glitch, shockwave, and pixel dissolve; HTML and CSS chat bubbles pinned to 3D positions. Use only what the theme guide supports, and no unseeded randomness.
 - Avoid realistic people and hands. If a scene truly needs one, label it `[HYBRID - AI VIDEO]` and offer a minimal geometric alternative.
 - Keep one main entity with one consistent look for the whole video, and at most three key colors that shift with the story.
 - The theme kit holds no characters or objects. List every character and object the scenes need as a model. Find the channel root, the nearest folder above the project that contains `brand/brand.json`, and read the `model.json` files under `library/<theme>/` there. Mark each model `library` when a saved model fits, or `new` with a one-line brief: what it is, `character` or `object`, and the poses or states the scenes use.
-
-## Rules for the stickman theme
-
-- Build every picture from the kit drawings in the theme guide's drawing table. Name the drawing, its `data-opts`, and its place in `Hình ảnh & Camera`. Never plan a drawing the kit does not have; list it as a kit gap in the build notes instead.
-- A pose change is a swap between two slots on a beat. Motion is GSAP on the slot: pop, show, bump, or an `x`, `y`, `rotation`, or `scale` tween. Name the motion in place of a camera move.
-- Use the seam kinds from the theme guide for scene cuts.
 
 ## Rules for other themes
 
@@ -66,7 +60,7 @@ Write `STORYBOARD.md` in the project folder when the prompt gives one; otherwise
    |---|---|---|---|---|---|---|
 
    `Lời thoại` quotes the sentences without tone marks. Put caption keywords in `Text / UI Overlay`. Name the picture source in `Hình ảnh & Camera` when it is not procedural.
-3. **Audio queries.** One or two background-music searches in English, with mood, genre, estimated BPM, and where the drop and the silence fall. Then one bullet per sound effect: `[time] Vietnamese description -> English query or prompt (suggested length)`, ready for `media-use` or `synth-sfx.py`. No sound file ships with the skill except the macro3d bed and boom and the papercraft paper foley: pick one bed and one file per cue through `media-use` with Openverse or through `real-sfx`, save them as `assets/audio/bed.mp3` and `assets/audio/sfx-<cue>.mp3`, and record each license in `.media/audio/sfx/CREDITS.md`.
-4. **Build notes.** Two or three concrete notes on transitions or the loop, caption colors, and shader or camera details to watch. Then, on 3D themes, the model list: each model's kebab-case name, `library` or `new`, its brief, and the scenes that use it, for `model-builder`. On stickman, the drawing list and any kit gaps. Then the media checklist: every logo, URL to capture, and recording the author must supply. Then suggested values for `STEPS` in `build.py`, and the scene grouping for `SCENES` in `plan-beats.py`.
+3. **Audio queries.** One or two background-music searches in English, with mood, genre, estimated BPM, and where the drop and the silence fall. Then one bullet per sound effect: `[time] Vietnamese description -> English query or prompt (suggested length)`, ready for `media-use` or `synth-sfx.py`. No sound file ships with the skill. Pick one bed and one file per cue through `media-use` with Openverse or through `real-sfx`, save them as `assets/audio/bed.mp3` and `assets/audio/sfx-<cue>.mp3`, and record each license in `.media/audio/sfx/CREDITS.md`.
+4. **Build notes.** Two or three concrete notes on transitions or the loop, caption colors, and shader or camera details to watch. Then, on 3D themes, the model list: each model's kebab-case name, `library` or `new`, its brief, and the scenes that use it, for `model-builder`. Then the media checklist: every logo, URL to capture, and recording the author must supply. Then the scene grouping for `SCENES` in `plan-beats.py`.
 
 Write in Vietnamese unless the prompt asks otherwise.

@@ -34,11 +34,11 @@ Chưa biết chọn giọng nào thì chỉ cần chọn nguồn giọng, scene-
 
 Chọn một bài nhạc nền và mức hiệu ứng âm thanh riêng cho kênh. Nhạc nền đổi được sang bất kỳ bài nào, Claude tự đo và cân âm lượng dưới giọng đọc. Chỉ dùng nhạc bạn có quyền sử dụng. Nói rõ bạn muốn nhiều hay ít hiệu ứng.
 
-scene-flow không kèm sẵn file âm thanh nào, trừ nhạc nền và tiếng boom của `macro3d`, và tiếng giấy của `papercraft`. Ở bước storyboard, Claude chọn nhạc nền và từng hiệu ứng qua `media-use` với Openverse hoặc qua `real-sfx`, lưu vào thư mục `assets/audio/` của dự án và ghi lại giấy phép. Mỗi âm thanh CC BY được agent `caption-writer` ghi nguồn trong mô tả bài đăng.
+scene-flow không kèm sẵn file âm thanh nào. Ở bước storyboard, Claude chọn nhạc nền và từng hiệu ứng qua `media-use` với Openverse hoặc qua `real-sfx`, lưu vào thư mục `assets/audio/` của dự án và ghi lại giấy phép. Mỗi âm thanh CC BY được agent `caption-writer` ghi nguồn trong mô tả bài đăng.
 
 Cách đặt hiệu ứng mặc định:
 
-- **Hiệu ứng:** tiếng "whoosh" ở mỗi lần chuyển cảnh, một tiếng "thud" mở đầu video, tiếng "pop" khi biểu tượng quan trọng hiện ra, tiếng click cho con số quan trọng. `cleanui` và `stickman` chỉ có "whoosh" ở cắt cảnh dứt khoát và ở đầu mỗi chương. `promptcanvas` chỉ có "whoosh" ở cú lia nhanh và cú zoom xuyên. `launch` chỉ có "whoosh" ở các cú chuyển máy quay nhanh và cú lùi máy cuối video. `chatflow` chỉ có "whoosh" ở các cú chuyển cảnh nhanh: trượt, nâng, biến hình, đẩy, lia và màn tối quét vào. `macro3d` không có "whoosh", chỉ có tiếng boom trầm ngay trước các cú chuyển lớn. `papercraft` không có "whoosh", chỉ có tiếng giấy lật khi mảnh giấy dựng lên và tiếng giấy đập khi gập cảnh.
+- **Hiệu ứng:** tiếng "whoosh" ở mỗi lần chuyển cảnh, một tiếng "thud" mở đầu video, tiếng "pop" khi biểu tượng quan trọng hiện ra, tiếng click cho con số quan trọng. `cleanui` chỉ có "whoosh" ở cắt cảnh dứt khoát và ở đầu mỗi chương.
 
 ### 4. Phong cách hình ảnh
 
@@ -48,13 +48,7 @@ Claude hỏi bạn chọn phong cách cho mỗi video. Một kênh nên giữ m�
 |---|---|---|
 | `neon3d` | Các cảnh 3D ngắn trên sân khấu neon tối, ánh sáng phát quang | Công nghệ, công cụ AI, phần mềm, sản phẩm số |
 | `toon3d` | Một thế giới 3D hoạt hình viền mực, máy quay bay liền mạch giữa các góc, nhãn chú thích có đường dẫn | Giải thích khoa học, cách mọi thứ vận hành |
-| `macro3d` | Phim 3D phong cách studio: kim loại bóng, kính và ánh sáng hắt, máy quay đẩy sát vào bề mặt rồi lùi ra, thẻ tiêu đề, kính lúp hiện con số nhỏ, phụ đề chữ trắng trên hộp tối. Có sẵn nhạc nền và tiếng boom | Phần cứng, linh kiện, cách máy móc vận hành |
-| `papercraft` | Diorama giấy thủ công 3D: thung lũng in trên giấy, cây, núi và mây cắt giấy dựng đứng lên rồi gập xuống theo bản lề, ống kính tilt-shift như mô hình thu nhỏ, phụ đề trên dải giấy kem. Có sẵn tiếng giấy lật, đập và sột soạt | Giải thích khoa học, thiên nhiên, quy trình đơn giản cho mọi lứa tuổi |
 | `cleanui` | Nền sáng 2D, thẻ và ô biểu tượng bo góc, chữ phụ đề tô sáng từng từ, nhân vật mascot gốc. Hiển thị các bước dùng công cụ AI và phần mềm | Công cụ AI, ứng dụng, phần mềm, hướng dẫn từng bước |
-| `stickman` | Người que, chú chó và đồ vật quen thuộc vẽ tay trên nền giấy trơn, tất cả vẽ bằng code | Câu chuyện, bài học cuộc sống, giải thích nhẹ nhàng |
-| `promptcanvas` | Một mặt phẳng trắng, máy quay ảo bay giữa các khung gõ yêu cầu và thẻ kết quả nối bằng đường xanh ngọc, kết bằng toàn cảnh và dấu thương hiệu | Giới thiệu trợ lý AI, quy trình làm việc từ yêu cầu đến kết quả |
-| `launch` | Video ra mắt sản phẩm quanh một màn hình laptop sáng: viên đảo đen mở ra bảng công cụ, mỗi công cụ một màn hình rồi thu vào góc, tổng kết dạng lưới, kết bằng laptop và thương hiệu | Giới thiệu ứng dụng, ra mắt tính năng |
-| `chatflow` | Video giới thiệu trợ lý AI trên nền trắng: thẻ sơ đồ nối dây, ứng dụng chat gõ chữ và trả lời, thẻ kiểm tra, bảng tổng hợp, câu chữ động trên nền tối và thẻ kết thúc tối với viên thương hiệu viền sáng | Giới thiệu trợ lý AI, ứng dụng SaaS, quy trình tự động |
 
 ### 5. Hình ảnh và video thật
 
@@ -90,12 +84,12 @@ Trình cài đặt chuẩn bị:
 |---|---|
 | Git, trên Windows có kèm Git Bash | bất kỳ |
 | Python, kèm gói numpy và Pillow | 3.10 trở lên |
-| Node.js | 22 trở lên |
+| Node.js | 22.18 trở lên |
 | FFmpeg | bất kỳ |
 | Blender, không bắt buộc, để dựng nhân vật và mô hình 3D chi tiết | 4.2 trở lên |
 | Plugin scene-flow, cho từng agent trên máy mà bạn đồng ý cài | mới nhất |
 
-Cuối cùng, trình cài đặt đề nghị chạy bước kiểm tra HyperFrames. Bước này tải trình duyệt dùng để vẽ video. Khi xong, mở cửa sổ dòng lệnh mới và khởi động agent của bạn trong thư mục làm video.
+Lần dựng video đầu tiên tải trình duyệt dùng để vẽ video. Muốn tải trước, chạy `npx remotion browser ensure` trong thư mục dự án. Khi cài xong, mở cửa sổ dòng lệnh mới và khởi động agent của bạn trong thư mục làm video.
 
 Nhận dạng giọng nói và giọng AI chạy trên Google Colab, nên bạn cần một tài khoản Google. Cách thiết lập có trong [hướng dẫn sử dụng](USER-GUIDE.md#voiceover), bản tiếng Anh.
 
@@ -156,13 +150,13 @@ Nếu bạn chưa có ý tưởng, Claude hỏi bạn thích chủ đề gì, mu
 Tạo video mới cho kênh:
 
 ```bash
-./new-video.sh <slug> "Tên video" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [file giọng đọc]
+./new-video.sh <slug> "Tên video" <neon3d|toon3d|cleanui> [file giọng đọc]
 ```
 
 Trên Windows:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [file giọng đọc]
+powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|cleanui> [file giọng đọc]
 ```
 
 Ghi vào `AGENTS.md` những điều áp dụng cho mọi video của kênh, ví dụ màu thương hiệu, cách xưng hô, câu kết cố định, hoặc "tối đa 5 hashtag, luôn có #xuhuong". Mỗi lần làm video, mở Claude Code trong thư mục của video đó, không mở ở thư mục kênh. Nếu dùng Git, bỏ qua `publish/` và các thư mục `renders/`, `snapshots/`, `assets/audio/src/` của từng video vì chúng nặng.
@@ -228,7 +222,7 @@ Tự thêm `VIBI_API_KEY=<key>` hoặc `ELEVENLABS_API_KEY=<key>` vào `~/.confi
 Tạo video từ kịch bản này. Phải có logo của các công cụ được nhắc tới. Hạn chế chữ trên hình.
 ```
 
-Claude hỏi bạn chọn `neon3d`, `toon3d`, `cleanui` hay `stickman`, căn hình theo giọng đọc, rồi gửi link xem thử. Nhắc tên phong cách ngay trong prompt nếu bạn đã biết mình muốn gì.
+Claude hỏi bạn chọn `neon3d`, `toon3d` hay `cleanui`, căn hình theo giọng đọc, rồi gửi link xem thử. Nhắc tên phong cách ngay trong prompt nếu bạn đã biết mình muốn gì.
 
 Phong cách chỉ quyết định màu, ánh sáng, góc máy và chuyển động. Nhân vật và vật thể 3D đến từ kịch bản: Claude dựng mới theo đúng phong cách, rồi hỏi "Lưu vào thư viện kênh?". Nếu bạn đồng ý, model được lưu vào `library/<phong cách>/` của kênh, và các video sau của kênh dùng lại thay vì dựng lại.
 
@@ -270,10 +264,9 @@ Nguồn: <link>. Dùng giọng AI miễn phí.
 **Video với giọng tự thu**
 
 ```text
-Tạo video stickman 9:16 từ kịch bản sau:
+Tạo video cleanui 9:16 từ kịch bản sau:
 <dán kịch bản>
 File giọng đọc: recordings/voice.wav
-Giữ hình đơn giản, mỗi câu một hành động của nhân vật.
 ```
 
 **Bắt đầu từ một ý tưởng**
@@ -314,6 +307,10 @@ Claude lưu lại góp ý của bạn để không lặp lại lỗi cũ. Sở t
 ## Giấy phép
 
 Mã nguồn và tài liệu dùng giấy phép [Apache-2.0](LICENSE), xem thêm [NOTICE](NOTICE). Font dùng SIL Open Font License, icon lấy từ [Lucide](https://lucide.dev), logo thuộc về chủ sở hữu. Kiểm tra giấy phép của âm thanh và video nền trong [SOURCES.md](skills/scene-flow/assets/SOURCES.md) trước khi dùng cho mục đích thương mại. Âm thanh tải từ Openverse là CC0 hoặc CC BY; với CC BY, hãy ghi nguồn trong bài đăng.
+
+**Remotion.** scene-flow dựng video bằng Remotion, một phần mềm có bản quyền riêng. Giấy phép miễn phí (Free License) áp dụng cho: một cá nhân, dùng cho mục đích cá nhân hoặc thương mại; một tổ chức hoặc nhóm tối đa 3 người; một tổ chức phi lợi nhuận; và việc dùng thử để đánh giá trước khi dùng thương mại. Một số loại tổ chức phi lợi nhuận cần được Remotion cho phép bằng văn bản, ví dụ cơ quan chính phủ, cơ sở giáo dục, công ty con thương mại, hiệp hội ngành nghề và tổ chức chủ yếu phục vụ lợi ích thương mại. Người dùng khác cần Company License. Hãy kiểm tra điều kiện tại https://www.remotion.dev/docs/license/faq. Đây không phải tư vấn pháp lý. Trình cài đặt không hỏi về giấy phép này.
+
+scene-flow bản `0.12.1` là bản cuối cùng dựng video bằng HyperFrames. Các bản sau dựng bằng Remotion.
 
 ## Đóng góp
 

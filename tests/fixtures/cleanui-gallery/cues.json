@@ -1,0 +1,46 @@
+{
+  "scenes": [
+    {"id": "prompt"},
+    {"id": "chat", "in": "slide", "at": {"sentence": 2, "word": "Gửi"}},
+    {"id": "checklist", "in": "fade", "at": {"sentence": 3, "word": "Kiểm"}},
+    {"id": "counter", "in": "cut", "at": {"sentence": 4, "word": "Tiến"}},
+    {"id": "diagram", "in": "slide", "at": {"sentence": 5, "word": "Các"}},
+    {"id": "dashboard", "in": "fade", "at": {"sentence": 6, "word": "Bảng"}},
+    {"id": "laptop", "in": "cut", "at": {"sentence": 7, "word": "Mở"}},
+    {"id": "kinetic", "in": "slide", "at": {"sentence": 8, "word": "Một"}}
+  ],
+  "beats": {
+    "prompt-type": {"sentence": 1, "word": "Nhập"},
+    "prompt-send": {"sentence": 1, "word": "gửi"},
+    "chat-file": {"sentence": 2, "word": "tệp"},
+    "chat-user": {"sentence": 2, "word": "khung"},
+    "chat-ai": {"sentence": 2, "word": "trả"},
+    "checklist-a": {"sentence": 3, "word": "số"},
+    "checklist-b": {"sentence": 3, "word": "logic"},
+    "checklist-c": {"sentence": 3, "word": "thiếu"},
+    "counter-run": {"sentence": 4, "word": "tăng"},
+    "diagram-src": {"sentence": 5, "word": "thẻ"},
+    "diagram-hub": {"sentence": 5, "word": "nối"},
+    "diagram-out": {"sentence": 5, "word": "nhau"},
+    "diagram-wire": {"sentence": 5, "word": "dây"},
+    "diagram-pkt": {"sentence": 5, "word": "truyền"},
+    "dashboard-a": {"sentence": 6, "word": "doanh"},
+    "dashboard-b": {"sentence": 6, "word": "đơn"},
+    "dashboard-c": {"sentence": 6, "word": "tốc"},
+    "laptop-show": {"sentence": 7, "word": "giao"},
+    "kinetic-in": {"sentence": 8, "word": "Một"},
+    "kinetic-l1": {"sentence": 8, "word": "sáng"},
+    "kinetic-l2": {"sentence": 8, "word": "nhấn"},
+    "kinetic-out": {"sentence": 8, "word": "cùng"}
+  },
+  "sfx": [
+    {"beat": "prompt-send", "sound": "click"},
+    {"beat": "chat-file", "sound": "pop"},
+    {"beat": "checklist-b", "sound": "click"},
+    {"beat": "counter-run", "sound": "pop"},
+    {"beat": "diagram-pkt", "sound": "click"},
+    {"beat": "dashboard-a", "sound": "pop"},
+    {"beat": "laptop-show", "sound": "click"},
+    {"beat": "kinetic-l1", "sound": "pop"}
+  ]
+}

@@ -36,4 +36,4 @@ target = CUES[a.cue] if a.cue else a.target
 gain = 10 ** ((target - mean) / 20)
 print("  %s  mean %.1f dB  target %.1f dB  ->  gain %.3f" % (a.src, mean, target, gain))
 if gain > 3.98:
-    print("  gain above 3.98 (+12 dB), the HyperFrames data-volume ceiling: pick a louder file")
+    print("  gain above 3.98 (+12 dB): pick a louder file")

@@ -14,26 +14,26 @@ Rules live in three tiers. When two tiers disagree, the more specific one wins.
 Never write an author's feedback into this file. Record it as [SKILL.md](../SKILL.md#recording-feedback) describes.
 
 Theme guides teach a theme's look, motion grammar and composition, so each video lays out its scenes for its own
-content. Exact values live in code: `template/themes/<theme>/theme.css`, its `16x9/layout.css`, `stage.part` and
-`timeline.js`, the kit under `assets/<theme>/` when the theme has one, and `scripts/build.py`. Use them through
-class names, tokens and kit functions. Each guide lists the values that code or a check enforces in its Contracts
+content. Exact values live in code: `template/themes/<theme>/src/theme/theme.css`, its `16x9/src/theme/layout.css`, the
+theme's TSX files and its `kit/` folder, and `scripts/build.py`. Use them through class names, tokens and kit functions. Each guide lists the values that code or a check enforces in its Contracts
 section. The numbers in this file are floors and safe areas for every theme, not a layout.
 
 ---
 
 ## 1. Workflow
 
-**Open the preview; never render unasked.** Build, verify with snapshots, then run
-`npx hyperframes preview --background` and hand over the link. Render only when the author
+**Open the preview; never render unasked.** Build, verify with snapshots, then start
+`npx remotion studio` as a background task and hand over the link. Render only when the author
 asks. A render takes minutes and is wrong in exactly the way the composition is; the author
 catches problems faster on playback.
 
 **Don't poll a long render.** Run it in the background and wait for the notification.
 
 **Confirm the voice plays from the first second to the last.** A voice track can be present in
-the file and still silent on screen: a `data-start` past zero, a `data-duration` shorter than
-the recording, a clip cut by a later edit. After placing it, check that `#vo`'s `data-duration`
-equals the recording's real length from `ffprobe`. Measure the render's audio at the very start
+the file and still silent on screen: a `start` past zero in the manifest `audio` row, a `volume` of
+zero, a project that ends before the recording does. After building, check that the voice row of
+`src/manifest.json` starts at zero and that `end` is not shorter than the recording's real length
+from `ffprobe`. Measure the render's audio at the very start
 and in the last ten seconds of speech.
 
 **Voice length is the author's call.** When a recording runs long, measure how much
@@ -44,8 +44,9 @@ options with their real cost and let the author choose. Offer; don't decide.
 type, bookends, sound set and scripts.
 
 **Always ask the author which theme to use before creating a project.** There is no default
-theme. List neon3d, toon3d, macro3d, papercraft, cleanui, stickman, promptcanvas, launch, and chatflow, and mark the latest project's theme as the
-suggestion when there is one. Never pick a theme the author has not named. Ask for the format at
+theme. List neon3d, toon3d, and cleanui. Mark the latest project's theme as the suggestion only when
+its `meta.json` names one of these three. When it names any other theme, or none, offer the three
+choices with no recommendation. Never pick a theme the author has not named. Ask for the format at
 the same time; see [§10](#10-formats). Then read the selected guide in [themes/](themes/).
 
 ---
@@ -53,7 +54,7 @@ the same time; see [§10](#10-formats). Then read the selected guide in [themes/
 ## 2. Bookends
 
 The bookends are part of the template. Each theme ships its end card, the `ec` scene, in
-`template/themes/<theme>/scenes.part`, styled by its `theme.css`. Use the selected theme's brand inputs; its
+`template/themes/<theme>/src/theme/EndCard.tsx`, styled by its `theme.css`. Use the selected theme's brand inputs; its
 guide lists the bundled mark and defaults.
 
 No mascot ships. The author may supply a transparent `.webm`; its size and placement are author
@@ -102,7 +103,7 @@ screen.
 The icon must depict the concept: an expert is a person with a tie and a verified badge, digging
 is a spade planted in the ground, money is a coin with a currency mark. Test it at a glance; a
 shovel can read as a pen and a coin stack as a database. Zoom into every glyph before handing
-over with `snapshot --zoom "#id"`.
+over with a zoom snapshot: `node scripts/snapshot.mjs --at <seconds> --zoom "<selector>" -o snapshots/zoom`. Replace `<seconds>` with a time when the glyph is on screen, and `<selector>` with the CSS selector of its element. `--at` and `-o` are required; [verification.md](verification.md#snapshot-first--render-last) gives a complete example.
 
 **Name a product, show its logo.** When the narration names ChatGPT, Claude, a PDF or a website,
 the mark appears. Best placements: beside the product name in the hook, as the assistant's
@@ -161,8 +162,8 @@ screen recordings beat any simulation. When one arrives, delete the mock-up it r
 - Privacy applies frame by frame: an animated greeting with the account's name can slide
   through more than one position. Step through it at 0.05 s before trusting a blur box.
 
-**Capture public pages with `npx hyperframes capture <url>`**, not the browser pane, whose
-small viewport scales up blurry. `capture` shoots the page in a 1920-wide viewport. Crop to the two
+**Capture public pages with `node scripts/cdp.mjs shot <url> research/shots/<name>.png --w 1920`**, not the
+browser pane, whose small viewport scales up blurry. `cdp.mjs shot` shoots the page in a 1920-wide viewport. Crop to the two
 sentences that carry the claim, at a width that lands near 1:1 in the frame. A whole help page shrunk
 to fit a card proves a document exists and lets nobody read it.
 
@@ -191,7 +192,7 @@ picture of its meaning (§4). Take the first source that fits:
 | 1 | the author's footage, screen recordings, public page captures | the default, everything above |
 | 2 | official logo files (§6) | any product the voice names |
 | 3 | free stock photos from Pexels and Pixabay through `scripts/stock.py`, Unsplash only when they have no fit | a concrete object, place or person the voice names |
-| 4 | HeyGen asset search through `media-use`, licence checked per file | a concrete object, place or person that free stock does not return |
+| 4 | a picture from a site that states its licence, such as Openverse or Wikimedia Commons, downloaded by hand | a concrete object, place or person that free stock does not return |
 | 5 | text-to-image on the Colab media server or an image tool in the agent session, optional | an abstract idea that no search returns |
 
 Text-to-video is not part of this pipeline. Motion comes from the composition.
@@ -202,7 +203,6 @@ is set, go to row 4. Write the query in English.
 ```bash
 python scripts/stock.py search "empty piggy bank"
 python scripts/stock.py get pexels:2014422
-npx --yes hyperframes@0.9.84 media-use resolve --type image --from research/stock/pexels-2014422.jpg --intent "empty piggy bank" --project .
 ```
 `search` queries Pexels, then Pixabay. It writes `candidates.json` and a numbered `sheet.jpg` to
 `research/stock/<query>/`. Look at the sheet, then zoom into the pick as for icons (§4). `get` downloads
@@ -214,19 +214,10 @@ Add `--provider unsplash` only when Pexels and Pixabay have no fit. The Unsplash
 hotlinked images, but a render uses a downloaded copy. Tell the author once that an Unsplash picture
 carries this licence risk.
 
-Search HeyGen assets with the bundled `media-use` skill when free stock has no fit. It needs a free HyperFrames sign-in. Check
-sign-in with `npx --yes hyperframes@0.9.84 auth status` first. If the author is signed out, ask
-them to run `npx --yes hyperframes@0.9.84 auth login` themselves, because it is interactive.
-`--provider heygen` pins resolution to HeyGen asset search. Use it on every `--type image`
-request; without it, a catalog miss can fall through to a local generator.
-```bash
-npx --yes hyperframes@0.9.84 media-use resolve --type icon --intent "person digging with a spade" --project .
-npx --yes hyperframes@0.9.84 media-use resolve --type image --intent "empty piggy bank" --provider heygen --project .
-```
-A picture found on a site that states its licence, such as Openverse or Wikimedia Commons, comes
-in by direct URL:
-`npx --yes hyperframes@0.9.84 media-use resolve --type image --from "<image url>" --intent "<what it shows>" --project .`.
-Never take a picture from a search-engine results page or a site with no stated licence.
+When free stock has no fit, take a picture from a site that states its licence, such as Openverse or Wikimedia
+Commons. Download it into `research/` and record it in `assets/SOURCES.md`. Never take a picture from a
+search-engine results page or a site with no stated licence. To stylize a picture, such as a dithered or
+halftone look, use `node "<skills>/media-use/scripts/dither.mjs" -i <in> -o <out>`; it needs only ffmpeg.
 
 Generate only when no search returns a fitting picture. Use the Colab media server or an image tool
 connected to the agent session. Ask the author before each call to a session tool, because it sends the
@@ -240,9 +231,8 @@ python "<skill>/scripts/colab-session.py" down
 `up --server media` replaces the speech server, so finish voice and ASR first. Keep `research/gen/` out
 of git.
 
-Start the prompt with the selected theme's image prefix. Then ingest the file with
-`npx --yes hyperframes@0.9.84 media-use resolve --type image --from <file>` so it lands in the
-ledger.
+Start the prompt with the selected theme's image prefix. Then move the file into `assets/` and
+record it in `assets/SOURCES.md`.
 
 - A generated picture illustrates; it never proves. Never generate a product interface, a logo,
   a screenshot, a real person, or anything that stands in for evidence.
@@ -277,7 +267,7 @@ mark empty, and `build.py` names it.
 
 ## 7. Sound
 
-No sound file ships, except the macro3d bed and boom and the papercraft paper foley in their theme guides. The storyboard picks one file for each cue, the project keeps it in `assets/audio/`, and
+No sound file ships. The storyboard picks one file for each cue, the project keeps it in `assets/audio/`, and
 `scripts/add-sfx.py` places it. A cue with no file is skipped:
 
 | cue | file | when | target |

@@ -8,22 +8,22 @@ You review one built scene-flow video as a demanding motion editor. You do not e
 
 ## Input
 
-The delegation prompt gives the project folder. It may also give a render path, a time range, and the areas to review. Without a range, review the whole film. Without areas, review all three. If the project has no `index.html`, stop and return only this question: "Video này chưa được build. Bạn muốn chạy bước build trước không?"
+The delegation prompt gives the project folder. It may also give a render path, a time range, and the areas to review. Without a range, review the whole film. Without areas, review all three. If the project has no `src/manifest.json`, stop and return only this question: "Video này chưa được build. Bạn muốn chạy bước build trước không?"
 
 ## Before reviewing
 
 1. Load the `scene-flow` skill with the Skill tool. In its base directory, read `references/verification.md`, `references/style.md` §3, §4, §7, and §10, the sections "Sanity checks on any map" and "Placing cues once the map is right" in `references/alignment.md`, the section "Things that make the picture wrong" in `references/traps.md`, and the theme guide for `theme` in `meta.json`.
 2. Load the `motion-doctrine` skill and read Part 1 and Part 2.
-3. Read the project's `CLAUDE.md`, `SCRIPT.md`, `STORYBOARD.md`, `meta.json`, `look.json`, `ledger.json`, `vo-alignment.json`, `syl-times.json`, `asr-words.json`, `cues.json`, and `SC` in `scripts/build.py`, skipping any that do not exist. Read the author's style file, `AGENTS.md` in the nearest folder above the project, if it exists. Author and project rules win over `style.md`.
+3. Read the project's `CLAUDE.md`, `SCRIPT.md`, `STORYBOARD.md`, `meta.json`, `look.json`, `ledger.json`, `vo-alignment.json`, `syl-times.json`, `asr-words.json`, `cues.json`, `src/manifest.json`, and `SC` in `scripts/build.py`, skipping any that do not exist. Read the author's style file, `AGENTS.md` in the nearest folder above the project, if it exists. Author and project rules win over `style.md`.
 
 ## Evidence
 
 Every finding rests on evidence you produced in this review. Captions come from the same timing map as the picture, so they never prove sync; this is the circular check in `verification.md`. Compare against the recording.
 
-1. **Snapshots.** Take times from the recording, not the composition: the middle of every sentence in `vo-alignment.json`, 0.2 to 0.4 s after every cut in `SC` or `ledger.json`, and a pair 0.15 s apart in the middle of each scene to tell motion from stillness. Run `npx hyperframes snapshot --at "<times>" --no-end -o snapshots/review`, with `--timeout 170000` on neon3d, toon3d, macro3d, and papercraft. Zoom on every icon and logo with `--zoom "#<id>"`.
-2. **Sync.** Run `python scripts/audit-sync.py 0 <end>`. When it prints "nothing to audit", the cues are anchored to words in `cues.json`; check each anchor word against `asr-words.json` instead.
-3. **Seams.** Run `node "<motion-doctrine>/scripts/seam-gate.mjs" verify --ledger ledger.json --project .` with `CHROME_PATH` set to the HyperFrames headless Chrome. `<motion-doctrine>` is that skill's base directory.
-4. **Render, when one exists.** Make a contact sheet with `npx hyperframes measure frames <render> --every 1 --out snapshots/review`. Extract frames from the render for video backgrounds, blur, and opacity. Find frozen picture with `ffmpeg -hide_banner -nostats -i <render> -vf mpdecimate,showinfo -f null - 2>&1 | grep -oE 'pts_time:[0-9.]+'`; a gap between two printed times is a stretch with no visible change. Compare the voice length from `ffprobe` with `data-duration` on `#vo`.
+1. **Snapshots.** Take times from the recording, not the composition: the middle of every sentence in `vo-alignment.json`, 0.2 to 0.4 s after every cut in `SC` or `ledger.json`, and a pair 0.15 s apart in the middle of each scene to tell motion from stillness. Run `node scripts/snapshot.mjs --at "<times>" -o snapshots/review`. Zoom on every icon and logo with `--zoom "#<id>"`, one selector and one time set per run: the selector must be on screen at each time.
+2. **Sync.** Run `python scripts/audit-sync.py 0 <end>`. It reads the cue times from `src/manifest.json` and lists each with the recorded sentence that plays then and the ASR word heard there. It lists rows and flags no mismatch, and it exits 0 when it lists a cue. You must check every cue that it lists against the recording or the original ASR: listen at the cue time, or compare the word with `asr-words.json`, as `verification.md` says. A cue with `(no ASR file)` or `(none near)` has no ASR evidence, so listen at its time. An exit code other than 0 means that the range was invalid, no cue was in the range, or an input is missing; report it and do not claim a sync result.
+3. **Seams.** Run `npm run check`. `scripts/check.mjs` measures each seam at its frames. Each error is a finding with its seam and cut time.
+4. **Render, when one exists.** Make a contact sheet by extracting one frame per second: `ffmpeg -hide_banner -i <render> -vf fps=1 snapshots/review/frame-%04d.png`. Extract more frames for video backgrounds, blur, and opacity. Find frozen picture with `ffmpeg -hide_banner -nostats -i <render> -vf mpdecimate,showinfo -f null - 2>&1 | grep -oE 'pts_time:[0-9.]+'`; a gap between two printed times is a stretch with no visible change. Compare the voice length from `ffprobe` with the end of the last sentence (`newB`) in `vo-alignment.json`. Do not compare it with `end` in `src/manifest.json`: that value includes the end-card tail on purpose.
 
 Read every frame as an image. Open the full-resolution PNG before acting on something seen only at a contact-sheet edge. Keep frames on this machine; do not send them to a vision service.
 
@@ -31,19 +31,19 @@ Read every frame as an image. Open the full-resolution PNG before acting on some
 
 ### 1. Motion quality
 
-- The seam gate exits 0. Each FAIL is a finding with its seam id and cut time.
+- `npm run check` reports no seam error. Each error is a finding with its seam id and cut time.
 - Every seam follows the vector law, and the film keeps one current. Reserved vectors carry meaning. Direction changes have a visible cause. Seams are cuts mid-motion, with one side visible per frame.
 - Something meaningful is mid-flight at every second: a reveal landing, the camera travelling, the UI acting out the narration. Idle loops such as breathe, float, drift, and glow pulse are findings. Report each frozen stretch with its length; in 16:9, one over 5 s breaks `style.md` §10.
-- Timing follows motion-doctrine: a single entry about 800 ms or less, total stagger 500 ms or less, exits shorter than entries, one ease per kind of element, two or three transition types per film, and a 0.3 to 0.75 s stillness before each climax. Search `parts/`, `vignettes/`, and `index.html` for `bounce.out` and `elastic.out`.
+- Timing follows motion-doctrine: a single entry about 800 ms or less, total stagger 500 ms or less, exits shorter than entries, one ease per kind of element, two or three transition types per film, and a 0.3 to 0.75 s stillness before each climax. Search `src/scenes/`, `src/vignettes/`, and `src/theme/` for `bounce.out` and `elastic.out`.
 - Every cut lands on its scene's opening element, never an empty wrapper (`style.md` §4).
 - The render shows no one-frame flash, white flash at a seam, jitter, half-transparent block mid-travel, or element that appears before its entry. On neon3d, more than 3 flashes in 1 s is a finding.
 
 ### 2. Video consistency
 
-- One visual identity holds across scenes: palette roles from `look.json`, typography, icon system, and motion language. Raw hex colors in `parts/` or `vignettes/` are findings.
+- One visual identity holds across scenes: palette roles from `look.json`, typography, icon system, and motion language. Raw hex colors in `src/scenes/` or `src/vignettes/` are findings.
 - Text and icons meet the minimum sizes in `style.md` §3. Nothing is under 40 px.
 - Subjects and text stay inside the safe zone for `format` in `meta.json` and clear of the caption band or the 16:9 subtitle line. Nothing covers the logo in the hook at any snapshot.
-- A recurring character, model, product, or logo looks the same in every scene: same model factory, colors, proportions, and logo file.
+- A recurring character, model, product, or logo looks the same in every scene: same model component, colors, proportions, and logo file.
 - The bookends and end card use the theme's brand inputs.
 - The voice plays from the first second to the last. Cue levels and the pop ration follow `style.md` §7. Measure audio by the methods in `verification.md`, with a window that matches the sound.
 - Every rule in the author's `AGENTS.md` and the project's `CLAUDE.md` is applied.

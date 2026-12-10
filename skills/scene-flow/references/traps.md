@@ -1,126 +1,81 @@
 # Traps
 
 Every entry here cost real time. The ones marked **(check stays green)** are the
-dangerous kind: the structural gate passes and the video is wrong.
+dangerous kind: `npm run check` passes and the video is wrong.
 
 ## Things that make the picture wrong
 
-- **`.scene { opacity:0 }` hides the whole film** (check stays green). Added to stop a
-  one-frame flash; the framework gates clips by `data-start` and never touches
-  opacity, so nothing turned it back on. The film rendered as background plus
-  captions. The anti-flash job belongs to the inner `.wrap`, which `seam-stamp`
-  already parks at `autoAlpha:0` until its entry tween.
-- **`autoAlpha` only in a `fromTo`'s from-vars** (check stays green). GSAP re-applies
-  a completed tween's *end* state on every seek; a property living only in fromVars is
-  not part of it, so an earlier `tl.set(el, {autoAlpha:0}, 0)` wins forever. A
-  five-path fan diagram rendered as one dot. Put `autoAlpha:1` in the to-vars as well.
-- **Dropping `class="pad"` drops `position:absolute`.** The element falls to the top
-  of the frame in document flow and covers the title. To widen one padded element,
-  keep the class and override `left`/`right` inline in its single `style`.
-- **Two `style` attributes on one tag** — the browser keeps the first. Studio also
-  drops duplicates. Always merge into one.
-- **`style="top:1920"` is ignored** — CSS lengths need a unit (check stays green).
-  Nine scenes stacked. Grep `(top|left|width|height):[0-9]+"` before trusting a layout.
-- **An opaque element after a background video hides it.** Order matters.
+- **A frame must depend only on time** (check stays green). `Date.now()`, `Math.random()`, `performance.now()`,
+  `requestAnimationFrame` and a network fetch make two renders of one frame differ. `lint.py` rejects the
+  APIs it can find. Use the kit's `rand(seed)` for variation.
+- **`useCue(name)` returns seconds from the scene start**, not from the video start. A scene reads its own
+  cues. Reading a cue name that the manifest does not hold throws an error that names the cue and the scene.
+- **Call hooks a fixed number of times.** Never call `useCue` inside a condition or a `.map()`. For a list of
+  cues, call `useCues([...])` once.
+- **Never edit `src/manifest.json` by hand** (check stays green). `build.py`, `karaoke.py` and `add-sfx.py`
+  write it, and a rebuild overwrites a hand edit. Change `cues.json`, `look.json`, `vignettes.json`, or the
+  settings at the top of the script, then run `bash scripts/make.sh`.
+- **`useGsapTimeline()` rejects callbacks and targets that are not elements.** Animate elements only, through
+  the helpers in `kit/motion.ts`. GSAP positions stay in seconds. `lint.py` rejects a tween callback in a scene.
+- **Be Vietnam Pro needs `line-height` 1.3 or more.** A smaller value stacks tone marks into the line above
+  and `check.mjs` reports an overflow.
+- **Put a hidden element behind its entry tween, not behind a scene opacity.** A scene wrapper at opacity 0
+  hides the whole scene, and nothing turns it back on (check stays green).
+- **An opaque element after a background video hides it.** DOM order is z-order: an object added later
+  covers what flies into it. Give the travelling element a higher `z-index`, then snapshot the landing.
 - **Absolutely positioned children need a positioned container.**
-- **`transformOrigin` only in a `fromTo`'s to-vars** (check stays green). The from-state is
-  rendered at creation with the default `50% 50%`, so a zoom meant to sit on a toolbar in
-  the top-left corner (`scale:2.2` → `1`) showed the empty middle of the screen recording
-  for a whole second. Put `transformOrigin` in the from-vars too.
-- **Hiding a covered letter with `color:transparent` fails `check`** (`text_not_painted`).
-  Give the letter its own span and toggle `autoAlpha` on it.
-- **`video_nested_in_timed_element` is only reported when no closing tag sits between the
-  timed wrapper and the `<video>`** — a window frame's title bar (`<div class="vb">…</div>`)
-  hid it on every earlier project. Those rendered right because the nested videos carry
-  ABSOLUTE `data-start`, but the clean structure is an untimed `<div class="scene">` (seam-stamp's
-  `.wrap` autoAlpha already gates it) holding the one timed `<video>`.
-- **`transform-origin:0 0` plus scale pushes content off the right edge.**
-
-## Studio rewrites the file — every time
-
-Opening the preview re-serialises `index.html`:
-
-- injects `data-hf-id="…"` **before** `id` — 507 of them in one pass
-- turns `<br />` into `<br>`, collapses multi-line attributes
-- converts single-quoted attributes to `&quot;` entities
-- **drops duplicate attributes** — HTML keeps the first
-
-It leaves CSS and the `<script>` block alone. So:
-
-- **HTML edits go through `scripts/edit_helpers.py`** (`replace_el`, `retop`), which
-  anchor on the id and walk tag depth. Literal HTML matching died on the first attempt
-  in two consecutive projects.
-- **CSS and JS edits may use literal `sub()`.**
-- A regex for `id="x"` also matches inside `data-hf-id="x"` when the ids collide; the
-  helpers anchor on the full `id="…"` inside the same tag.
-- After a preview, confirm `data-fx-chain` and `data-automation` each appear **once**
-  on the bed.
-- Keep backups **outside the project root**. A `index.v1-backup.html` beside
-  `index.html` is a second root composition — lint errors with
-  `multiple_root_compositions`, and the runtime may play both audio tracks.
-- **A running preview rewrites every `.html` in the project, not just `index.html`** —
-  including build fragments. On `6-cap-do-su-dung-claude` it injected ids into
-  `parts/head.html` and appended `</div></body></html>` to it; the next build closed
-  `#root` right after the background, every scene fell outside the composition, and
-  `check` failed with *"sweep_static — Timeline did not advance under seek"* while
-  snapshots still looked right. Name fragments `.part` (not `.html`), and stop the
-  preview (`preview --stop`) while a build-and-check loop is running.
+- **`transform-origin` set only on the end state of a tween** makes the start state render with the default
+  `50% 50%`. A zoom meant to sit on a corner then shows the middle first. Set it before the tween.
+- **A CSS length needs a unit** (check stays green). `style={{top: 1920}}` in React is pixels, but a string
+  `"1920"` is ignored. Pass a number or a string with a unit.
+- **`transform-origin: 0 0` plus a scale pushes content off the right edge.**
+- **A scene must open on something even when its first word comes late.** A scene that waits for its first
+  cue opens on an empty background. Fire the opening element on the cut, and let only the title wait for its word.
+- **Never load a font, image, video or 3D model outside Remotion's loaders.** Static files come from
+  `assets/` through `staticFile()`. A loader that is not behind `delayRender()` lets a frame render before the
+  file is ready, so two renders can differ.
 
 ## 3D builds and rendering
 
-- **Run `bash scripts/make.sh` from the project root.** Running `python scripts/build.py` alone
-  creates the page without captions.
-- **Allow time for 3D setup.** Use `--player-ready-timeout 180000` for renders and `--timeout 170000`
-  for snapshots. Studio thumbnails can show an empty stage while 3D assets load. That alone does not
-  indicate a broken scene.
-- **Local GPU rendering is the main path.** `render-colab.py --local` selects the software WebGL
-  path on purpose.
-- **Colab T4 is a fallback, not a speed-up.** Chrome's probe can report ANGLE Mesa llvmpipe software
-  even when the final summary says `hardware gpu`. Trust the probe line.
-- **A group-writable `~/.cache` breaks render.** HyperFrames refuses a cache directory that is group- or
-  world-writable. `render` then stops with "Chrome not found", while `snapshot` still works through the system
-  Chrome. Run `chmod go-w ~/.cache` if you own it, or run the render with
-  `HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome` or the path of another installed Chrome.
+- **Run `bash scripts/make.sh` from the project root.** Running `python scripts/build.py` alone writes the
+  manifest without captions or sound.
+- **neon3d and toon3d draw with WebGL.** The default backend is `swangle`, which needs no GPU and no display.
+  Set `SF_GL=vulkan` for a local GPU, or pass `--gl=<backend>` to `npx remotion render`. Pixels can differ between
+  backends, so compare frames only within one backend.
+- **A 3D vignette seeks to any frame.** A canvas can hold state that a seek leaves behind: the frame from
+  the last draw shows through, or a loop reads the previous time. `tests/render-smoke.sh` is a regression test
+  for the shipped template: from a scene-flow source checkout, it draws frame A, B, C, B, A in one session on its
+  own sample project and compares each repeat with its first capture. It does not test the vignettes of your
+  project. No project script repeats seeks in one session: `check.mjs` sorts its frames, and `snapshot.mjs` renders
+  each still in a new process. To repeat seeks in your project, run `npx remotion studio`, scrub across a transition
+  and back, and check that a frame looks the same each time you reach it.
+- **Load a 3D model through `useGlb`, and a failed load stops the render with the file name.** Do not catch the
+  error.
+- **A toon3d or neon3d surface that must hide the scene needs a transparent pass.** A material that is not
+  transparent draws in the opaque pass, before transparent beads and halos, so a `renderOrder` has no effect
+  between them. A bright speck then shows through the surface.
+- **Caption chips carry the contrast.** `check.mjs` measures flat DOM backgrounds only. Over a 3D canvas, give
+  each caption word its own chip so the text keeps 4.5:1 over any scene.
+- **Studio is slow with a long 3D video.** Preview one scene at a time.
+- **Colab T4 is a fallback, not a speed-up.** The Colab GL backend is proposed as `swangle` and is not tested.
 
-## Long films: the 10-second navigation limit
+## Long films
 
-`snapshot` and `check` give the page 10 s to reach DOMContentLoaded. A 3.5-minute film
-(a 215 s voice + a 234 s bed + ~100 cues) did not make it — every snapshot failed with
-*"Navigation timeout of 10000 ms exceeded"*, even with a smaller FLAC voice and a
-trimmed bed; removing the long audio made it pass, so it is duration, not bytes.
-`snapshot --timeout` does **not** help (that is the runtime wait). Raise the limit
-through the environment: `PRODUCER_PAGE_NAVIGATION_TIMEOUT_MS=90000`, and give `check`
-`--timeout 90000` (it also sets the navigation minimum).
-
-The **Studio** has its own limits that no variable reaches: a 15 s ready timeout on each
-reload ("The preview did not reload (it took too long to load)") and a fixed 10 s for
-the scene thumbnails, which it renders one by one — 31 scenes of failing thumbnails
-kept the CPU busy for minutes and the preview sat frozen at 00:00. What made it usable:
-
-- **Premix the effects.** The runtime fetches and decodes every media element on its
-  own (no de-duplication, `cache: no-store`); ~100 `<audio>` cues on a long film is too
-  many. `add-sfx.py` with `PREMIX = True` mixes them (numpy, ~3 s) into one
-  `sfx-mix.mp3` at the same times and gains and writes a single element. ffmpeg `amix`
-  over ~100 delayed inputs is far too slow — do not use it.
-- **Don't let the server inline a heavy image.** Studio embeds images as base64 in the
-  page; a 945 KB PNG cutout became 1.26 MB of HTML. WebP with alpha: 121 KB.
-- The first open still takes ~20 s while the server compiles; after that seeking and
-  playback work. Tell the author to wait for the duration to appear (03:42).
+- **Premix the effects.** Every `<Audio>` element decodes on its own, so about 100 effect elements on a long
+  film is too many. `add-sfx.py` with `PREMIX = True` mixes them (numpy, about 3 s) into one `sfx-mix.mp3` at the
+  same times and gains and writes a single manifest `audio` row. ffmpeg `amix` over about 100 delayed inputs is
+  far too slow. Do not use it.
+- **Keep an image small.** A 945 KB PNG cutout was 121 KB as WebP with alpha. Convert before you place it in `assets/`.
+- The first open of Studio takes time while it bundles. Wait for the duration to appear.
 
 ## Generators that must stay idempotent
 
-`add-sfx.py` deletes what it wrote and regenerates. Prove it:
-run twice and confirm the element count does not change.
+`build.py`, `karaoke.py` and `add-sfx.py` rewrite their own manifest keys. Prove it: run `bash scripts/make.sh`
+twice and confirm that `src/manifest.json` does not change.
 
-- **Never clear a container with `(.*?)</div>`** — it stops at the first child. A
-  second regex attempt anchored on indentation *still* left 105 of 106 caption divs
-  orphaned outside the container (check stays green — ids duplicated, captions
-  doubled). The only reliable rule is structural: rebuild line by line, and the
-  container's close is the first following line whose whole content is `</div>`.
-- **A GSAP exit that ends exactly on another clip's start** raises
-  `gsap_exit_missing_hard_kill`. The fix is a `tl.set(el, {autoAlpha:0}, t)` at
-  **exactly** the exit's end instant — two hundredths late does not count as matching.
-  Put the fade on an inner span, not on the clip itself.
+- **`karaoke.py` writes the `captions` key only, and `add-sfx.py` writes the `audio` key only.** Neither runs before
+  `build.py`; each stops and says that the manifest is missing.
+- **A manifest `version` that differs from the theme code stops the build.** Run `bash scripts/make.sh` again.
 
 ## Shell and escaping
 
@@ -145,7 +100,7 @@ run twice and confirm the element count does not change.
 - **Two chained `tpad` filters drop the second pad.** `tpad=start_mode=clone:…,tpad=stop_mode=clone:…`
   produced a clip without its held tail (3.6 s instead of 5.5 s) and the window went blank
   once the clip ran out. Use one `tpad` with both options, and compare every clip's
-  `ffprobe` duration with the `data-duration` that shows it.
+  `ffprobe` duration with the length that the manifest gives the scene that shows it.
 - **`boxblur` fails on 4:2:0 video when the radius exceeds a quarter of the box** — the
   chroma planes are half size, so a 26 px blur on an 84 px-tall box errors out (`-22`).
   Use `radius = min(26, min(w, h) // 4 - 1)`.
@@ -182,14 +137,8 @@ run twice and confirm the element count does not change.
 - **`sfx-pop.mp3` opens on 0.18 s of silence** (the laser on 0.05 s). A pop cue at t is
   heard at t + 0.18 — fine for an icon easing in, late for a hard slam (a stamp, a ✗, a medal
   landing ON its word): lead those cues by ~0.16 s.
-- **DOM order is z-order: a drawn object added later covers what flies into it.** Two app tiles
-  that "landed on the laptop screen" were hidden under the laptop SVG (its screen is filled) —
-  give the travelling element a `z-index`, then snapshot the landing.
-- **A scene must open on something even when its first word comes late.** A use-case scene
-  opened on an empty background for 1.7 s because its cards waited for "chăm sóc"; the chatbot icon now
-  opens it on the cut and steps aside when the cards arrive.
 - **The browser pane's viewport is ~800px** — screenshots from it scale up blurry.
-  Use `npx hyperframes capture <url>` (1920×1080).
+  Use `node scripts/cdp.mjs shot <url> <out.png> --w 1920`.
 - The pane's `navigate` strips URL paths; `preview_start` with a full URL does not.
 
 ### Evidence crops from official pages (the text highlighter tool)
@@ -217,41 +166,28 @@ project); `scripts/cdp.mjs` now covers the capture.
 
 ## Processes
 
-- **Every `snapshot`, `check`, `seam-gate` and preview launches chrome-headless-shell**,
-  which on Windows opens a black console window. The author asked why tabs kept
-  opening. Batch the checks.
+- **Every `snapshot.mjs` and `check.mjs` run launches a headless Chrome**, which on Windows opens a black
+  console window. The author asked why tabs kept opening. Batch the checks.
 - **A timed-out `check` leaves an orphaned Chrome tree** — 6 processes held memory for
   25 minutes. Find orphans by parent PID, kill only those. This machine has ~1.8 GB
   free of 15.7; below the threshold renders drop to one worker.
-- **`preview --status` lies after a restart** — it reported nothing running while port
-  3002 served the project. Check the port, not the status line.
-- **`seam-gate.mjs` needs `CHROME_PATH`** here, pointing into
-  `~/.cache/hyperframes/chrome/chrome-headless-shell/…/chrome-headless-shell.exe`, and
-  its `--project` mode fails; use `--url` against the running preview.
-- **Against a 0.8.128 preview the seam gate reports false FAILs.** That runtime defers
-  some `__player.seek()` calls (big jumps: 30→86 s, 93→10 s), and the gate reads the
-  page straight after seeking, so it measures the previous time: "not visible in its
-  window (op 0.00)" on scenes the snapshots show plainly. The same film passed 10/10
-  against `npx hyperframes@0.8.80 preview --background`. Measure seams on an 0.8.80
-  preview, then restart the pinned version for the author.
+- **Chrome not found.** The scripts read `CHROME_PATH` from `~/.config/scene-flow/.env`, then the Remotion
+  browser cache. If neither exists, run `npx remotion browser ensure` in the project.
 
 ## Tooling
 
-- **`hyperframes capture --skip-assets` still downloads the page's videos and web fonts**
-  (it only skips images/SVGs): one PixVerse capture pulled 12 MP4s (86 MB) before it was
-  stopped. Downloads need the author's per-file permission, so for a screenshot of a public
-  page use `scripts/cdp.mjs shot <url> <out.png> --dpr 2`
-  (crisp 2x PNG, nothing else saved), and `cdp.mjs eval` to write a logo's inline `<svg>`
-  straight from the DOM to disk. **Never retype an SVG path by hand** — a hand-copied
-  PixVerse logo lost a `0` and every point after it shifted.
+- **Capture a public page with `scripts/cdp.mjs shot <url> <out.png> --dpr 2`** (crisp 2x PNG, nothing else
+  saved), and `cdp.mjs eval` to write a logo's inline `<svg>` straight from the DOM to disk. Downloads of a
+  page's videos and fonts need the author's per-file permission.
+  **Never retype an SVG path by hand** — a hand-copied PixVerse logo lost a `0` and every point after it shifted.
 - **Google Search answers headless Chrome with a reCAPTCHA; app.pixverse.ai with a
   Cloudflare check.** Do not get around either: re-draw the search box (Google "G" + typed
   query + the official result's real title and URL) and set official numbers in type.
 - **`yt-dlp` audio can 403 while the video downloads** (Runway's Gen-4.5 reel). The film
   mutes every clip, so the video-only file is enough; rename `*.f616.mp4`.
 - **`carve.mjs` cannot run on Node 24** — memory `reference-carve-broken-node24`.
-- **`hyperframes transcribe` builds a CPU-only whisper.cpp on Linux** when none is on PATH. For an NVIDIA GPU, build whisper.cpp with `-DGGML_CUDA=1` and set `HYPERFRAMES_WHISPER_PATH` in `~/.config/scene-flow/.env`, which `asr.py --local` passes to `hyperframes`; `scripts/gpu-check.py` prints the steps. It also rewrites caption arrays in every HTML file under `--dir`, so `asr.py --local` points `--dir` at a temp folder. Without a GPU, run `scripts/asr.py` on the Colab server.
-- `inspect` is deprecated — `check` includes it. Its `#camera` overflow warnings on a
-  camera-over-workspace build are architecture false positives.
-- Bump the pinned CLI before a render (`npx hyperframes@latest upgrade --project .
-  --check`), verify with `check`, name both versions.
+- **`asr.py --local` calls `whisper-cli`** from `WHISPER_CLI_PATH` in `~/.config/scene-flow/.env`, or from PATH.
+  For an NVIDIA GPU, build whisper.cpp with `-DGGML_CUDA=1`; `scripts/gpu-check.py` prints the steps. Without a
+  GPU, run `scripts/asr.py` on the Colab server.
+- **Remotion packages are pinned to one exact version** in `package.json`. Change every pin together, and run
+  `bash tests/check-versions.sh` from the plugin repository.
