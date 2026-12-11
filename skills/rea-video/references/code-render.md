@@ -18,7 +18,7 @@ claude plugin marketplace add heygen-com/hyperframes
 claude plugin install hyperframes@hyperframes
 ```
 
-其他编程助手（Codex、Cursor 等）运行一次 `npx hyperframes skills update`。装完以后按它的 skill 让助手写视频。
+其他编程助手（Codex、Cursor 等）按 heygen-com/hyperframes 仓库的说明安装它的 skill。装完以后按它的 skill 让助手写视频。
 
 Remotion：`npx create-video@latest` 建一个工程，让助手在里面写。
 

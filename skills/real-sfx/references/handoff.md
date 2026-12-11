@@ -38,8 +38,8 @@ Then two options:
    **Remove the old `<audio ... src="assets/audio/sfx.wav">` (and transition tracks) from `index.html` if the project had a
    synthesized score:** otherwise the real sounds land on top of the synthesis and the doubling moves inside the project.
    Keep the voice and music (`voice.wav`, `music.wav`).
-After pasting: `npx hyperframes check`, then `snapshot`, and `render` only with the user's consent. Fine-tuning loudness
-and ducking inside the composition: the `hyperframes-audio` skill (ask before calling it).
+After pasting, check the composition with the tools of the project, and render only with the user's consent. Fine-tune
+loudness and ducking inside the composition.
 
 ## After Effects
 Import `*_sfx_track.wav` (or the stems) into the project and put it as a layer in the root composition starting at 0.

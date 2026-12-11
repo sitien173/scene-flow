@@ -3,7 +3,7 @@
 Canonical implementations for every variant. Parameters and rules live in `../SKILL.md`;
 copy code from here. Worker-authored versions tween in-scene elements; registry
 `gsap_template`s are injector-stamped onto the two clip wrappers (`__OLD__` / `__NEW__`
-/ `__T__` / `__DUR__` tokens — see `seam-craft` for the token table).
+/ `__T__` / `__DUR__` tokens).
 
 ## 1. Zoom-Through (forward)
 

@@ -217,7 +217,7 @@ carries this licence risk.
 When free stock has no fit, take a picture from a site that states its licence, such as Openverse or Wikimedia
 Commons. Download it into `research/` and record it in `assets/SOURCES.md`. Never take a picture from a
 search-engine results page or a site with no stated licence. To stylize a picture, such as a dithered or
-halftone look, use `node "<skills>/media-use/scripts/dither.mjs" -i <in> -o <out>`; it needs only ffmpeg.
+halftone look, use `node "<skill>/scripts/dither/dither.mjs" -i <in> -o <out>`; it needs only ffmpeg. Then record the result like any picture.
 
 Generate only when no search returns a fitting picture. Use the Colab media server or an image tool
 connected to the agent session. Ask the author before each call to a session tool, because it sends the

@@ -27,25 +27,23 @@ Add the author's own libraries with `setup.py add-library NAME PATH --index` (RE
 ## Fill a missing kind from Openverse
 
 real-sfx never synthesizes. When the plan leaves a moment quiet because no library sound fits, fetch a real recording
-from Openverse with the bundled `media-use` skill, then add it to a shared fallback library.
+from Openverse by hand, then add it to a shared fallback library.
 
 1. Plan the cues and read which kinds stay quiet:
    `python "$RS/mix.py" work/cues.json --out result/film_sfx.mp4 --plan`.
-2. Ask the author before the first download. Name `media-use` and Openverse, as `references/handoff.md` requires.
-3. For each missing kind, resolve one sound from the video project:
-   ```bash
-   npx hyperframes media-use resolve --type sfx --intent "glass shatter" --project . --json
-   ```
-   Name the sound concretely. Keep the result only when `source` is `openverse` and `license` is `cc0` or `by`.
-   A `local` result comes from media-use's bundled fallback set: do not add it to the library.
+2. Ask the author before the first download. Name Openverse, as `references/handoff.md` requires.
+3. For each missing kind, search Openverse by hand at https://openverse.org. It needs no account. Name the sound
+   concretely, such as `glass shatter`. Keep the sound only when its license is CC0 or CC BY. Download it into the
+   project's `assets/audio/` as `sfx-<name>.mp3`, and record its source URL, license, and credit line in
+   `assets/SOURCES.md`.
 4. Copy the file into the shared folder, under a folder named for the kind, so the index can read the kind from the
    path:
    ```bash
    LIB=~/.config/scene-flow/real-sfx/openverse
    mkdir -p "$LIB/glass"
-   cp .media/audio/sfx/sfx_001.mp3 "$LIB/glass/glass-shatter-openverse.mp3"
+   cp assets/audio/sfx-glass-shatter.mp3 "$LIB/glass/glass-shatter-openverse.mp3"
    ```
-5. Copy the sound's line from `.media/audio/sfx/CREDITS.md` into `$LIB/CREDITS.md`. A CC BY sound needs that line in
+5. Copy the sound's line from `assets/SOURCES.md` into `$LIB/CREDITS.md`. A CC BY sound needs that line in
    the post caption of every video that uses it.
 6. Register the folder once, then index it:
    ```bash

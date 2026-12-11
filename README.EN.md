@@ -34,7 +34,7 @@ If you are not sure which voice to use, just pick a source and scene-flow uses t
 
 Pick a music bed and a level of sound effects for your channel. The music bed can be any track; Claude measures it and levels it under the voice. Use only music you have the right to use. Say whether you want more or fewer sound effects.
 
-scene-flow ships no sound files. At the storyboard step, Claude picks the music bed and each sound effect through `media-use` with Openverse or through `real-sfx`, saves them in the project's `assets/audio/` folder, and records their licenses. The `caption-writer` agent credits each CC BY sound in the post description.
+scene-flow ships no sound files. At the storyboard step, Claude picks the music bed and each sound effect through `real-sfx` or from a licensed source such as Openverse, saves them in the project's `assets/audio/` folder, and records the source URL, license, and credit line in `assets/SOURCES.md`. The `caption-writer` agent credits each CC BY sound in the post description.
 
 Default placement of sound effects:
 

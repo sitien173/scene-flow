@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// Copied from heygen-com/hyperframes, skills/media-use (Apache License 2.0, Copyright 2026 HeyGen, Inc.).
+// License text: skills/LICENSE-hyperframes. This file was copied from the upstream
+// media-use skill and its import paths were changed to fit this folder. This file was modified: the help text and
+// the final `next:` hint name the scene-flow path and the assets/SOURCES.md record step. The processing code is unchanged.
 
 import "./lib/windows-exe-search.mjs";
 import { execFileSync, spawn } from "node:child_process";
@@ -34,7 +38,7 @@ const { values: args } = parseArgs({
 });
 
 if (args.help) {
-  console.log(`media-use dither — exact cached error-diffusion for image or MP4 media
+  console.log(`scene-flow dither — exact cached error-diffusion for image or MP4 media
 
 Usage:
   node dither.mjs --input in.mp4 --out out.mp4 [options]
@@ -51,8 +55,8 @@ Options:
 
 Video output uses the source average frame rate as CFR; VFR cadence is normalized.
 
-After processing, register the output with:
-  node resolve.mjs --from <output> --type image|video`);
+After processing, copy the output into the project's assets/ folder and record it in assets/SOURCES.md.
+Run it from the skill as: node "<skill>/scripts/dither/dither.mjs"`);
   process.exit(0);
 }
 
@@ -61,7 +65,7 @@ try {
   if (args.json) console.log(JSON.stringify({ ok: true, ...result }));
   else {
     console.log(terminalText(`dithered ${result.input} -> ${result.out} (${result.algorithm})`));
-    console.log(terminalText(`next: resolve --from ${result.out} --type ${result.type}`));
+    console.log(terminalText(`next: copy ${result.out} into assets/ and record it in assets/SOURCES.md`));
   }
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);

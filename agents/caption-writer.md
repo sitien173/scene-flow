@@ -29,5 +29,5 @@ Then give 3 alternative hooks for A/B testing.
 - Copy must not promise more than the script and its sources say.
 - Mix broad and niche hashtags. Use WebSearch to confirm a niche hashtag is in active use; mark hashtags you did not confirm.
 - No emojis unless the prompt asks for them.
-- Credit every CC BY sound and music bed the project uses with its line from the `CREDITS.md` files under `.media/`, unchanged, at the end of every description.
+- Credit every CC BY sound and music bed the project uses with its credit line from `assets/SOURCES.md`, unchanged, at the end of every description.
 - Write in Vietnamese unless the prompt asks otherwise.

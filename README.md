@@ -34,7 +34,7 @@ Chưa biết chọn giọng nào thì chỉ cần chọn nguồn giọng, scene-
 
 Chọn một bài nhạc nền và mức hiệu ứng âm thanh riêng cho kênh. Nhạc nền đổi được sang bất kỳ bài nào, Claude tự đo và cân âm lượng dưới giọng đọc. Chỉ dùng nhạc bạn có quyền sử dụng. Nói rõ bạn muốn nhiều hay ít hiệu ứng.
 
-scene-flow không kèm sẵn file âm thanh nào. Ở bước storyboard, Claude chọn nhạc nền và từng hiệu ứng qua `media-use` với Openverse hoặc qua `real-sfx`, lưu vào thư mục `assets/audio/` của dự án và ghi lại giấy phép. Mỗi âm thanh CC BY được agent `caption-writer` ghi nguồn trong mô tả bài đăng.
+scene-flow không kèm sẵn file âm thanh nào. Ở bước storyboard, Claude chọn nhạc nền và từng hiệu ứng qua `real-sfx` hoặc từ nguồn có giấy phép như Openverse, lưu vào thư mục `assets/audio/` của dự án và ghi lại đường dẫn nguồn, giấy phép và dòng ghi công trong `assets/SOURCES.md`. Mỗi âm thanh CC BY được agent `caption-writer` ghi nguồn trong mô tả bài đăng.
 
 Cách đặt hiệu ứng mặc định:
 
@@ -52,7 +52,7 @@ Claude hỏi bạn chọn phong cách cho mỗi video. Một kênh nên giữ m�
 
 ### 5. Hình ảnh và video thật
 
-Dùng hình và video thật thay cho chữ. Tự quay màn hình khi thao tác công cụ. Claude cắt đoạn, chỉnh tốc độ và làm mờ dữ liệu riêng tư trong clip. Gửi link trang web để Claude chụp ảnh trang. Logo sản phẩm luôn lấy từ file chính thức. Với hình minh họa ý tưởng, Claude ưu tiên ảnh stock miễn phí từ Pexels và Pixabay, thêm Unsplash khi cần, với khóa API miễn phí trong `~/.config/scene-flow/.env`. Sau đó Claude tìm trong kho ảnh HeyGen, và chỉ tạo ảnh bằng AI khi không có ảnh stock phù hợp, qua server Colab hoặc công cụ tạo ảnh có sẵn trong phiên agent.
+Dùng hình và video thật thay cho chữ. Tự quay màn hình khi thao tác công cụ. Claude cắt đoạn, chỉnh tốc độ và làm mờ dữ liệu riêng tư trong clip. Gửi link trang web để Claude chụp ảnh trang. Logo sản phẩm luôn lấy từ file chính thức. Với hình minh họa ý tưởng, Claude ưu tiên ảnh stock miễn phí từ Pexels và Pixabay, thêm Unsplash khi cần, với khóa API miễn phí trong `~/.config/scene-flow/.env`. Sau đó Claude chỉ tạo ảnh bằng AI khi không có ảnh stock phù hợp, qua server Colab hoặc công cụ tạo ảnh có sẵn trong phiên agent.
 
 ### 6. Thương hiệu và cách nói
 

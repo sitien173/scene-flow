@@ -1,3 +1,6 @@
+// Copied from heygen-com/hyperframes, skills/media-use (Apache License 2.0, Copyright 2026 HeyGen, Inc.).
+// License text: skills/LICENSE-hyperframes. This file was copied from the upstream
+// media-use skill and its import paths were changed to fit this folder. The code is otherwise unchanged.
 // A program started by name can come from the working directory: Windows looks there before
 // PATH unless this variable is set, and a relative or empty PATH entry points there everywhere.
 // Scripts run inside project folders, so turn both off for this process and its children.

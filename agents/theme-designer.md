@@ -52,7 +52,7 @@ Mark every value as measured or estimated. When a package was used, name its pat
 | Phụ đề và chú thích | caption and callout measurements from SHOTS.md, sized at 1080x1920, and where each callout and overlay sits in the 1920x1080 frame |
 | Typography | the reference fonts, or the closest fonts with a license that allows bundling |
 | Base theme | the existing theme to fork and why |
-| Nguồn âm thanh | per sound: the reference stem when the stated rights cover redistribution, otherwise the closest `media-use` match |
+| Nguồn âm thanh | per sound: the reference stem when the stated rights cover redistribution, otherwise the closest `real-sfx` or Openverse match |
 | Kế hoạch tích hợp | the Phase 2 file checklist, filled for this theme |
 | Rủi ro | what cannot be cloned deterministically or legally, and the closest substitute |
 

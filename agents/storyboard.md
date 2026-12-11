@@ -46,7 +46,7 @@ When the theme guide is a 3D theme, such as `neon3d`. `cleanui` follows its own 
 
 ## Rules for other themes
 
-- Picture source order: author-supplied footage or screenshots first, then public page captures, official logos, free stock from Pexels and Pixabay through `scripts/stock.py` with an English query for each picture, HeyGen asset search through `media-use`, and generated images, from the Colab media server or an image tool in the agent session, only when no stock fits.
+- Picture source order: author-supplied footage or screenshots first, then public page captures, official logos, free stock from Pexels and Pixabay through `scripts/stock.py` with an English query for each picture, and generated images, from the Colab media server or an image tool in the agent session, only when no stock fits.
 - Never plan a generated or traced product logo. Use official files only.
 
 ## Output
@@ -60,7 +60,7 @@ Write `STORYBOARD.md` in the project folder when the prompt gives one; otherwise
    |---|---|---|---|---|---|---|
 
    `Lời thoại` quotes the sentences without tone marks. Put caption keywords in `Text / UI Overlay`. Name the picture source in `Hình ảnh & Camera` when it is not procedural.
-3. **Audio queries.** One or two background-music searches in English, with mood, genre, estimated BPM, and where the drop and the silence fall. Then one bullet per sound effect: `[time] Vietnamese description -> English query or prompt (suggested length)`, ready for `media-use` or `synth-sfx.py`. No sound file ships with the skill. Pick one bed and one file per cue through `media-use` with Openverse or through `real-sfx`, save them as `assets/audio/bed.mp3` and `assets/audio/sfx-<cue>.mp3`, and record each license in `.media/audio/sfx/CREDITS.md`.
+3. **Audio queries.** One or two background-music searches in English, with mood, genre, estimated BPM, and where the drop and the silence fall. Then one bullet per sound effect: `[time] Vietnamese description -> English query or prompt (suggested length)`, ready for `real-sfx` or `synth-sfx.py`. No sound file ships with the skill. Pick one bed and one file per cue through `real-sfx` or from a licensed source such as Openverse (CC0 or CC BY only), save them as `assets/audio/bed.mp3` and `assets/audio/sfx-<cue>.mp3`, and record the source URL, license, and credit line of each in `assets/SOURCES.md`.
 4. **Build notes.** Two or three concrete notes on transitions or the loop, caption colors, and shader or camera details to watch. Then, on 3D themes, the model list: each model's kebab-case name, `library` or `new`, its brief, and the scenes that use it, for `model-builder`. Then the media checklist: every logo, URL to capture, and recording the author must supply. Then the scene grouping for `SCENES` in `plan-beats.py`.
 
 Write in Vietnamese unless the prompt asks otherwise.

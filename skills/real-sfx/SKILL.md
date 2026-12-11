@@ -80,7 +80,7 @@ No library yet: `setup.py init --uisfx` alone gives 78 CC0 UI cues. Free real-re
 licence): Freesound (CC0 filter), Sonniss GDC bundles, Mixkit, Pixabay sound effects.
 
 **In scene-flow:** your config, index, taste, styles, venvs and models live in `~/.config/scene-flow/real-sfx/`, not in
-the skill folder. Fill a missing kind from Openverse through the `media-use` skill: `references/scene-flow.md`.
+the skill folder. Fill a missing kind from Openverse by hand: `references/scene-flow.md`.
 
 "From my library", "no synthesis" or "sounds synthetic": **`--ui library`**. An accent on the logo or a "cha-ching" in a
 project with uisfx interface sounds: `--from-library pop,bell` (**kind names from the list**); for one sound:

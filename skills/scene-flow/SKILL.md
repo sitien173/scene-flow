@@ -36,10 +36,10 @@ Read the reference before the step. In Claude Code, delegate to the listed sub-a
 | Plan scenes and visuals | [style.md §3 to §6](references/style.md), theme guide | sub-agent `storyboard` |
 | Align voice to script | [alignment.md](references/alignment.md) | none |
 | Get stock, images, icons | [style.md §5](references/style.md#5-real-media) | `scripts/stock.py` |
-| Dither or halftone an image | [style.md §5](references/style.md#5-real-media) | skill `media-use`, only `scripts/dither.mjs` |
+| Dither or halftone an image | [style.md §5](references/style.md#5-real-media) | `node "<skill>/scripts/dither/dither.mjs"` |
 | Add a sound outside the cue set | [audio-mix.md](references/audio-mix.md#sounds-outside-the-cue-set-openverse) | none |
 | Find each moment in a render and place a real recorded sound effect on its exact frame | [audio-mix.md](references/audio-mix.md#real-recorded-sounds-on-each-moment-real-sfx) | skill `real-sfx` |
-| Compose scenes in `src/scenes/` | theme guide, [traps.md](references/traps.md) | the Remotion skills in the project's `.agents/skills/`, and skill `motion-doctrine` for the motion law, which routes to `cut-the-curve`, `seam-craft`, `oversized-cursor` |
+| Compose scenes in `src/scenes/` | theme guide, [traps.md](references/traps.md) | the Remotion skills in the project's `.agents/skills/`, and skill `motion-doctrine` for the motion law, which routes to `cut-the-curve` |
 | Build or reuse a 3D character or object for neon3d or toon3d | theme guide, "Models" section: [neon3d.md](references/themes/neon3d.md), [toon3d.md](references/themes/toon3d.md) | sub-agent `model-builder`, which uses skill `3dviz-pro-max` |
 | Compose 3D vignettes for neon3d or toon3d | theme guide, [traps.md](references/traps.md) | sub-agent `scene-composer` |
 | Build cleanui scenes, components, and the mascot | [cleanui.md](references/themes/cleanui.md), "Components" | none |
@@ -53,7 +53,7 @@ Read the reference before the step. In Claude Code, delegate to the listed sub-a
 
 Theme guides: [neon3d.md](references/themes/neon3d.md), [toon3d.md](references/themes/toon3d.md), [cleanui.md](references/themes/cleanui.md).
 
-`motion-doctrine`, `cut-the-curve`, `seam-craft`, and `oversized-cursor` teach the motion law: how an exit decides the next entry, and how a cut lands. Take the law only. Their scripts and markup examples do not apply to a Remotion project: `src/manifest.json` holds the seam rows, `src/theme/Seams.tsx` turns them into motion, and `check.mjs` measures each seam at its frames.
+`motion-doctrine` and `cut-the-curve` teach the motion law: how an exit decides the next entry, and how a cut lands. Take the law only. Their scripts and markup examples do not apply to a Remotion project: `src/manifest.json` holds the seam rows, `src/theme/Seams.tsx` turns them into motion, and `check.mjs` measures each seam at its frames.
 
 ### Sub-agent models
 
@@ -195,7 +195,7 @@ If an author requirement needs a change that scene-flow does not cover, make the
 - **Read [traps.md](references/traps.md) before composing.** It covers frame purity, hooks, GSAP limits, 3D seeks, z-order, and shell escaping.
 - **Never edit `src/manifest.json` by hand.** The Python scripts write it, and a rebuild overwrites an edit. Change the input (`cues.json`, `vignettes.json`, `look.json`, or the settings in the scripts) and run `bash scripts/make.sh`. Edit scenes and vignettes as TSX. Write patch scripts with the file-editing tool, never with shell heredocs or `python -c`.
 - **Keys and tokens never enter a project file, a video, or the chat output.**
-- **Bundled skills stay in the plugin.** Use the copies under `<plugin>/skills/`, such as `media-use` and `real-sfx`, even if a global copy exists. The plugin update installs newer copies. The Remotion skills are not bundled: `new-project.py` installs them in each project with `npx remotion skills add`.
+- **Bundled skills stay in the plugin.** Use the copies under `<plugin>/skills/`, such as `real-sfx`, even if a global copy exists. The plugin update installs newer copies. The Remotion skills are not bundled: `new-project.py` installs them in each project with `npx remotion skills add`.
 - **Cleanui has a swoosh only on hard cuts.** Its seams are set per row in `cues.json` and the theme guide overrides the every-cut rule. Read [references/themes/cleanui.md](references/themes/cleanui.md) before writing a scene or choosing a sound.
 
 ## Reading author feedback
