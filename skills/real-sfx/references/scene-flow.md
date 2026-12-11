@@ -65,9 +65,14 @@ For sounds that must survive a re-render, place them with scene-flow's `scripts/
 `references/handoff.md`. Run the commands from the project root. There are two cases.
 
 **A real-sfx edit.** The export carries each processed clip with its gain baked in.
-1. Export the clips: `python "$RS/mix.py" work/cues.json --out work/x.mp4 --export-clips work/clips`. It writes
+1. Export the clips. Take the `mix.py` command that made the approved mix and add `--export-clips work/clips` to it.
+   Keep all its other options, for example `--lead-ms`, `--snap-beats`, `--sfx-trim-db`, `--duck`, `--voice-safe`, and
+   `--target-lufs`. A rerun with default options gives other start times and gains. The command writes
    `work/clips/sfx_NNN_<role>.wav` and `work/clips/sfx_clips.json`. Each row of the JSON has `file`, `start`, and
-   `duration` in seconds.
+   `duration` in seconds. The clips keep the processing of each clip: the pitch, the fades, the pan, and the gain
+   with `--sfx-trim-db`, and `start` carries `--lead-ms` and the beat snap. The clips do not keep the bus or master
+   processing: the ducking under the voice or the music, the loudness target, and the final limiter. Check the
+   result by ear after `make.sh`.
 2. Encode each WAV to the MP3 path that `add-sfx.py` reads, `assets/audio/sfx-<name>.mp3`, with the same encoder settings:
    ```bash
    for f in work/clips/sfx_*.wav; do
