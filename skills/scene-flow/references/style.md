@@ -206,7 +206,7 @@ python scripts/stock.py get pexels:2014422
 ```
 `search` queries Pexels, then Pixabay. It writes `candidates.json` and a numbered `sheet.jpg` to
 `research/stock/<query>/`. Look at the sheet, then zoom into the pick as for icons (§4). `get` downloads
-the pick to `research/stock/` and writes its licence and credit line to `assets/SOURCES.md`. Keep
+the pick to `research/stock/` and writes its licence and credit line to `assets/SOURCES.md`. Copy the pick into `assets/` and change its line there to the final `assets/` path. Keep
 `research/stock/` out of git. A Pixabay picture is at most 1280 px on its long side, so prefer Pexels for a
 full-frame picture.
 
@@ -215,9 +215,9 @@ hotlinked images, but a render uses a downloaded copy. Tell the author once that
 carries this licence risk.
 
 When free stock has no fit, take a picture from a site that states its licence, such as Openverse or Wikimedia
-Commons. Download it into `research/` and record it in `assets/SOURCES.md`. Never take a picture from a
+Commons. Download it into `research/`, copy the chosen file into `assets/`, and record the `assets/` path in `assets/SOURCES.md`. Never take a picture from a
 search-engine results page or a site with no stated licence. To stylize a picture, such as a dithered or
-halftone look, use `node "<skill>/scripts/dither/dither.mjs" -i <in> -o <out>`; it needs only ffmpeg. Then record the result like any picture.
+halftone look, use `node "<skill>/scripts/dither/dither.mjs" -i <in> -o <out>`; it needs ffmpeg and ffprobe. Then copy the result into `assets/` and record it like any picture.
 
 Generate only when no search returns a fitting picture. Use the Colab media server or an image tool
 connected to the agent session. Ask the author before each call to a session tool, because it sends the
@@ -241,7 +241,7 @@ record it in `assets/SOURCES.md`.
 - Tell the author which scenes use generated pictures, so they can decide on the platform's
   AI-content label before publishing.
 
-Record every sourced or generated picture in the project's `assets/SOURCES.md`: file, source URL
+Record every sourced or generated picture in the project's `assets/SOURCES.md`: the final `assets/` path of the file, source URL
 or provider and model, licence or "AI-generated", the credit line a licence requires, the date,
 and for a generated picture the full prompt.
 

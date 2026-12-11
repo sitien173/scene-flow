@@ -1,6 +1,6 @@
 // Copied from heygen-com/hyperframes, skills/media-use (Apache License 2.0, Copyright 2026 HeyGen, Inc.).
 // License text: skills/LICENSE-hyperframes. This file was copied from the upstream
-// media-use skill and its import paths were changed to fit this folder. The code is otherwise unchanged.
+// media-use skill. Only this header was added. The code is unchanged, and the relative imports work as they are.
 export const ERROR_DIFFUSION_ALGORITHMS = {
   "floyd-steinberg": {
     kernel: [

@@ -1,6 +1,6 @@
 // Copied from heygen-com/hyperframes, skills/media-use (Apache License 2.0, Copyright 2026 HeyGen, Inc.).
 // License text: skills/LICENSE-hyperframes. This file was copied from the upstream
-// media-use skill and its import paths were changed to fit this folder. The code is otherwise unchanged.
+// media-use skill. Only this header was added. The code is unchanged, and the relative imports work as they are.
 // The media-use engine runs without the CLI's packages installed, so it keeps its own copy of
 // core's terminalText: control characters print as visible \xNN escapes, tabs stay as they are.
 const isControlCode = (code) => (code < 0x20 && code !== 0x09) || (code >= 0x7f && code <= 0x9f);

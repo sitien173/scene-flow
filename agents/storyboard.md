@@ -46,7 +46,7 @@ When the theme guide is a 3D theme, such as `neon3d`. `cleanui` follows its own 
 
 ## Rules for other themes
 
-- Picture source order: author-supplied footage or screenshots first, then public page captures, official logos, free stock from Pexels and Pixabay through `scripts/stock.py` with an English query for each picture, and generated images, from the Colab media server or an image tool in the agent session, only when no stock fits.
+- Picture source order: author-supplied footage or screenshots first, then public page captures, official logos, free stock from Pexels and Pixabay through `scripts/stock.py` with an English query for each picture, then a picture downloaded by hand from a site that states its licence, such as Openverse or Wikimedia Commons, and generated images, from the Colab media server or an image tool in the agent session, only when no stock or licensed picture fits. Each chosen file goes under `assets/`, and its `assets/SOURCES.md` line records the final `assets/` path, the source URL or provider, the license, the credit line, the date, and for a generated picture the full prompt.
 - Never plan a generated or traced product logo. Use official files only.
 
 ## Output

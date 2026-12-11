@@ -311,7 +311,7 @@ def get(args, values):
                 out, digest, c["page_url"], LICENCES[provider], credit(c), datetime.date.today().isoformat()))
     print("file: %s (%dx%d)" % (out, size[0], size[1]))
     print("recorded in %s" % SOURCES)
-    print("next: copy %s into assets/ and keep its line in assets/SOURCES.md (style.md §5)" % out)
+    print("next: copy %s into assets/ and change its line in assets/SOURCES.md to the final assets/ path (style.md §5)" % out)
 
 
 def run(argv, values):

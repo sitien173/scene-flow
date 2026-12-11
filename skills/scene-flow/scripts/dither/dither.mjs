@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copied from heygen-com/hyperframes, skills/media-use (Apache License 2.0, Copyright 2026 HeyGen, Inc.).
 // License text: skills/LICENSE-hyperframes. This file was copied from the upstream
-// media-use skill and its import paths were changed to fit this folder. This file was modified: the help text and
+// media-use skill, and this header was added. This file was also modified: the help text and
 // the final `next:` hint name the scene-flow path and the assets/SOURCES.md record step. The processing code is unchanged.
 
 import "./lib/windows-exe-search.mjs";

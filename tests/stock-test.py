@@ -280,7 +280,7 @@ class StockTests(unittest.TestCase):
         self.assertIn("research/stock/tree-wide.png", rows[0])
         self.assertIn("Pixabay Content License", rows[0])
         self.assertIn("https://pixabay.com/users/pixuser-48777/", rows[0])
-        self.assertIn("next: copy research/stock/tree-wide.png into assets/ and keep its line in assets/SOURCES.md", out)
+        self.assertIn("next: copy research/stock/tree-wide.png into assets/ and change its line in assets/SOURCES.md to the final assets/ path", out)
 
     def test_get_without_search_exits(self):
         code, _, _ = self.run_main("get", "pexels:999")

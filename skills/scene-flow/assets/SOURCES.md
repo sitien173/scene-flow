@@ -2,7 +2,7 @@
 
 Assets in `assets/` are shared across projects. `scripts/new-project.py` copies them into each new project.
 The neon3d theme uses Be Vietnam Pro. The toon3d theme uses Be Vietnam Pro.
-No logo ships. No sound file ships. Each project records its own source material (snapshots, clips, logos) in `assets/logos/SOURCES.md`, and the credits of its sounds in `.media/audio/sfx/CREDITS.md`.
+No logo ships. No sound file ships. Each project records its own source material (snapshots, clips, logos) in `assets/logos/SOURCES.md`, and the credits of its sounds in the project's `assets/SOURCES.md`.
 
 ## Fonts: `assets/fonts/`
 

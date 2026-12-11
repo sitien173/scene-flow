@@ -94,6 +94,9 @@ node <SKILL_DIR>/scripts/seam-stamp.mjs --ledger ledger.json --write index.html 
 node <SKILL_DIR>/scripts/seam-gate.mjs  verify --ledger ledger.json --project .  # verify
 ```
 
+In a scene-flow (Remotion) project, do not run `seam-gate.mjs --project`: it needs a HyperFrames preview server.
+Run `node scripts/check.mjs` from the project instead. It measures each seam at its frames.
+
 The script (usage + ledger schema: `references/seam-gate.md`) numerically enforces, per
 seam: ledger-row consistency, exit still moving at the cut, entry mid-flight (never from
 rest), measured direction = ledger direction, entry/exit speed match (WARN), **zero

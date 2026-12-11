@@ -61,5 +61,8 @@ scene-flow places the project's cue sounds with `scripts/add-sfx.py`. No sound f
 storyboard picks each cue file. Use real-sfx for a full sound-design pass on a render, or for moments the cues do not
 cover. Do not give one moment a cue sound and a real-sfx sound.
 
-For sounds that must survive a re-render, follow `references/handoff.md`, "The source was made in HyperFrames",
-option 2.
+For sounds that must survive a re-render, place them with `scripts/add-sfx.py`, not with the HTML steps in
+`references/handoff.md`. Copy the file to `assets/audio/sfx-<name>.mp3`, and record its line in `assets/SOURCES.md`.
+Compute its gain with `scripts/sfx-gain.py`. In `add-sfx.py`, add `DURATION["<name>"]` and a row `(t, "<name>", gain)`
+to `EXTRA`. Then run `bash scripts/make.sh`. The steps are in scene-flow's `references/audio-mix.md`, section
+"Sounds outside the cue set".
