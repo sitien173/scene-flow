@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.13.0](https://github.com/sitien173/scene-flow/compare/v0.12.1...v0.13.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* port the video engine from HyperFrames to Remotion ([#95](https://github.com/sitien173/scene-flow/issues/95))
+
+### Features
+
+* port the video engine from HyperFrames to Remotion ([#95](https://github.com/sitien173/scene-flow/issues/95)) ([6f0e425](https://github.com/sitien173/scene-flow/commit/6f0e425d60e5f28586549e815ef522ac01eefb17))
+
 ## [0.12.1](https://github.com/sitien173/scene-flow/compare/v0.12.0...v0.12.1) (2026-12-07)
 
 
