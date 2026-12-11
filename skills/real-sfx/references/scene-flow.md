@@ -61,8 +61,30 @@ scene-flow places the project's cue sounds with `scripts/add-sfx.py`. No sound f
 storyboard picks each cue file. Use real-sfx for a full sound-design pass on a render, or for moments the cues do not
 cover. Do not give one moment a cue sound and a real-sfx sound.
 
-For sounds that must survive a re-render, place them with `scripts/add-sfx.py`, not with the HTML steps in
-`references/handoff.md`. Copy the file to `assets/audio/sfx-<name>.mp3`, and record its line in `assets/SOURCES.md`.
-Compute its gain with `scripts/sfx-gain.py`. In `add-sfx.py`, add `DURATION["<name>"]` and a row `(t, "<name>", gain)`
-to `EXTRA`. Then run `bash scripts/make.sh`. The steps are in scene-flow's `references/audio-mix.md`, section
+For sounds that must survive a re-render, place them with scene-flow's `scripts/add-sfx.py`, not with the HTML steps in
+`references/handoff.md`. Run the commands from the project root. There are two cases.
+
+**A real-sfx edit.** The export carries each processed clip with its gain baked in.
+1. Export the clips: `python "$RS/mix.py" work/cues.json --out work/x.mp4 --export-clips work/clips`. It writes
+   `work/clips/sfx_NNN_<role>.wav` and `work/clips/sfx_clips.json`. Each row of the JSON has `file`, `start`, and
+   `duration` in seconds.
+2. Encode each WAV to the MP3 path that `add-sfx.py` reads, `assets/audio/sfx-<name>.mp3`, with the same encoder settings:
+   ```bash
+   for f in work/clips/sfx_*.wav; do
+     n=$(basename "$f" .wav)
+     ffmpeg -hide_banner -loglevel error -y -i "$f" -c:a libmp3lame -q:a 2 "assets/audio/sfx-real-${n#sfx_}.mp3"
+   done
+   ```
+   The sound name is then `real-NNN_<role>`.
+3. For each row of `sfx_clips.json`, add one row to `EXTRA` in `scripts/add-sfx.py` at unity gain, with the row's
+   `start` as the time: `(<start>, "real-NNN_<role>", 1.0)`. Also add
+   `DURATION["real-NNN_<role>"] = <duration>`, so the clip keeps the exported length and not the MP3 length.
+   Do not run `sfx-gain.py` on these files: the gain is already in them.
+4. Record each source in `assets/SOURCES.md`. Run `bash scripts/make.sh`. `add-sfx.py` stops when the summed peak
+   reaches 1.0. If it does, lower the gain of the rows that overlap, below `1.0`.
+
+**A raw cue.** Copy the file to `assets/audio/sfx-<name>.mp3` and record its line in `assets/SOURCES.md`. Compute its gain
+with `python scripts/sfx-gain.py assets/audio/sfx-<name>.mp3 --cue <thud|swoosh|pop|pop-soft|click|bed>` or with
+`--target <dB>`. `sfx-gain.py` requires exactly one of the two. Add `DURATION["<name>"]` and a row `(t, "<name>", gain)`
+to `EXTRA`, then run `bash scripts/make.sh`. The steps are also in scene-flow's `references/audio-mix.md`, section
 "Sounds outside the cue set".
