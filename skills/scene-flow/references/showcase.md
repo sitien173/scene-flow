@@ -1,6 +1,6 @@
 # Sharing to the showcase
 
-The community showcase at https://sitien173.github.io/scene-flow-showcase/ shows videos made with scene-flow with their script, storyboard, feedback, `parts/` source, and a summary of the prompts. Share only when the author agrees, and only a render the author has reviewed. In Claude Code, `/scene-flow:share` runs these steps. Run the commands from a fork of `sitien173/scene-flow-showcase`, cloned once with `gh repo fork sitien173/scene-flow-showcase --clone` in a folder the author picks.
+The community showcase at https://sitien173.github.io/scene-flow-showcase/ shows videos made with scene-flow with their script, storyboard, feedback, and a summary of the prompts. The packer excludes `src/` today, so a shared project does not include its Remotion scenes, vignettes, or theme. Tell the author this before `pack`. The packer, `tools/share.py`, is in the showcase repository, and this repository does not hold it. A review reported the `src/` exclusion, and this guide did not check it. The packer shares Remotion source only after it supports it. Share only when the author agrees, and only a render the author has reviewed. In Claude Code, `/scene-flow:share` runs these steps. Run the commands from a fork of `sitien173/scene-flow-showcase`, cloned once with `gh repo fork sitien173/scene-flow-showcase --clone` in a folder the author picks.
 
 ```bash
 python3 tools/share.py pack <project> --slug <slug> --title "<title>" --author "<name>"

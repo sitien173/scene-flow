@@ -23,7 +23,7 @@ OWNER = "scene-flow"
 # plugin.json is copied separately, last, so a crashed staging folder never looks like a plugin.
 ALLOWLIST = ["skills", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "README.md"]
 IGNORE_NAMES = {"__pycache__", ".DS_Store", "Thumbs.db"}
-IGNORE_DIRS = {SRC / "skills" / "scene-flow" / "references" / "videos", SRC / "skills" / "real-sfx", SRC / "skills" / "papercraft"}
+IGNORE_DIRS = {SRC / "skills" / "scene-flow" / "references" / "videos", SRC / "skills" / "real-sfx"}
 
 
 class Refused(Exception):

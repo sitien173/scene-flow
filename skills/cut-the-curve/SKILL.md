@@ -111,7 +111,7 @@ Mechanics:
 - Exit 0.2–0.4s; entry ≥ exit. Optional blur 8–10px.
 - **Stage ground:** `#root` must be opaque
   (`background: var(--canvas-deep, var(--canvas, #000))`) — the mid-window cut opens a
-  summed-opacity < 1 window that flashes white otherwise (see `seam-craft`).
+  summed-opacity < 1 window that flashes white otherwise.
 
 `push-slide` exists but violates partial-travel and mid-motion phase; prefer cut-the-curve.
 

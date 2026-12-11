@@ -2,7 +2,7 @@
 
 Read the skill first: `SKILL.md` is the pipeline, `references/style.md` holds shared rules, and
 `references/themes/<theme>.md` is the guide for the theme recorded in `meta.json`. The author's own
-preferences live in `../AGENTS.md`. The generic HyperFrames notes follow.
+preferences live in `../AGENTS.md`. The notes for a Remotion project follow.
 
 ## Feedback for this video
 
@@ -10,89 +10,59 @@ Rules here apply to this video only and override the author's style file and the
 entry per piece of feedback: the rule, then the reason in one line. Feedback for every future
 video goes to `../AGENTS.md` instead.
 
-# HyperFrames Composition Project
+# Remotion Project
 
-## Skills — USE THESE FIRST
+## Skills: use them first
 
-**Always invoke the relevant skill before writing or modifying compositions.** Skills encode framework-specific patterns (e.g., `window.__timelines` registration, `data-*` attribute semantics, shader-compatible CSS rules) that are NOT in generic web docs. Skipping them produces broken compositions.
-
-**Doing anything with HyperFrames?** Start at `/hyperframes`. Its "What to read" table routes each request to the right reference. Motion, eases, titles, cuts, and holds are in its `references/motion.md`.
-
-The bundled HyperFrames skills are `/hyperframes`, `/hyperframes-cli`, `/hyperframes-registry`, and `/media-use`.
-
-**Changing how real footage or images look or reveal?** Load `/media-use` and read its `references/media-treatments.md` before editing, even when the request only says dark, flat, boring, retro, private, or “make the reveal cooler.” It governs how footage is treated, never whether media may be used. Use canonical media treatments and seek-safe motion; do not improvise equivalent CSS/SVG filters or overlays.
-
-> **Skill missing?** The HyperFrames skills ship bundled with the scene-flow plugin. Reinstall
-> the plugin, then restart the agent session so the skills load.
+Before you write or change a scene, load the Remotion skills in `.agents/skills/`. `new-project.py`
+installs them with `npx remotion skills add`. If the folder is empty, run that command in the project
+folder and restart the agent session so the skills load.
 
 ## Commands
 
 ```bash
-npm run dev          # human-operated foreground preview (blocks until stopped)
-npx hyperframes preview --background  # agent-safe persistent Studio preview
-npx hyperframes preview --status      # verify the persistent preview is listening
-npx hyperframes preview --stop        # stop it when review is finished
-npm run check        # lint + runtime + layout + motion + contrast (one command)
-npm run render       # render to MP4
-npm run publish      # publish and get a shareable link
-npx hyperframes lint --verbose  # include info-level findings
-npx hyperframes lint --json     # machine-readable output for CI
-npx hyperframes docs <topic> # reference docs in terminal
+bash scripts/make.sh                          # build.py, karaoke.py, add-sfx.py, lint.py; writes src/manifest.json
+npm run check                                 # scripts/check.mjs: safe zones, overflow, overlap, size, contrast, seams
+node scripts/snapshot.mjs --at 0.6,4.5 -o snapshots/v1    # stills in seconds
+node scripts/snapshot.mjs --at <end-card-seconds> --zoom "#ec-brand" -o snapshots/zoom   # ec start in src/manifest.json + 0.5; --at and -o are required
+npx remotion studio                           # preview; start it as a background task
+npx remotion render main renders/<name>.mp4   # render only when the author asks
 ```
 
-> **Agents must use `npx hyperframes preview --background` for Studio handoff.** Do not rely
-> on a shell/tool `run_in_background` wrapper around `npm run dev`: that foreground process
-> remains owned by the invoking session and can disappear while the browser stays open,
-> leaving refreshes at `ERR_CONNECTION_TIMED_OUT`. Verify with `preview --status`, keep it
-> alive through review, and stop it explicitly with `preview --stop` afterward.
+Preview one scene at a time when a 3D video is long. neon3d and toon3d use the WebGL backend in
+`remotion.config.ts` (`swangle` by default). Set `SF_GL=vulkan` for a local GPU, or pass `--gl=<backend>`.
 
-> **Pinned CLI version.** These scripts pin an exact `hyperframes@X.Y.Z` so this project re-renders identically over time. Weeks later that pin lags fixes shipped since. To move up: `npx hyperframes@latest upgrade --project . --check` (shows the delta), then `npx hyperframes@latest upgrade --project .` to rewrite the pins. Always unpinned — the pinned script re-runs the old version against itself.
+## Project structure
 
-## Documentation
+- `src/manifest.json`: the timing data. The Python scripts write it. Never edit it by hand.
+- `src/Root.tsx`, `src/Video.tsx`: one composition `main`, one `<Sequence>` per scene.
+- `src/scenes/<id>.tsx`: one component per scene. Register it in `src/scenes/index.ts`.
+- `src/vignettes/<id>.tsx`: neon3d and toon3d only. Register it in `src/vignettes/index.ts`.
+  `build.py` needs one for each row of `vignettes.json`. The vignette before a `fly` row must export `PORTAL_COLOR`.
+- `src/theme/`: the theme. Change a color in `look.json`, not here.
+- `assets/`: voice, sound, fonts, logos, media. Remotion reads it through `staticFile()`.
+- `cues.json` or `vignettes.json`, `SCRIPT.md`, `meta.json`, `look.json`: the inputs of `build.py`.
 
-**For quick reference**, use the local CLI docs command (no network required):
+## Check after every change
 
-```bash
-npx hyperframes docs <topic>
-```
+After you edit a scene or a vignette, run `bash scripts/make.sh`, then `npm run check`. Fix all
+errors before you present the result. Review warnings before a render. `npm run check` finds
+structural faults only, so also snapshot 0.2 to 0.4 s after every cut.
 
-Topics: `data-attributes`, `gsap`, `compositions`, `rendering`, `examples`, `troubleshooting`
+## Key rules
 
-**For full documentation**, discover pages via the machine-readable index — do NOT guess URLs:
-
-```
-https://hyperframes.heygen.com/llms.txt
-```
-
-## Project Structure
-
-- `index.html` — main composition (root timeline)
-- `compositions/` — sub-compositions referenced via `data-composition-src`
-- `meta.json` — project metadata (id, name)
-- `transcript.json` — whisper word-level transcript (if generated)
-
-## Linting — ALWAYS RUN AFTER CHANGES
-
-After creating or editing any `.html` composition, **always** run the full check before considering the task complete:
-
-```bash
-npm run check
-```
-
-Fix all errors before presenting the result. Warnings should be reviewed before rendering.
-
-## Key Rules
-
-1. Every timed element needs `data-start` and a duration. `data-start` is what marks it as timed; `data-track-index` is an optional Studio display lane the render never reads
-2. Give timed visual elements `class="clip"`. The framework keys visibility off `data-start`, not the class, but the shared `.clip` CSS is what gives a scene its full-frame box, and `lint` warns without it
-3. Register one paused root timeline per composition on `window.__timelines`:
-   ```js
-   window.__timelines = window.__timelines || {};
-   window.__timelines["composition-id"] = gsap.timeline({ paused: true });
-   ```
-   Scene timelines manually added to this root must not be paused. A paused
-   child does not advance when the root is seeked. The runtime activates
-   registered composition siblings, not arbitrary nested scene timelines.
-4. Videos use `muted` with a separate `<audio>` element for the audio track
-5. Sub-compositions use `data-composition-src="compositions/file.html"` to reference other HTML files
-6. Only deterministic logic — no `Date.now()`, no `Math.random()`, no network fetches
+1. A frame depends only on time. Do not use `Date.now()`, `Math.random()`, or a network fetch.
+2. In a DOM scene, get each time from `useCue(name)`. It returns seconds from the start of the scene and needs
+   the `SceneProvider` that `Video.tsx` gives each scene. Do not type a time.
+3. In a 3D vignette (neon3d and toon3d), `useCue` throws because no `SceneProvider` wraps it. Call
+   `useVignetteClock()` from `src/theme/kit/frame.ts`. It returns `t`, the seconds since the vignette start, and
+   `beat(name)`, the seconds to a beat in `vignettes.json`. neon3d also returns `cue(name)` for a cue in the manifest.
+4. Call hooks a fixed number of times. For a list of cues, call `useCues([...])` once. Never call
+   `useCue` inside a condition or a `.map()`.
+5. In a DOM scene, animate elements with the helpers in `src/theme/kit/motion.ts` inside `useGsapTimeline()`.
+   A tween callback or a target that is not an element is rejected. A 3D vignette does not use GSAP:
+   compute each pose from `t` on every frame, so the frame depends only on time.
+6. Load media through Remotion: `staticFile()` for files in `assets/`, and `delayRender()` for any
+   load that is not a Remotion component. A failed load must stop the render with the file name.
+7. Use `var(--<role>)` colors from `look.json`. Do not write a raw hex color in a scene.
+8. Keep text at 40 px or more, and set `line-height` to 1.3 or more for Vietnamese.

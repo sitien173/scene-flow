@@ -10,10 +10,18 @@ error by listening.
 
 Any verification of sync has to compare against something the map did not produce:
 
-1. **`scripts/audit-sync.py <from> <to>`** — maps every cue's authored time forward
-   and reports which *recorded* sentence is playing then, and how far into it. It
-   filters out caption cues on purpose. A cue firing in the sentence before the one it
-   illustrates is the picture running ahead of the voice.
+1. **Listen at the cue time.** `python scripts/audit-sync.py` lists each cue time of
+   `src/manifest.json` key `t` with the recorded sentence, the scene, and the ASR word
+   heard there. Verify each cue by ear or against the original ASR words. Play the
+   voiceover from a cue time, for example
+   `ffplay -ss <t> -autoexit assets/audio/voiceover.mp3`, or cut a short clip with
+   `ffmpeg -ss <t> -t 3 -i assets/audio/voiceover.mp3 clip.mp3`. The word that the cue
+   illustrates must be heard at that time. You can also search `asr-words.json`, the
+   original ASR timestamps, for that word and compare its time with the cue time.
+   The sentence windows in `vo-alignment.json` only show which sentence a cue falls in. Those windows come from the same `align-asr.py`
+   run as the cue times, so that comparison cannot detect a shifted map. Use it to
+   diagnose where a cue sits, never as proof of sync. Skip caption cues: captions come
+   from the same map.
 2. **`asr-words.json`** — the transcription, which the map did not produce. If a label
    is supposed to land on "xóa nền", search it for when "xóa nền" is said.
 3. **The rendered MP4.** Measure it. See below.
@@ -22,13 +30,14 @@ Any verification of sync has to compare against something the map did not produc
 
 ## `check` is not evidence
 
-`npm run check` passed over every one of these:
+`npm run check` runs `scripts/check.mjs`. It measures visible text for safe zones, overflow, overlap, size and
+flat-color contrast, and it checks each seam at its frames. It passed over every one of these:
 
-- **an entire film rendering as background plus captions** — `.scene { opacity:0 }`
-- **a five-path diagram rendering as a single dot** — `autoAlpha` in from-vars only
+- **an entire film rendering as background plus captions** — a scene wrapper at opacity 0
+- **a five-path diagram rendering as a single dot** — a tween that set the end state of one property only
 - **105 caption divs duplicated outside their container**
-- nine scenes stacked on top of each other, because `style="top:1920"` has no unit
-- a background video completely hidden behind an opaque `#bg`
+- nine scenes stacked on top of each other, because a position had no unit
+- a background video completely hidden behind an opaque background
 - a headline visible for 0.47 seconds
 - every sync error described in [alignment.md](alignment.md)
 - panels at 4.5% opacity that measured 16:1 contrast and still could not be read
@@ -40,20 +49,29 @@ yellow is a verdict.
 
 ## Snapshot first — render last
 
-A render is ~4 minutes; a dozen snapshots plus a contact sheet is ~23 seconds. Every
+A render is ~4 minutes; a dozen snapshots take seconds, because `snapshot.mjs` wraps
+`npx remotion still main --frame=<n>`, and a contact sheet adds a few more. Every
 picture question goes to snapshots. Across two projects, eleven full renders were run
 and only one was a delivery — the rest were being used as a measuring instrument.
 
 ```bash
 # one frame at the middle of every scene, after every structural change
-npx hyperframes snapshot --at 4,12.5,22,39,52,65 --no-end -o snapshots/v1
+# (the times are placeholders: use moments from your own video)
+node scripts/snapshot.mjs --at 4,12.5,22,39,52,65 -o snapshots/v1
 
-# every icon and glyph, at 3x density — the only way a bad glyph gets caught
-npx hyperframes snapshot --at 45.5 --no-end --zoom "#b-glyph" -o snapshots/zoom
+# one element, cropped to its box. Both flags are required: --at and -o.
+# #ec-brand is in the end card of every theme. Replace <end-card-seconds> with a time inside the
+# scene ec: open src/manifest.json, find the scene with id ec, and use its start plus 0.5.
+# The end time of each theme differs, so a fixed time does not work for every project.
+# For an element of your own, give a selector that is on screen at that time.
+node scripts/snapshot.mjs --at <end-card-seconds> --zoom "#ec-brand" -o snapshots/zoom
 ```
 
+`--zoom` stops with `zoom selector <selector> not found at frame <n>` when the element is not
+on screen at that time.
+
 - **Take snapshot times from the recording** (`vo-alignment.json`), not from the
-  composition. A frame chosen at "the middle of scene 5 per the timeline" cannot reveal
+  manifest. A frame chosen at "the middle of scene 5 per the timeline" cannot reveal
   a timeline that is wrong.
 - **The contact sheet can lie at its edges.** Faint text at the top of a cell was
   bleed from the row below, not a stray caption. Open the full-resolution PNG before
@@ -113,10 +131,10 @@ ffmpeg -i new.mp4 -i old.mp4 -filter_complex \
    [a][b]amix=inputs=2:normalize=0[d]" -map "[d]" -c:a pcm_s16le diff.wav
 ```
 
-Then measure `diff.wav` at each cue's real `data-start`, with a duration-matched
+Then measure `diff.wav` at each cue's real start time, with a duration-matched
 window, and compare against a window where no cue exists — that is the AAC noise
 floor (about −50 dB at a 0.10s window). A cue **15 dB or more above the floor** is
-present. Read the cue times out of `index.html` rather than recomputing them.
+present. Read the cue times out of the `audio` rows and `ledger.json` rather than recomputing them.
 
 ## Verifying the picture
 
@@ -128,18 +146,21 @@ present. Read the cue times out of `index.html` rather than recomputing them.
   **consecutive-frame** PSNR. A seam at 30.6 dB against a 41.0 dB baseline is a
   visible jump; after a ping-pong fix, 38.5 dB against the same baseline is not.
 
-## Neon3d checks
+## 3D checks
 
-Build with `bash scripts/make.sh` and check the printed neon3d vignette table. Then run the check from a
-scene-flow source checkout:
+A neon3d or toon3d project holds WebGL canvases, so a still can pass while a seek leaves state behind. Build with
+`bash scripts/make.sh` and check the vignette table that `build.py` prints. Run `npm run check`, then snapshot each
+vignette at its midpoint and at both sides of each transition. From a scene-flow source checkout, run
+`bash tests/render-smoke.sh <theme> <format>`. It renders 3 fixed frames forward and in reverse and compares their
+hashes. It seeks one mounted canvas through frames A, B, C, B, A across a transition and compares each repeat with
+its first capture. A pass does not judge image quality; review a snapshot contact sheet as described in the theme
+guide ([neon3d](themes/neon3d.md), [toon3d](themes/toon3d.md)).
 
-```bash
-CHROME_PATH="<path-to-chrome-headless-shell>" node "<checkout>/tests/neon3d-check.mjs" "<project>"
-```
+## WebGL backends
 
-It fails on banned APIs, frames that change when the same time is seeked twice, blank frames, heroes or
-labels that touch captions, watermarks, or the 24 px frame margin, and console errors. A pass does not
-judge image quality; review a snapshot contact sheet as described in [the theme guide](themes/neon3d.md).
+`remotion.config.ts` sets the backend `swangle`, a CPU backend that needs no GPU. Set `SF_GL=vulkan` for a local GPU, or pass
+`--gl=<backend>` to `npx remotion render`. `--gl` accepts `angle`, `egl`, `swiftshader`, `swangle`, `vulkan`, and `angle-egl`.
+If the selected backend fails, the render stops. Retry with `--gl=swangle`, the CPU backend.
 
 ## Reporting
 

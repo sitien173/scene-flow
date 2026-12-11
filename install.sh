@@ -6,9 +6,8 @@ set -euo pipefail
 
 REPO=sitien173/scene-flow
 RAW=https://raw.githubusercontent.com/$REPO/main
-HYPERFRAMES=hyperframes@0.9.84
 MIN_PYTHON=3.10
-MIN_NODE=22.0
+MIN_NODE=22.18
 MIN_BLENDER=4.2
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || pwd)
 export PATH="$HOME/.local/bin:$PATH"
@@ -266,12 +265,15 @@ for a in "${agents[@]}"; do
 done
 (( ${#ready[@]} )) || die "scene-flow is not installed for any coding agent."
 
-step "HyperFrames check"
-printf '  The first check downloads the headless Chrome browser that HyperFrames renders with.\n'
-if ask "Run the HyperFrames check now?"; then
-  npx --yes "$HYPERFRAMES" doctor || printf '  Fix the failed items above, then run: npx --yes %s doctor\n' "$HYPERFRAMES"
-else
-  printf '  Skipped. Run it later with: npx --yes %s doctor\n' "$HYPERFRAMES"
-fi
+step "Remotion license"
+printf '  Remotion has its own license. The Free License covers an individual, for personal or\n'
+printf '  commercial use; an organization or team of up to 3 people; a non-profit or not-for-profit\n'
+printf '  organization; and evaluation before commercial use. Some non-profit categories need written\n'
+printf '  permission from Remotion, such as government entities, educational institutions, commercial\n'
+printf '  subsidiaries, trade associations, and organizations that mainly serve commercial interests.\n'
+printf '  Other users need a Company License. Check eligibility at\n'
+printf '  https://www.remotion.dev/docs/license/faq. This is not legal advice.\n'
+printf '  The first render downloads a headless Chrome browser. To get it earlier, run\n'
+printf '  npx remotion browser ensure in a project folder.\n'
 
 printf '\nDone. Open a new terminal, start %s in the folder for your videos, and ask for a video.\n' "$(IFS=/; echo "${ready[*]}")"

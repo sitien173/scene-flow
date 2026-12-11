@@ -1,12 +1,12 @@
-# Music bed + sound effects. Sole owner of the #music-bed and sx*** elements: it
-# deletes what it previously wrote and regenerates, so it is safe to re-run.
+# Music bed + sound effects. Sole owner of the audio key of src/manifest.json: it
+# regenerates it, so it is safe to re-run.
 #
 # TIMES ARE REAL SECONDS — this composition is authored straight in recorded time.
 #
 # LEVELS come from the measured model, not from taste:
 #     output dB = file mean dB + 20*log10(gain)
-# Voice sits at -21.0 LUFS. The skill ships no sound files but the macro3d bed and boom and the papercraft foley: the project brings its own, chosen at the
-# storyboard step, as assets/audio/sfx-<name>.mp3 and a bed. A cue whose file is missing is skipped.
+# Voice sits at -21.0 LUFS. The project brings its own sound files, chosen at the storyboard step,
+# as assets/audio/sfx-<name>.mp3 and a bed. A cue whose file is missing is skipped.
 # Set each gain from the file's own mean: python scripts/sfx-gain.py assets/audio/sfx-<name>.mp3 --cue <name>.
 # Targets, with the file means and gains of the former house set (measured 2026-09-22):
 #     thud     -22   file -11.7   gain 0.30
@@ -19,36 +19,16 @@
 #     bed      -33   file -29.3   gain 0.653 (chill background music by ZHRØ from 0:00, mean over the
 #                                            first 105 s; 12 dB under the voice — between the house -31 and
 #                                            the -35 the author asked for on the last video)
-# macro3d ships its own bed and boom, cut from its reference (assets/SOURCES.md), measured 2026-12-01:
-#     boom     -22   file -23.7   gain 1.22  (a sub-bass hit; the reference's only sound effect, under each big move)
-#     bed      -33   file -39.4   gain 2.09  (mean over its first 35 s, the length of a short)
-# papercraft ships its paper foley, rendered by scripts/paper-foley.mjs (assets/SOURCES.md), measured 2026-12-07; paper
-# sits under the pops (papercraft SKILL.md law 11: soft, low, sparse):
-#     flap     -31   file -24.2   gain 0.457 (a card rising)
-#     slap     -33   file -20.3   gain 0.232 (a card folding flat)
-#     rustle   -33   file -24.6   gain 0.380 (a few small flaps)
 
 import io
 import json
 import os
-import re
 import subprocess
 
-P = "index.html"
-_html = io.open(P, encoding="utf-8").read()
+import manifest
 
-
-def _attr_of(el_id, attr):
-    m = re.search(r'<\w+(?=[^>]*(?<![-\w])id="%s")[^>]*>' % re.escape(el_id), _html)
-    assert m, "element not found: #" + el_id
-    v = re.search(r'\b%s="([^"]*)"' % re.escape(attr), m.group(0))
-    assert v, "#%s has no %s" % (el_id, attr)
-    return float(v.group(1))
-
-
-# Read, never retype.
-DUR = _attr_of("root", "data-duration")
-VO_END = _attr_of("vo", "data-duration")
+DUR = float(manifest.load()["end"])   # read, never retype; fails before touching the manifest if build.py has not run
+audio = [{"src": "audio/voiceover.mp3", "start": 0.0, "volume": 1.0, "loop": False}]
 
 G_THUD = 0.30
 G_SWOOSH = 0.70
@@ -58,19 +38,12 @@ G_LASER = 0.55
 G_RISER = 0.17
 G_BED = 0.653
 G_CLICK = 0.60
-G_BOOM = 1.22
-G_FLAP = 0.457
-G_SLAP = 0.232
-G_RUSTLE = 0.380
 THEME = json.load(io.open("meta.json", encoding="utf-8")).get("theme") if os.path.exists("meta.json") else None
-if THEME == "macro3d":
-    G_BED = 2.09
 
 # seconds of a sound to play; a sound not listed plays its whole file
 DURATION = {}
 # gain of each sound a ledger cue may name (the cleanui cues.json "sfx" beats)
-CUE_GAIN = {"thud": G_THUD, "swoosh": G_SWOOSH, "pop": G_POP, "laser": G_LASER, "click": G_CLICK, "boom": G_BOOM,
-            "flap": G_FLAP, "slap": G_SLAP, "rustle": G_RUSTLE}
+CUE_GAIN = {"thud": G_THUD, "swoosh": G_SWOOSH, "pop": G_POP, "laser": G_LASER, "click": G_CLICK}
 
 # The author's rules, applied literally:
 #   thud    once, at the start of the video
@@ -82,16 +55,13 @@ CUE_GAIN = {"thud": G_THUD, "swoosh": G_SWOOSH, "pop": G_POP, "laser": G_LASER, 
 #   riser   the hook's tension, cut by hand ("hand-cut for dramatic effect"): sfx-risercut3.mp3
 #           ends on its peak, so a cue at t peaks at t + the file's length — put that peak on the last word
 #           of the hook's first sentence, where the picture stops dead (flash + snap)
-THUD = [] if THEME in ("macro3d", "papercraft") else [(0.00, "thud", G_THUD)]   # macro3d opens on a boom, papercraft on a flap
+THUD = [(0.00, "thud", G_THUD)]
 LEDGER = json.load(io.open("ledger.json", encoding="utf-8"))
 # A seam row may set "swoosh": false (cleanui: slides and fades get none, only hard cuts do); every other seam row gets one.
 SWOOSH = [(float(r["cut"]), "swoosh", G_SWOOSH) for r in LEDGER["seams"] if r.get("swoosh", True)]
-CLEANUI = THEME in ("cleanui", "stickman", "toon3d", "macro3d", "papercraft", "promptcanvas", "launch", "chatflow")
-# cleanui, stickman and launch: build.py resolves each cues.json `sfx` beat into a ledger cue; toon3d: each vignettes.json
-# row's `sfx` beat (pops rationed) and a swoosh per hard cut; promptcanvas: each beat sound and a swoosh per whip
-# or zoom-through shot; launch: a swoosh per rise, push, pull or whip shot, and at the end pull; chatflow: a swoosh per
-# seam CHATFLOW_IN flags; macro3d: a boom per big move and each vignettes.json row's sfx beat; papercraft: a flap or slap
-# per hinge move and each row's sfx beat. neon3d ignores ledger cues.
+CLEANUI = THEME in ("cleanui", "toon3d")
+# cleanui: build.py resolves each cues.json `sfx` beat into a ledger cue; toon3d: each vignettes.json
+# row's `sfx` beat (pops rationed) and a swoosh per hard cut. neon3d ignores ledger cues.
 CUES = []
 for c in LEDGER.get("cues", []) if CLEANUI else []:
     assert c["sound"] in CUE_GAIN, "ledger cue at %.2fs names an unknown sound: %s" % (c["t"], c["sound"])
@@ -107,9 +77,6 @@ LOOP_OVERLAP = 5.0
 RISER = []        # e.g. [(1.36, "risercut3", G_RISER)]   -> peaks at 1.36 + the file length
 LASER = [(t - 0.05, "laser", G_LASER) for t in (
 )]                # e.g. 18.04, 27.22 — the moment of each click
-# clicks the timeline declares as `var NAME = /*sfx:laser*/[t, ...];`
-LASER += [(float(t) - 0.05, "laser", G_LASER)
-          for arr in re.findall(r"/\*sfx:laser\*/\s*\[([^\]]*)\]", _html) for t in re.findall(r"[\d.]+", arr)]
 CLICK = [(t, "click", G_CLICK) for t in (
 )]                # e.g. 35.50 — an important number landing
 # (time, soft?) — only marks and objects that carry the point of their sentence (style.md §7:
@@ -143,21 +110,6 @@ for t in pops:
     if near and not EC_CUT <= t <= EC_CUT + 0.5:
         print("  warning: pop at %.2f is within 0.5 s of the swoosh at %.2f" % (t, near[0]))
 
-s = io.open(P, encoding="utf-8").read()
-before = len(re.findall(r'<audio\s[^>]*\bid="sx\d+"', s))
-s = re.sub(r'[ \t]*<audio\s[^>]*\bid="sx\d+"[^>]*>\s*</audio>\n?', "", s)
-s = re.sub(r'[ \t]*<audio\s[^>]*\bid="music-bed"[^>]*>\s*</audio>\n?', "", s, flags=re.S)
-
-# The bed lifts once the voice stops so the end card is not silent, and is gone by the
-# last frame (a late, steep drop: a dB-linear ramp is already at -30 halfway).
-CHAIN = ('{"version":1,"nodes":[{"type":"gain","id":"bedlevel",'
-         '"label":"Bed level","params":{"gain":0}}]}')
-AUTO = ('{"version":1,"lanes":[{"target":"fx.bedlevel.gain","points":['
-        '{"t":0,"v":-60},{"t":0.4,"v":0},'
-        '{"t":%.2f,"v":0},{"t":%.2f,"v":3},{"t":%.2f,"v":3},'
-        '{"t":%.2f,"v":-6},{"t":%.1f,"v":-60}]}]}'
-        % (VO_END - 0.6, VO_END + 1.0, DUR - 1.4, DUR - 0.5, DUR))
-
 LOOPED = BED[:-4] + "-loop.mp3"
 if LOOP_BED and os.path.exists(LOOPED):
     os.remove(LOOPED)   # written below only while the film outgrows the bed
@@ -181,25 +133,16 @@ if LOOP_BED and os.path.exists(BED):
                         "-c:a", "libmp3lame", "-q:a", "2", LOOPED], check=True)
         os.remove("assets/audio/bgm-loop.wav")
         BED = LOOPED
-bed = "" if not os.path.exists(BED) else ('      <audio id="music-bed" class="clip" data-start="0" data-duration="%.1f"\n'
-       '             data-track-index="9" src="%s"\n'
-       '             data-volume="%.3f" data-audio-group="music"\n'
-       "             data-fx-chain='%s'\n"
-       "             data-automation='%s'></audio>\n\n" % (DUR, BED, G_BED, CHAIN, AUTO))
+has_bed = os.path.exists(BED)
+if has_bed:
+    audio.append({"src": BED.removeprefix("assets/"), "start": 0.0, "volume": round(G_BED, 3), "loop": False})
 
 # ── PREMIX ──────────────────────────────────────────────────────────────────
-# A 3.7-minute film with ~100 separate <audio> cues did not load: the runtime fetches
-# and decodes every media element on its own (no de-duplication, cache: no-store), the
-# Studio preview froze at 00:00 ("did not reload — took too long"), and every headless
-# snapshot/thumbnail blew the 10 s navigation limit. So the cues are mixed here, once,
-# into ONE track with exactly the same times and gains, and the page carries three
-# audio elements (voice, bed, effects) instead of ~100. sfx-cues.json keeps the list.
-# Set PREMIX = False to go back to one element per cue.
-PREMIX = True
+# The effects are mixed here, once, into ONE track with exactly the same times and gains, so the
+# manifest lists three audio entries (voice, bed, effects) instead of one per cue. sfx-cues.json keeps the list.
 MIX = "assets/audio/sfx-mix.mp3"
 
-block = []
-if PREMIX and rows:
+if rows:
     # Decode each sound once (48 kHz stereo float), add it in at its sample offset with
     # its gain, write 16-bit WAV, encode. (ffmpeg amix over ~100 delayed inputs crawled.)
     import numpy as np
@@ -229,27 +172,13 @@ if PREMIX and rows:
     print("  effects premix: %d cues -> %s (peak %.2f)" % (len(rows), MIX, peak))
     json.dump([{"t": round(t, 3), "sound": snd, "gain": g, "dur": DURATION[snd]} for t, snd, g in rows],
               io.open("sfx-cues.json", "w", encoding="utf-8"), indent=1)
-    block.append(
-        '      <audio id="sx000" class="clip" data-start="0" data-duration="%.1f"\n'
-        '             data-track-index="12" src="%s"\n'
-        '             data-volume="1" data-audio-group="sfx"></audio>\n' % (DUR, MIX))
-elif not PREMIX:
-    for i, (t, snd, g) in enumerate(rows):
-        block.append(
-            '      <audio id="sx%03d" class="clip" data-start="%.3f" data-duration="%.2f"\n'
-            '             data-track-index="%d" src="assets/audio/sfx-%s.mp3"\n'
-            '             data-volume="%.2f" data-audio-group="sfx"></audio>\n'
-            % (i, t, DURATION[snd], 12 + (i % 8), snd, g))
-
-anchor = "      <!-- sfx cues are written by scripts/add-sfx.py -->"
-assert s.count(anchor) == 1, "sfx anchor comment not found"
-s = s.replace(anchor, anchor + "\n" + bed + "".join(block), 1)
-io.open(P, "w", encoding="utf-8").write(s)
+    audio.append({"src": MIX.removeprefix("assets/"), "start": 0.0, "volume": 1.0, "loop": False})
+manifest.update("audio", audio)
 
 kinds = {}
 for _, snd, _ in rows:
     kinds[snd] = kinds.get(snd, 0) + 1
-print("  xoa %d cue cu, ghi %d cue moi" % (before, len(rows)))
+print("  ghi %d cue moi" % len(rows))
 print("  " + "  ".join("%s x%d" % (k, v) for k, v in sorted(kinds.items())))
-if bed:
+if has_bed:
     print("  nhac nen: %s tu 0:00, gain %.3f -> ~-33.0 dB (12 dB duoi giong)" % (BED_LABEL, G_BED))

@@ -8,23 +8,21 @@
 # kiệm"). Lighting half a word reads as a stutter, so COMPOUNDS below are lit as one
 # unit, and product names ("Claude Code") never split.
 #
-# Sole owner of #kara and the <kara:auto> block: clears both and regenerates, so it
-# is safe to re-run after any retiming.
+# Sole owner of the captions key of src/manifest.json: regenerates it, so it is safe to re-run after any retiming.
 import io
 import json
 import re
 
-import look
+import manifest
+
+manifest.load()  # Fail before touching the manifest if build.py has not run.
 
 # ── PER-PROJECT ──────────────────────────────────────────────────────────────────
 # Cues inside these windows sit in a narrower band to the RIGHT of a lower-left mascot:
-# (from, to, band class). "side hk" clears the big pointing mascot (its arm reaches x 600, see
-# head.part .kc.side.hk); "side" suits a 576-px mascot. End a window on a CUE boundary,
+# (from, to, band class). "side hk" clears the big pointing mascot (its arm reaches x 600);
+# "side" suits a 576-px mascot. End a window on a CUE boundary,
 # or the last cue is cut short at the edge.
 SIDES = []           # e.g. [(0.0, 4.77, "side hk"), (85.85, 90.90, "side")]
-
-# Windows over dark footage: white capitals with a dark halo (head.part .kc.dk).
-DARK = []            # e.g. [(4.77, 9.70)]
 
 # toon3d only: keywords drawn in the caption's key colour (red) once spoken, until the line is replaced.
 # A multi-word keyword is also lit as one unit, like COMPOUNDS. Replace the list for each video.
@@ -46,72 +44,28 @@ META = json.load(io.open("meta.json", encoding="utf-8"))
 THEME = META.get("theme", "neon3d")
 SUBTITLES = META.get("format", "9x16") == "16x9"
 if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d", "clips"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, macro3d, papercraft, cleanui, stickman, promptcanvas, launch and chatflow are supported" % THEME)
+    raise SystemExit("theme %s was removed; only neon3d, toon3d and cleanui are supported" % THEME)
 THEME_SETTINGS = {
     "neon3d": {
         "maxu": 5, "maxc": 22, "maxc_side": 22,
-        "lit_shadow": "DHALO", "unlit_shadow": "DHALO",
         "minu": 3,
     },
-    # light page: unread words grey, the word being read turns ink and stays ink ("sticky": read words keep the lit colour)
     "cleanui": {
         "maxu": 6, "maxc": 20, "maxc_side": 20,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 1, "sticky": True,
+        "minu": 1,
     },
-    # same light page and caption band as cleanui
-    "promptcanvas": {
-        "maxu": 6, "maxc": 20, "maxc_side": 20,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 1, "sticky": True,
-    },
-    # same light page and caption band as cleanui
-    "stickman": {
-        "maxu": 6, "maxc": 20, "maxc_side": 20,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 1, "sticky": True,
-    },
-    # top band, measured on the reference: one line of 3-5 words; each word is a grey ghost until spoken, then ink
-    # (keys red) and stays so; the line cuts in and out with no fade and a 3-frame gap before the next group
+    # top band, measured on the reference: one line of 3-5 words; the line cuts in and out with no fade
+    # and a 3-frame gap before the next group
     "toon3d": {
         "maxu": 5, "maxc": 15, "maxc_side": 15,
-        "lit_shadow": '"0 0 2px #FFFFFF, 0 0 13px #FFFFFF"', "unlit_shadow": '"0 0 2px #FFFFFF, 0 0 13px #FFFFFF"',
-        "minu": 3, "sticky": True, "hard": True, "gap": 0.10,
-    },
-    # measured on the reference: cards of 1 to 4 words, at most 16 characters, white on a dark box, cut in and out,
-    # no word lighting ("plain": the words are written without per-word spans, as subtitles are)
-    "macro3d": {
-        "maxu": 4, "maxc": 16, "maxc_side": 16,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 1, "hard": True, "plain": True,
-    },
-    # papercraft: one line of 2 to 5 words on a cream paper strip in the top band; unread words a muted ink, the word
-    # being read turns ink and stays ink; the strip cuts in and out (paper does not fade)
-    "papercraft": {
-        "maxu": 5, "maxc": 16, "maxc_side": 16,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 2, "sticky": True, "hard": True, "gap": 0.10,
-    },
-    # launch: the whole phrase sits in a pill under the screen; the word being read takes the blue keyword gradient
-    # (theme.css .kb, so the lit fill is transparent) and returns to ink. The kit draws the pill's entry and exit.
-    "launch": {
-        "maxu": 6, "maxc": 22, "maxc_side": 22,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 1, "hard": True, "lit_fill": "rgba(0,0,0,0)",
-    },
-    # chatflow: the cleanui band over a light app film; the kit hides #kara during kinetic shots, which carry their own words
-    "chatflow": {
-        "maxu": 6, "maxc": 20, "maxc_side": 20,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 1, "sticky": True,
+        "minu": 3, "gap": 0.10,
     },
 }
 if THEME not in THEME_SETTINGS:
     raise SystemExit("unknown theme: " + THEME)
 SETTINGS = THEME_SETTINGS[THEME]
-if SUBTITLES:   # one line of up to 56 characters, cut in and out, styled by the theme's parts/layout.css
-    SETTINGS = {"maxu": 99, "maxc": 56, "maxc_side": 56, "minu": 3, "hard": True}
-CAPTION = look.load(THEME)["caption"]   # lit and unlit colours, from look.json
+if SUBTITLES:   # one line of up to 56 characters, cut in and out
+    SETTINGS = {"maxu": 99, "maxc": 56, "maxc_side": 56, "minu": 3}
 MAXU = SETTINGS["maxu"]
 MAXC = SETTINGS["maxc"]
 MAXC_SIDE = SETTINGS["maxc_side"]
@@ -240,7 +194,6 @@ for n, c in enumerate(cues):
     else:
         e = last + 0.45 if nxt is None else min(last + 0.45, nxt - 0.02)
     c["side"] = side_cls(c["s"])
-    c["dark"] = any(x <= c["s"] < y for x, y in DARK)
     for a, b, _ in SIDES:
         if a <= c["s"] < b:
             e = min(e, b)
@@ -250,77 +203,38 @@ for n in range(len(cues) - 1):
     cues[n]["e"] = round(min(cues[n]["e"], cues[n + 1]["s"] - SETTINGS.get("gap", 0.02)), 3)
 
 
-def esc(t):
-    return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-
-
 def plain(text):
     return re.sub(r"[^\w\s]", "", text.lower()).split()
 
 
-keys = KEYS if THEME == "toon3d" else []
-keyed = set()
-for c in cues:
-    words = [plain(u["text"]) for u in c["units"]]
-    for k in [plain(k) for k in keys]:
+def keyed_units(units):
+    """The ids of the units that spell a key word of a toon3d caption (KEYS), also across units; none in subtitles."""
+    keyed = set()
+    if THEME != "toon3d" or SUBTITLES:
+        return keyed
+    words = [plain(u["text"]) for u in units]
+    for k in [plain(k) for k in KEYS]:
         for a in range(len(words)):
             got, b = [], a
             while b < len(words) and len(got) < len(k):
                 got += words[b]
                 b += 1
             if got == k:
-                keyed.update(id(u) for u in c["units"][a:b])
+                keyed.update(id(u) for u in units[a:b])
+    return keyed
 
-html, anim = [], []
+
+captions = []
 w = 0
-for n, c in enumerate(cues):
-    spans = []
-    for u in c["units"]:
-        u["id"] = w
-        spans.append(esc(u["text"]) if SUBTITLES or SETTINGS.get("plain") else '<span class="kw" id="kw%03d">'
-                     '<span class="kb" id="kb%03d">%s</span></span>' % (w, w, esc(u["text"])))
-        w += 1
-    html.append('        <div class="kc clip%s%s" id="kc%03d" data-start="%.3f" data-duration="%.3f"'
-                ' data-track-index="6" data-layout-allow-overlap="true">'
-                '<span class="kin" id="ki%03d">%s</span></div>'
-                % (" " + c["side"] if c["side"] else "", " dk" if c["dark"] else "",
-                   n, c["s"], c["e"] - c["s"], n, " ".join(spans)))
-    if SETTINGS.get("hard"):
-        anim.append('      tl.set("#ki%03d", { autoAlpha: 1 }, %.3f);' % (n, c["s"]))
-    else:
-        anim.append('      tl.fromTo("#ki%03d", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.12,'
-                    ' ease: "power2.out" }, %.3f);' % (n, c["s"]))
-    us = [] if SUBTITLES or SETTINGS.get("plain") else c["units"]
-    for k, u in enumerate(us):
-        on = max(c["s"], u["s"] - LEAD)
-        off = (max(c["s"], us[k + 1]["s"] - LEAD) if k + 1 < len(us) else c["e"]) - 0.01
-        anim.append('      tl.set("#kb%03d", { color: "%s", textShadow: %s }, %.3f);'
-                    % (u["id"], CAPTION["key"] if id(u) in keyed else SETTINGS.get("lit_fill", CAPTION["lit"]), SETTINGS["lit_shadow"], on))
-        if not SETTINGS.get("sticky"):
-            anim.append('      tl.set("#kb%03d", { color: "%s", textShadow: %s }, %.3f);'
-                        % (u["id"], CAPTION["unlit"], SETTINGS["unlit_shadow"], off))
+for c in cues:
+    keyed = keyed_units(c["units"])
+    # "key": true only on a key unit, so a manifest without key words keeps its bytes
+    units = [dict({"text": u["text"], "t": float(u["s"])}, **({"key": True} if id(u) in keyed else {})) for u in c["units"]]
+    w += len(units)
+    captions.append({"start": c["s"], "end": c["e"],
+                     "side": c["side"] or ("bottom" if SUBTITLES else "top"), "units": units})
 
-P = "index.html"
-s = io.open(P, encoding="utf-8").read()
-lines = s.split("\n")
-opener = re.compile(r'<div\b[^>]*(?<![-\w])id="kara"')
-opens = [k for k, ln in enumerate(lines) if opener.search(ln)]
-assert len(opens) == 1, "expected one #kara container, found %d" % len(opens)
-k = opens[0]
-end = k if "</div>" in lines[k] and lines[k].count("<div") == 1 else \
-    next(j for j in range(k + 1, len(lines)) if lines[j].strip() == "</div>")
-s = "\n".join(lines[:k] + ['      <div id="kara" data-layout-allow-overlap="true">'] + html
-              + ["      </div>"] + lines[end + 1:])
-
-s = re.sub(r"[ \t]*/\* <kara:auto> \*/.*?/\* </kara:auto> \*/\n", "", s, flags=re.S)
-tails = re.findall(r"[ \t]*tl\.set\(\{\}, \{\}, [0-9.]+\);", s)
-assert len(tails) == 1, "expected one tail pin, found %d" % len(tails)
-HEAD = ("      /* <kara:auto> */\n"
-        "      var DHALO = \"0 0 3px #000000, 0 0 6px #000000, 0 0 12px rgba(0,0,0,0.95), 0 0 24px rgba(0,0,0,0.75)\";\n"
-        "      var LIT = \"0 0 0 rgba(255,255,255,0), 0 0 0 rgba(255,255,255,0), 0 0 0 rgba(255,255,255,0), 0 0 0 rgba(255,255,255,0)\";\n")
-s = s.replace(tails[0], HEAD + "\n".join(anim)
-              + "\n      /* </kara:auto> */\n\n" + tails[0], 1)
-io.open(P, "w", encoding="utf-8").write(s)
+manifest.update("captions", captions)
 
 print("  %d cue, %d tu, %.2fs -> %.2fs" % (len(cues), w, cues[0]["s"], cues[-1]["e"]))
 longest = max(cues, key=lambda c: len(text_of(c["units"])))

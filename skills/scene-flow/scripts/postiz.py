@@ -249,8 +249,9 @@ def preflight(mp4, config, schedule):
         warnings.append(f"{mp4} is {duration:.1f} s, over the {INSTAGRAM_WARN_SECONDS} s Instagram warning threshold.")
     if duration > YOUTUBE_SHORTS_MAX_SECONDS:
         warnings.append(f"{mp4} is {duration:.1f} s, over the {YOUTUBE_SHORTS_MAX_SECONDS} s YouTube Shorts limit.")
-    if os.path.isfile("index.html") and os.path.getmtime(mp4) < os.path.getmtime("index.html"):
-        warnings.append(f"{mp4} is older than index.html; re-render before posting.")
+    manifest = os.path.join("src", "manifest.json")
+    if os.path.isfile(manifest) and os.path.getmtime(mp4) < os.path.getmtime(manifest):
+        warnings.append(f"{mp4} is older than {manifest.replace(os.sep, '/')}; re-render before posting.")
     return blocks, warnings
 
 

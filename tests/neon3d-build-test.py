@@ -37,7 +37,7 @@ class Neon3dBuild(unittest.TestCase):
     def project(self):
         d = tempfile.mkdtemp(dir=TMP)
         shutil.rmtree(d)
-        shutil.copytree(FIXTURE, d, ignore=shutil.ignore_patterns("snapshots"))
+        shutil.copytree(FIXTURE, d, ignore=shutil.ignore_patterns("snapshots", "node_modules"))
         return d
 
     def build(self, d):
@@ -111,7 +111,7 @@ class Neon3dBuild(unittest.TestCase):
 
     def test_missing_module(self):
         d = self.project()
-        os.remove(os.path.join(d, "vignettes", "o3.js"))
+        os.remove(os.path.join(d, "src", "vignettes", "o3.tsx"))
         r = self.build(d)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("o3", r.stderr)
@@ -122,33 +122,68 @@ class Neon3dBuild(unittest.TestCase):
                      "requestAnimationFrame(update);"):
             with self.subTest(code=code):
                 d = self.project()
-                with open(os.path.join(d, "vignettes", "o3.js"), "a", encoding="utf-8") as f:
+                with open(os.path.join(d, "src", "vignettes", "o3.tsx"), "a", encoding="utf-8") as f:
                     f.write("\n" + code + "\n")
-                self.rejects(d, "banned API", "o3.js")
+                self.rejects(d, "banned API", "o3.tsx")
 
     def test_banned_api_in_model_module(self):
         d = self.project()
-        os.makedirs(os.path.join(d, "vignettes", "probe"))
-        with open(os.path.join(d, "vignettes", "probe", "probe.js"), "w", encoding="utf-8") as f:
-            f.write("export function probe(kit) { return { t: Date.now() }; }\n")
-        self.rejects(d, "banned API", os.path.join("vignettes", "probe", "probe.js"))
+        with open(os.path.join(d, "src", "vignettes", "models", "probe.tsx"), "w", encoding="utf-8") as f:
+            f.write("export function probe() { return { t: Date.now() }; }\n")
+        self.rejects(d, "banned API", os.path.join("src", "vignettes", "models", "probe.tsx"))
+
+    def test_banned_api_in_remotion_vignette(self):
+        d = self.project()
+        with open(os.path.join(d, "src", "vignettes", "probe.tsx"), "w", encoding="utf-8") as f:
+            f.write("export const probe = () => performance.now();\n")
+        self.rejects(d, "banned API", os.path.join("src", "vignettes", "probe.tsx"))
 
     def test_compressed_glb(self):
         import struct
         d = self.project()
-        os.makedirs(os.path.join(d, "vignettes", "ship"))
+        os.makedirs(os.path.join(d, "assets", "models"))
         doc = json.dumps({"asset": {"version": "2.0"}, "extensionsUsed": ["KHR_draco_mesh_compression"]}).encode()
         doc += b" " * (-len(doc) % 4)
-        with open(os.path.join(d, "vignettes", "ship", "ship.glb"), "wb") as f:
+        with open(os.path.join(d, "assets", "models", "ship.glb"), "wb") as f:
             f.write(struct.pack("<4sII", b"glTF", 2, 20 + len(doc)) + struct.pack("<II", len(doc), 0x4E4F534A) + doc)
         self.rejects(d, "unsupported GLB compression", "KHR_draco_mesh_compression")
 
     def test_fly_without_portal(self):
         d = self.project()
-        p = os.path.join(d, "vignettes", "hack.js")
-        src = open(p, encoding="utf-8").read().replace(", portal: () => board.portal()", "")
-        open(p, "w", encoding="utf-8").write(src)
+        p = os.path.join(d, "src", "vignettes", "hack.tsx")
+        src = open(p, encoding="utf-8").read()
+        self.assertIn("export const PORTAL_COLOR", src)
+        open(p, "w", encoding="utf-8").write(re.sub(r"export const PORTAL_COLOR[^\n]*\n", "", src))
         self.rejects(d, "fly without portal", "'reward' flies out of 'hack'")
+
+    def hack_source(self, d, change):
+        p = os.path.join(d, "src", "vignettes", "hack.tsx")
+        src = open(p, encoding="utf-8").read()
+        line = re.search(r"export const PORTAL_COLOR[^\n]*\n", src).group(0)
+        open(p, "w", encoding="utf-8").write(change(src, line))
+
+    def test_portal_color_export_forms(self):
+        cases = {
+            "export list": (lambda src, line: src.replace(line, line.replace("export ", "")) + "\nexport {PORTAL_COLOR};\n", True),
+            "export list with alias": (lambda src, line: src.replace(line, line.replace("export const PORTAL_COLOR", "const GLOW"))
+                                       + "\nexport {GLOW as PORTAL_COLOR};\n", True),
+            "export list among others": (lambda src, line: src.replace(line, line.replace("export ", "")) + "\nexport {LABEL as X, PORTAL_COLOR};\n", True),
+            "alias that hides the name": (lambda src, line: src.replace(line, line.replace("export ", "")) + "\nexport {PORTAL_COLOR as OTHER};\n", False),
+            "line comment": (lambda src, line: src.replace(line, "// " + line), False),
+            "block comment": (lambda src, line: src.replace(line, "/* " + line + " */\n"), False),
+            "comment holds an export list": (lambda src, line: src.replace(line, line.replace("export ", "")) + "\n// export {PORTAL_COLOR};\n", False),
+            "string that holds the text": (lambda src, line: src.replace(line, "const note = 'export const PORTAL_COLOR = 1';\n"), False),
+        }
+        for name, (change, accepted) in cases.items():
+            with self.subTest(name):
+                d = self.project()
+                self.hack_source(d, change)
+                r = self.build(d)
+                if accepted:
+                    self.assertEqual(r.returncode, 0, r.stderr)
+                else:
+                    self.assertNotEqual(r.returncode, 0, r.stdout)
+                    self.assertIn("fly without portal", r.stderr)
 
     def test_cut_without_quiet(self):
         d = self.project()
@@ -174,7 +209,7 @@ class Neon3dBuild(unittest.TestCase):
         self.edit_vignettes(d, flashes)
         self.rejects(d, "too many flashes", "WCAG 2.3.1")
 
-    def test_look_json_reaches_index_kit_and_captions(self):
+    def test_look_json_reaches_manifest(self):
         d = self.project()
 
         def recolour(look):
@@ -183,15 +218,11 @@ class Neon3dBuild(unittest.TestCase):
             look["caption"]["lit"] = "#00C2A8"
         self.edit_look(d, recolour)
         self.assertEqual(self.build(d).returncode, 0)
-        page = open(os.path.join(d, "index.html"), encoding="utf-8").read()
-        self.assertIn("--primary:#FF6B2C;", page)
-        self.assertIn("--bg-canvas:#0B1020;", page)
-        self.assertIn('"primary":"#FF6B2C"', page)  # window.SF_LOOK, read by the kit
-        k = subprocess.run([sys.executable, "scripts/karaoke.py"], cwd=d, capture_output=True, text=True)
-        self.assertEqual(k.returncode, 0, k.stderr)
-        page = open(os.path.join(d, "index.html"), encoding="utf-8").read()
-        self.assertIn('color: "#00C2A8"', page)
-        self.assertNotIn('color: "#FFC247"', page)
+        with open(os.path.join(d, "src", "manifest.json"), encoding="utf-8") as f:
+            look = json.load(f)["look"]
+        self.assertEqual(look["palette"]["primary"], "#FF6B2C")
+        self.assertEqual(look["background"]["canvas"], "#0B1020")
+        self.assertEqual(look["caption"]["lit"], "#00C2A8")
 
     def test_rejects_bad_look_colour(self):
         d = self.project()
@@ -210,18 +241,14 @@ class Neon3dBuild(unittest.TestCase):
 
 
 class Neon3dBuild16x9(unittest.TestCase):
-    def test_page_is_1920x1080_with_plain_subtitles(self):
-        with open(os.path.join(FIXTURE16, "index.html"), encoding="utf-8") as f:
-            page = f.read()
-        with open(os.path.join(FIXTURE16, "parts", "layout.css"), encoding="utf-8") as f:
-            layout = f.read().strip()
-        self.assertIn('data-width="1920" data-height="1080"', page)
-        self.assertIn('<canvas id="neon3d-canvas" width="1920" height="1080"', page)
-        self.assertIn("const WIDTH = 1920;\n        const HEIGHT = 1080;", page)
-        self.assertIn(layout, page)
-        self.assertIn('class="kin"', page)
-        self.assertNotIn('class="kw"', page)
-        self.assertNotIn("@@", page)
+    def test_manifest_is_1920x1080_with_bottom_subtitles(self):
+        with open(os.path.join(FIXTURE16, "src", "manifest.json"), encoding="utf-8") as f:
+            manifest = json.load(f)
+        self.assertEqual((manifest["width"], manifest["height"]), (1920, 1080))
+        self.assertTrue(manifest["captions"])
+        self.assertEqual({cue["side"] for cue in manifest["captions"]}, {"bottom"})
+        for name in ("parts", "index.html"):
+            self.assertFalse(os.path.exists(os.path.join(FIXTURE16, name)), name)
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ Thanks for helping. This guide covers local checks, commit messages, and pull re
 
 ## Local checks
 
-You need Node 22+, Python 3.10+, ffmpeg, and jq. Install the Python packages:
+You need Node 22.18 or later, Python 3.10+, ffmpeg, and jq. Install the Python packages:
 
 ```bash
 pip install pyyaml -r skills/scene-flow/requirements.txt
@@ -28,33 +28,34 @@ bash tests/check-versions.sh
 bash tests/check-bundled.sh
 python3 tests/postiz-test.py
 python3 tests/stock-test.py
+python3 tests/manifest-test.py
+python3 tests/lint-test.py
+python3 tests/render-colab-test.py
+python3 tests/audit-sync-test.py
 python3 tests/neon3d-build-test.py
-node tests/glb-test.mjs
 python3 tests/cleanui-build-test.py
-python3 tests/stickman-build-test.py
 python3 tests/toon3d-build-test.py
-python3 tests/macro3d-build-test.py
-python3 tests/papercraft-build-test.py
-python3 tests/promptcanvas-build-test.py
-python3 tests/launch-build-test.py
-python3 tests/chatflow-build-test.py
+node tests/glb-test.mjs
+bash tests/remotion-scaffold-test.sh
+bash tests/check-test.sh
+bash tests/render-smoke.sh cleanui 9x16
+bash tests/render-smoke.sh cleanui 16x9
+bash tests/render-smoke.sh cleanui 9x16 --fixture tests/fixtures/cleanui-gallery
+bash tests/render-smoke.sh cleanui 16x9 --fixture tests/fixtures/cleanui-gallery
+bash tests/render-smoke.sh neon3d 9x16
+bash tests/render-smoke.sh neon3d 16x9
+bash tests/render-smoke.sh toon3d 9x16
+bash tests/render-smoke.sh toon3d 16x9
 claude plugin validate --strict .
-bash tests/theme-fixture.sh /tmp/sf-check | tail -1
+test "$(bash tests/theme-fixture.sh /tmp/sf-check-cleanui-9x16 --theme cleanui --format 9x16 | tail -1)" = da774a4b6ce7b4003f4ba0328efdbe3541699158e47acd097867455100a059cd
+test "$(bash tests/theme-fixture.sh /tmp/sf-check-cleanui-16x9 --theme cleanui --format 16x9 | tail -1)" = d164deaf773984777675f6ba461ed9a29940a251ace4f2595ab010a46210a761
+test "$(bash tests/theme-fixture.sh /tmp/sf-check-neon3d-9x16 --theme neon3d --format 9x16 | tail -1)" = 5e49e3d0e7660d120cc10f0fbc009528f8993ae0324283d0384b5cc37a3247d3
+test "$(bash tests/theme-fixture.sh /tmp/sf-check-neon3d-16x9 --theme neon3d --format 16x9 | tail -1)" = 32a811f356dab7e48a5fe29055f06244f51d1357c62c66296aedb3d75a6a96e1
+test "$(bash tests/theme-fixture.sh /tmp/sf-check-toon3d-9x16 --theme toon3d --format 9x16 | tail -1)" = 13189f6c5c5cdd8318709ae0df2f9825cfc8350258324a0b18785b885c325880
+test "$(bash tests/theme-fixture.sh /tmp/sf-check-toon3d-16x9 --theme toon3d --format 16x9 | tail -1)" = 0d39430f94e11f648f226d3771f608217604ceccb67d283c90360d6cdd3ed372
 ```
 
-The last command must print `a19efe35c663982de3bf18e9557bf5f97d37341c9c8fb0e97aed0e5e3759667e`. If your change intentionally alters the generated video, say so in the pull request and update the hash in `.github/workflows/ci.yml` and this file.
-
-The toon3d fixture, `bash tests/theme-fixture.sh /tmp/sf-check-toon3d --theme toon3d | tail -1`, must print `de8050a5256a66fdfb17482ede6fbea42e8c978e0dbd5150eda6d9b45790470c`.
-
-The macro3d fixture, `bash tests/theme-fixture.sh /tmp/sf-check-macro3d --theme macro3d | tail -1`, must print `32a7c4a1c2d24ef35d90ece6953da2590c865a157e72f1950dba36fad9df4a2f`.
-
-The papercraft fixture, `bash tests/theme-fixture.sh /tmp/sf-check-papercraft --theme papercraft | tail -1`, must print `5375c73c60bb431cc10548312a3d1152320a3ffcc82c64f187251511e5423982`.
-
-The promptcanvas fixture, `bash tests/theme-fixture.sh /tmp/sf-check-promptcanvas --theme promptcanvas | tail -1`, must print `d04b1752f7dbc45acc1f73a89f73ab5d98492d52c400a966784128cd31fb6193`.
-
-The launch fixture, `bash tests/theme-fixture.sh /tmp/sf-check-launch --theme launch | tail -1`, must print `299ae24c57330c0b3919864999dd0aecc6b1e05a02b01c2574f81bc40c319e10`.
-
-The chatflow fixture, `bash tests/theme-fixture.sh /tmp/sf-check-chatflow --theme chatflow | tail -1`, must print `74d4345adfa577decc4b88ef4aca5abc4423922dc9a20718cd18e51fceac3d27`.
+Each fixture command must succeed. It compares the sha256 of `src/manifest.json` that `make.sh` writes for one theme and one format. If your change intentionally alters the generated timing, say so in the pull request and update the six hashes in `.github/workflows/ci.yml`, `AGENTS.md`, and this file.
 
 ## Commit messages
 

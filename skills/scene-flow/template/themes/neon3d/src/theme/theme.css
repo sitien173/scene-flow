@@ -1,0 +1,118 @@
+/* neon3d on Remotion, 1080 x 1920. The 16:9 layout.css overrides these rules for 1920 x 1080. */
+.sf-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: "Be Vietnam Pro", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: radial-gradient(ellipse 90% 68% at 50% 30%, var(--bg-glow) 0%, var(--bg-canvas) 66%, var(--bg-edge) 100%);
+}
+
+.wrap {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity, filter;
+}
+
+#neon3d-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+.nv-text {
+  position: absolute;
+  left: 0;
+  transform: translateX(-50%);
+  color: var(--ink);
+  font-size: 62px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: pre;
+  text-align: center;
+}
+.nv-text .nv-caret {
+  display: inline-block;
+  width: 0.08em;
+  height: 0.9em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
+}
+
+/* captions: the whole cue is on screen, the word being read lights up */
+#kara {
+  position: absolute;
+  z-index: 21;
+  inset: 0;
+  pointer-events: none;
+}
+.kc {
+  position: absolute;
+  left: 120px;
+  right: 300px;
+  bottom: 684px;
+  text-align: center;
+}
+.kin {
+  display: block;
+  color: var(--caption-unlit);
+  font-size: 50px;
+  font-weight: 800;
+  line-height: 1.34;
+  white-space: nowrap;
+}
+.kw {
+  position: relative;
+  display: inline-block;
+  padding: 0 8px;
+  margin: 0 -3px;
+}
+.kb {
+  position: relative;
+  color: var(--caption-unlit);
+  -webkit-text-stroke: 3px var(--bg-canvas);
+  paint-order: stroke fill;
+  text-shadow: 0 0 3px #000000, 0 0 8px rgba(0, 0, 0, 0.9);
+}
+.kb-lit {
+  color: var(--caption-lit);
+  text-shadow: 0 0 3px #000000, 0 0 6px #000000, 0 0 12px rgba(0, 0, 0, 0.95), 0 0 24px rgba(0, 0, 0, 0.75);
+}
+
+/* end card */
+#ec-logo {
+  position: absolute;
+  top: 548px;
+  left: 420px;
+  display: block;
+  width: 240px;
+  height: 240px;
+  object-fit: contain;
+}
+#ec-brand {
+  position: absolute;
+  top: 850px;
+  left: 72px;
+  width: 936px;
+  color: var(--ink);
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+#ec-slogan {
+  position: absolute;
+  top: 960px;
+  left: 84px;
+  width: 912px;
+  color: var(--soft);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}

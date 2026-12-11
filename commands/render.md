@@ -1,5 +1,5 @@
 ---
-description: Render the final MP4 with GPU capture.
+description: Render the final MP4 with Remotion.
 argument-hint: [output name]
 disable-model-invocation: true
 ---
@@ -9,10 +9,8 @@ Render the project in the working directory to `renders/$ARGUMENTS.mp4`. When no
 1. Read the theme from `meta.json`.
 2. Run:
    ```bash
-   npx --yes hyperframes@0.9.84 render --browser-gpu -o renders/<name>.mp4
+   npx remotion render main renders/<name>.mp4
    ```
-   Add `--player-ready-timeout 180000`.
-3. The summary's second line must say `hardware gpu`. If it says `software gpu`, report that the capture ran on the CPU.
-   If render stops with "Chrome not found" while snapshot works, `~/.cache` is group-writable. Rerun with
-   `HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome`, or run `chmod go-w ~/.cache` if the user owns it.
+   `remotion.config.ts` sets the WebGL backend `swangle`, a CPU backend. For a local GPU, set `SF_GL=vulkan` or add `--gl=<backend>`.
+3. If a backend fails, the render stops. Retry with `--gl=swangle`. If no Chrome is found, run `npx remotion browser ensure` in the project.
 4. Report the file path and duration. Do not publish.

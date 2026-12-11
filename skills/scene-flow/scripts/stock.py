@@ -9,7 +9,7 @@
 # cached in research/stock/cache/ for 24 h, as the Pixabay API requires. The orientation defaults to the
 # meta.json format. get downloads one candidate to research/stock/, adds its licence and credit line to
 # assets/SOURCES.md, and for Unsplash first calls the photo's download_location, as the Unsplash API
-# guidelines require. Ingest the file with media-use resolve --from afterwards (style.md §5).
+# guidelines require. Copy the file into assets/ afterwards (style.md §5).
 #
 # Reads PEXELS_API_KEY, PIXABAY_API_KEY and UNSPLASH_ACCESS_KEY from ~/.config/scene-flow/.env through
 # settings.py. A provider without a key is skipped. Keys are never printed or written to disk.
@@ -311,7 +311,7 @@ def get(args, values):
                 out, digest, c["page_url"], LICENCES[provider], credit(c), datetime.date.today().isoformat()))
     print("file: %s (%dx%d)" % (out, size[0], size[1]))
     print("recorded in %s" % SOURCES)
-    print("next: ingest it with media-use resolve --type image --from %s (style.md §5)" % out)
+    print("next: copy %s into assets/ and change its line in assets/SOURCES.md to the final assets/ path (style.md §5)" % out)
 
 
 def run(argv, values):

@@ -28,7 +28,10 @@ node <SKILL_DIR>/scripts/seam-gate.mjs probe --t 44.8 --project <project-dir>
 ```
 
 `--project` spawns a fresh preview server with `HYPERFRAME_RUNTIME_URL` unset and kills
-it after — preferred. `--json` for machine output. `--fps 30` default.
+it after. In this bundled copy it needs a repo-local HyperFrames CLI or `--server-cmd "<command>"`
+(the command may use `{port}`). Without one it stops. Otherwise use `--url` with a server you run.
+A scene-flow (Remotion) project uses `node scripts/check.mjs` instead. `--json` for machine output.
+`--fps 30` default.
 
 ## ledger.json
 

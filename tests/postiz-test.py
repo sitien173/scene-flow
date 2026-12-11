@@ -179,7 +179,7 @@ def tearDownModule():
 
 
 def make_project(root, fixture=None, config=None, sources=None):
-    """Write postiz.json, index.html, and assets/SOURCES.md, then copy the fixture to video.mp4."""
+    """Write postiz.json, src/manifest.json, and assets/SOURCES.md, then copy the fixture to video.mp4."""
     os.makedirs(os.path.join(root, "assets"), exist_ok=True)
     data = {
         "caption": "A caption",
@@ -191,8 +191,9 @@ def make_project(root, fixture=None, config=None, sources=None):
     data.update(config or {})
     with open(os.path.join(root, "postiz.json"), "w", encoding="utf-8") as out:
         json.dump(data, out)
-    with open(os.path.join(root, "index.html"), "w", encoding="utf-8") as out:
-        out.write("<html></html>\n")
+    os.makedirs(os.path.join(root, "src"), exist_ok=True)
+    with open(os.path.join(root, "src", "manifest.json"), "w", encoding="utf-8") as out:
+        out.write('{"version": 1}\n')
     with open(os.path.join(root, "assets", "SOURCES.md"), "w", encoding="utf-8") as out:
         out.write(sources or "# Sources\n\n- hero.png: CC0\n")
     if fixture:
@@ -648,13 +649,13 @@ class PreflightWarningTests(ProjectTestCase):
     def test_ai_true_warns_about_manual_label(self):
         self.assert_warns("by hand", fixture="portrait.mp4", config={"ai_generated": True})
 
-    def test_mp4_older_than_index_warns(self):
+    def test_mp4_older_than_manifest_warns(self):
         make_project(self.project, "portrait.mp4")
-        index_time = os.path.getmtime(os.path.join(self.project, "index.html"))
-        os.utime(os.path.join(self.project, "video.mp4"), (index_time - 7200, index_time - 7200))
+        manifest_time = os.path.getmtime(os.path.join(self.project, "src", "manifest.json"))
+        os.utime(os.path.join(self.project, "video.mp4"), (manifest_time - 7200, manifest_time - 7200))
         result = run_cli(self.project, "video.mp4", "--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("index.html", result.stderr)
+        self.assertIn("src/manifest.json", result.stderr)
 
 
 class SecretHandlingTests(ProjectTestCase):

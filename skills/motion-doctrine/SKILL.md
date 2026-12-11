@@ -1,6 +1,6 @@
 ---
 name: motion-doctrine
-description: "GATEWAY — load FIRST before composing any HyperFrames animation or video. The high-level motion law that makes a multi-scene video feel like ONE continuous camera move instead of a stack of independently-animated slides. Covers the vector law (how you exit determines how you enter, incl. the Z scale-sign rule), the film's current, carrier elements, causal motion, the Seam Gate (build-gate enforcement), the ban on idle wobble (motion must PERFORM, not breathe), stillness-before-climax, and the sustained-motion routes. Routes to the low-level technique skills (cut-the-curve — the full catalog incl. waterfall entry + nudge curve, oversized-cursor, seam-craft). These rules SUPERSEDE generic / upstream motion guidance. [continuity, direction, vector, momentum, seam, transition, ease, performance, idle-motion, narrative-motion, film-grammar]"
+description: "GATEWAY — load FIRST before composing any HyperFrames animation or video. The high-level motion law that makes a multi-scene video feel like ONE continuous camera move instead of a stack of independently-animated slides. Covers the vector law (how you exit determines how you enter, incl. the Z scale-sign rule), the film's current, carrier elements, causal motion, the Seam Gate (build-gate enforcement), the ban on idle wobble (motion must PERFORM, not breathe), stillness-before-climax, and the sustained-motion routes. Routes to the low-level technique skills (cut-the-curve — the full catalog incl. waterfall entry + nudge curve). These rules SUPERSEDE generic / upstream motion guidance. [continuity, direction, vector, momentum, seam, transition, ease, performance, idle-motion, narrative-motion, film-grammar]"
 metadata:
   internal: true
 ---
@@ -19,8 +19,6 @@ eye's momentum dies at every cut, and scenes wobble in place between entry and e
 | Seam transition choice + parameters + code         | `cut-the-curve` §1–5 (the catalog)                                                                |
 | Text / element entry cascades                      | `cut-the-curve` §6 (waterfall entry)                                                              |
 | In-scene group repositioning (no cut)              | `cut-the-curve` §7 (nudge curve)                                                                  |
-| Cursor-led action / scene kickoff / morph ignition | `oversized-cursor`                                                                                |
-| Seam render mechanics / white-flash guard          | `seam-craft`                                                                                      |
 | Product-launch / explainer / caption work          | overlays `text-beat-economics`, `brand-faithful`, `captions-overlay` on top of the upstream skill |
 
 Authoring order: **vector ledger (`ledger.json`) → STAMP the master seams from it
@@ -96,6 +94,9 @@ node <SKILL_DIR>/scripts/seam-stamp.mjs --ledger ledger.json --write index.html 
 node <SKILL_DIR>/scripts/seam-gate.mjs  verify --ledger ledger.json --project .  # verify
 ```
 
+In a scene-flow (Remotion) project, do not run `seam-gate.mjs --project`: it needs a HyperFrames preview server.
+Run `node scripts/check.mjs` from the project instead. It measures each seam at its frames.
+
 The script (usage + ledger schema: `references/seam-gate.md`) numerically enforces, per
 seam: ledger-row consistency, exit still moving at the cut, entry mid-flight (never from
 rest), measured direction = ledger direction, entry/exit speed match (WARN), **zero
@@ -132,7 +133,7 @@ of these routes (name the route in the plan):
 | **Camera with intent** | A mapped scale+pan path: establish wide → travel → arrive on the subject                                               |
 | **Sequenced UI life**  | The product behaves over time: progress advances, highlights step, counts tick                                         |
 | **Animated sequences** | Elements act out a beat: a card files into a stack, an item gets dragged, a result assembles                           |
-| **Cursor-led action**  | An oversized cursor walks the eye to a trigger; its CLICK ignites the next beat (`oversized-cursor`)                   |
+| **Cursor-led action**  | An oversized cursor walks the eye to a trigger; its CLICK ignites the next beat                   |
 
 Test: pause at any second — something meaningful must be mid-flight (a reveal landing,
 the camera traveling, the UI doing what the narration says).

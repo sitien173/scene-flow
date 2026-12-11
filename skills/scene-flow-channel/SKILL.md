@@ -34,13 +34,7 @@ Do one step at a time and wait for the author's answer.
    |---|---|
    | `neon3d` | technology, AI tools, software, digital products |
    | `toon3d` | science explainers and how things work, in one cartoon 3D world |
-   | `macro3d` | hardware and how machines work, in clean studio 3D with chrome, glass, macro close-ups, and a magnifier callout |
-   | `papercraft` | science, nature, and simple processes, in a 3D paper-craft diorama where cut-paper pieces stand up and fold down on hinges |
    | `cleanui` | AI tools, apps, and software explained step by step on a light 2D UI |
-   | `stickman` | everyday habits, life lessons, and simple explainers acted out by a stick figure on a plain page |
-   | `promptcanvas` | AI assistants and workflows shown as typed requests and result cards on one canvas the camera flies across |
-   | `launch` | app and feature launches shown around one laptop screen, with an island tool panel and a grid recap |
-   | `chatflow` | AI assistant and SaaS films on white: wired diagram cards, a chat app, check cards, a dashboard, and kinetic lines on a dark panel |
 
 2. **Collect the channel values.** Ask for any that are missing:
    - channel name and folder name: suggest a lowercase ASCII slug, such as `tiktok-goc-nhin-mo`;
@@ -64,8 +58,8 @@ Do one step at a time and wait for the author's answer.
      usage line, or the parse error.
 
 6. **Hand over.** Tell the author how to make the first video and offer to run it now:
-   - macOS or Linux: `./new-video.sh [--format 16x9] <slug> "Tên video" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice file]`
-   - Windows: `powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice file] [-Format 16x9]`
+   - macOS or Linux: `./new-video.sh [--format 16x9] <slug> "Tên video" <neon3d|toon3d|cleanui> [voice file]`
+   - Windows: `powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|cleanui> [voice file] [-Format 16x9]`
    Then open the agent in `videos/<yyyy-mm>-<slug>/` and continue with the `scene-flow` skill,
    starting from a topic or a script.
 
@@ -109,10 +103,11 @@ if the author asks.
   On macOS and Linux, make `new-video.sh` executable. Write `new-video.ps1` as UTF-8 with a BOM,
   so Windows PowerShell 5.1 reads a non-ASCII path correctly.
   The script finds the skill in this order: `SCENE_FLOW_SKILL` in `~/.config/scene-flow/.env`, the
-  newest version in the Claude Code plugin cache, then the path written at setup. It copies
+  newest version in the Claude Code plugin cache, then the path written at setup. It runs `new-project.py`, copies
   `brand/logos/` into the new project and sets `BRAND_NAME`, `BRAND_LOGO`, and `SLOGAN` in the
   project's `scripts/build.py` from `brand/brand.json`. Each build reads `brand/brand.json` again, so an
   edit to it reaches every video on its next build.
+  Upgrade note: a wrapper copied from an older release passes `--engine remotion`. `new-project.py` still accepts it, prints one deprecation warning, and does nothing else. Remove `--engine remotion` from your copied `new-video.sh` or `new-video.ps1`.
 
 ## Rules
 
@@ -124,4 +119,4 @@ if the author asks.
   them.
 - `library/<theme>/<model>/` holds the 3D characters and objects of this channel, in the folder
   shape from the scene-flow theme guides' "Models" section. A model is saved there only after the
-  author agrees, and each video copies the models it uses into its own `vignettes/`.
+  author agrees, and each video copies the models it uses into its own `src/vignettes/models/`.

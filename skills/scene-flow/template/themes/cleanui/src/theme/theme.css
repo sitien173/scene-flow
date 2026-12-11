@@ -1,0 +1,551 @@
+.sf-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Be Vietnam Pro", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity, filter;
+}
+
+/* icons: Lucide symbols; stroke comes from the outer svg */
+.ico {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* white icon tile with a soft shadow (184 px, radius 40) */
+.tile {
+  position: absolute;
+  width: 184px;
+  height: 184px;
+  border-radius: 40px;
+  background: var(--surface);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 14%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tile .ico {
+  width: 96px;
+  height: 96px;
+}
+
+/* large tile for a chapter opener or a result: 320 px, glyph 170 px */
+.tile.big {
+  width: 320px;
+  height: 320px;
+  border-radius: 72px;
+}
+.tile.big .ico {
+  width: 170px;
+  height: 170px;
+}
+
+/* product marks */
+.logo {
+  position: absolute;
+  width: 184px;
+  height: 184px;
+  border-radius: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.logo-claude {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.logo-claude svg {
+  width: 100px;
+  height: 100px;
+}
+.logo-openai {
+  background: var(--surface);
+  color: var(--ink);
+}
+.logo-openai svg {
+  width: 104px;
+  height: 106px;
+}
+.name {
+  position: absolute;
+  width: 300px;
+  text-align: center;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* two-line heading: light top line, bold second line; both centred in the 9:16 safe zone */
+.h1 {
+  position: absolute;
+  left: 192px;
+  right: 192px;
+  text-align: center;
+  color: var(--ink);
+}
+.h1 .top {
+  display: block;
+  font-size: 72px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.h1 .bot {
+  display: block;
+  font-size: 88px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.h1.chap .bot {
+  font-size: 104px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.num {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 104px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+/* number callout: 120 px, white on the accent starburst behind it */
+.callnum {
+  position: absolute;
+  width: 300px;
+  text-align: center;
+  font-size: 120px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--on-accent);
+}
+
+/* chat card */
+.chat {
+  position: absolute;
+  left: 192px;
+  width: 696px;
+  height: 388px;
+  box-sizing: border-box;
+  padding: 48px;
+  border-radius: 36px;
+  background: var(--surface);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 44px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.chat-mini {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chat-mini svg {
+  width: 44px;
+  height: 44px;
+}
+.chat-body {
+  margin-top: 40px;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.send {
+  position: absolute;
+  right: 48px;
+  bottom: 48px;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.send .ico {
+  stroke: var(--on-accent);
+  width: 44px;
+  height: 44px;
+}
+.send-big {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.send-big .ico {
+  stroke: var(--on-accent);
+  width: 72px;
+  height: 72px;
+}
+
+/* screenshot slot: empty styled frame where the author places a screenshot */
+.shot {
+  position: absolute;
+  left: 192px;
+  width: 696px;
+  height: 312px;
+  box-sizing: border-box;
+  border-radius: 28px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.shot.low {
+  left: 300px;
+  width: 480px;
+  height: 216px;
+}
+
+/* media card */
+.media {
+  position: absolute;
+  left: 192px;
+  top: 400px;
+  width: 696px;
+  height: 392px;
+  border-radius: 28px;
+  object-fit: cover;
+  background: var(--surface);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+/* checklist chip */
+.chip {
+  position: absolute;
+  width: auto;
+  min-width: 220px;
+  max-width: 660px;
+  height: 68px;
+  box-sizing: border-box;
+  border-radius: 34px;
+  background: var(--surface);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 10%, transparent);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 22px;
+  font-size: 44px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.chip .box {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  border: 3px solid var(--ink);
+}
+
+/* terminal panel */
+.term {
+  position: absolute;
+  left: 192px;
+  width: 696px;
+  height: 252px;
+  box-sizing: border-box;
+  padding: 44px;
+  border-radius: 28px;
+  background: var(--term);
+  color: var(--term-text);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.5;
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 20%, transparent);
+}
+.term .dim {
+  color: var(--term-dim);
+}
+
+/* black label pill */
+.label {
+  position: absolute;
+  height: 84px;
+  box-sizing: border-box;
+  padding: 0 30px;
+  border-radius: 42px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 62px;
+  font-weight: 800;
+  line-height: 84px;
+  white-space: nowrap;
+}
+
+/* chrome sphere */
+.sphere {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    var(--surface) 0%,
+    color-mix(in srgb, var(--surface) 88%, var(--ink)) 14%,
+    color-mix(in srgb, var(--surface) 62%, var(--ink)) 38%,
+    color-mix(in srgb, var(--surface) 34%, var(--ink)) 66%,
+    color-mix(in srgb, var(--surface) 14%, var(--ink)) 88%,
+    var(--term) 100%
+  );
+  box-shadow: 0 30px 50px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+/* download glyph */
+.glyph {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+}
+.glyph svg.ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 150px;
+  height: 150px;
+  overflow: visible;
+}
+.glyph .ico {
+  position: absolute;
+  left: 40px;
+  top: 40px;
+  width: 70px;
+  height: 70px;
+}
+
+/* radial overlay */
+.radial {
+  position: absolute;
+  left: 40px;
+  top: 300px;
+  width: 1000px;
+  height: 1000px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--accent) 22%, transparent) 0deg 6deg,
+    transparent 6deg 18deg
+  );
+  -webkit-mask-image: radial-gradient(circle, var(--ink) 30%, transparent 70%);
+  mask-image: radial-gradient(circle, var(--ink) 30%, transparent 70%);
+}
+
+/* leader line */
+.leader {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1920px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* mascot and starburst */
+.mascot {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+}
+.burst {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+}
+
+/* step tracker */
+.tracker {
+  position: absolute;
+  top: 92px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+}
+.tracker-slot {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 26px;
+  background: var(--surface);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--ink) 12%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tracker-slot .ico {
+  width: 56px;
+  height: 56px;
+}
+.tracker-idle {
+  opacity: 0.45;
+}
+.tracker-active {
+  box-shadow: 0 0 0 6px var(--accent), 0 12px 28px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.tracker-badge {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tracker-badge .ico {
+  width: 22px;
+  height: 22px;
+  stroke: var(--on-accent);
+  stroke-width: 3;
+}
+
+/* captions: top or mid band */
+#kara {
+  position: absolute;
+  z-index: 21;
+  inset: 0;
+  pointer-events: none;
+}
+.kc {
+  position: absolute;
+  left: 192px;
+  right: 192px;
+  top: 290px;
+  height: 160px;
+  line-height: 1.3;
+  text-align: center;
+}
+.kc.side {
+  left: 520px;
+  right: 192px;
+  text-align: left;
+}
+.kc.side.hk {
+  left: 600px;
+}
+.kin {
+  display: block;
+  color: var(--ink);
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.kw {
+  position: relative;
+  display: inline-block;
+  padding: 0 6px;
+  margin: 0;
+}
+.kb {
+  position: relative;
+  color: var(--caption-unlit);
+}
+.kb-lit {
+  color: var(--caption-lit);
+}
+
+/* end card */
+#ec-logo {
+  position: absolute;
+  top: 548px;
+  left: 420px;
+  display: block;
+  width: 240px;
+  height: 240px;
+  object-fit: contain;
+}
+#ec-brand {
+  position: absolute;
+  top: 850px;
+  left: 192px;
+  width: 696px;
+  color: var(--ink);
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+#ec-slogan {
+  position: absolute;
+  top: 960px;
+  left: 192px;
+  width: 696px;
+  color: var(--ink);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* centered horizontal row of nodes/cards + labels */
+.crow {
+  position: absolute;
+  left: 192px;
+  right: 192px;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-start;
+  gap: 24px;
+}
+.cslot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+.crow.low {
+  left: 300px;
+  right: 300px;
+}
+.cslot > .logo,
+.cslot > .tile {
+  position: static;
+  flex: none;
+}
+.cslot .clabel {
+  position: static;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  white-space: normal;
+  text-align: center;
+}

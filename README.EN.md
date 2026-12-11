@@ -34,11 +34,11 @@ If you are not sure which voice to use, just pick a source and scene-flow uses t
 
 Pick a music bed and a level of sound effects for your channel. The music bed can be any track; Claude measures it and levels it under the voice. Use only music you have the right to use. Say whether you want more or fewer sound effects.
 
-scene-flow ships no sound files except the `macro3d` music bed and boom and the `papercraft` paper sounds. At the storyboard step, Claude picks the music bed and each sound effect through `media-use` with Openverse or through `real-sfx`, saves them in the project's `assets/audio/` folder, and records their licenses. The `caption-writer` agent credits each CC BY sound in the post description.
+scene-flow ships no sound files. At the storyboard step, Claude picks the music bed and each sound effect through `real-sfx` or from a licensed source such as Openverse, saves them in the project's `assets/audio/` folder, and records the source URL, license, and credit line in `assets/SOURCES.md`. The `caption-writer` agent credits each CC BY sound in the post description.
 
 Default placement of sound effects:
 
-- **Sound effects:** a whoosh on each scene change, one thud at the start of the video, a pop when an important icon appears, and a click for an important number. `cleanui` and `stickman` have a whoosh only on hard cuts and at the start of each chapter. `promptcanvas` has a whoosh only on its whip and zoom-through camera moves. `launch` has a whoosh only on its fast camera seams and the closing pull back. `chatflow` has a whoosh only on its fast shot changes: slide, rise, morph, push, whip, and the dark wipe. `macro3d` has no whoosh, only a deep boom just before its big transitions. `papercraft` has no whoosh, only a paper flap when pieces stand up and a paper slap when a scene folds.
+- **Sound effects:** a whoosh on each scene change, one thud at the start of the video, a pop when an important icon appears, and a click for an important number. `cleanui` has a whoosh only on hard cuts and at the start of each chapter.
 
 ### 4. Visual look
 
@@ -48,13 +48,7 @@ Claude asks which look to use for each video. Keep a channel to one or two looks
 |---|---|---|
 | `neon3d` | Short 3D scenes on a dark neon stage with bloom | Technology, AI tools, software, digital products |
 | `toon3d` | One outlined cartoon 3D world, the camera flying between setups, callout labels with leader lines | Science explainers, how things work |
-| `macro3d` | Studio 3D in the manner of a hardware explainer: polished chrome, glass and glowing accents, a camera that pushes into surfaces and pulls back, title cards, a magnifier that types a tiny number, white captions on a dark box. Ships its own music bed and boom | Hardware, components, how machines work |
-| `papercraft` | A 3D paper-craft diorama: a printed paper valley where cut-paper trees, mountains, and clouds stand up and fold down on hinges, a tilt-shift lens like a miniature model, captions on a cream paper strip. Ships its own paper flap, slap, and rustle | Science explainers, nature, simple processes for all ages |
 | `cleanui` | A light 2D stage with rounded cards and icon tiles, word-by-word captions in the top band, and an original mascot | AI tools, apps, software, and step-by-step how-tos |
-| `stickman` | Hand-drawn stick figures, a dog, and everyday objects on a plain page, all drawn in code | Stories, life lessons, light explainers |
-| `promptcanvas` | One white canvas where a virtual camera flies between typed prompts and the result cards behind them, joined by a teal line, ending on an overview and the brand mark | AI assistants and workflows from request to result |
-| `launch` | A bright product launch around one laptop screen: a black island opens into a tool panel, each tool gets a screen that then shrinks into a corner, a grid recap, and a closing pull back to the laptop and the brand | App introductions and feature launches |
-| `chatflow` | An AI assistant film on white: wired diagram cards, a chat app that types and answers, check cards, a dashboard, kinetic lines on a dark panel, and a dark end card with an edge-lit brand pill | AI assistants, SaaS apps, automated workflows |
 
 ### 5. Real pictures and footage
 
@@ -90,12 +84,12 @@ The installer sets up:
 |---|---|
 | Git (on Windows, includes Git Bash) | any |
 | Python, with the numpy and Pillow packages | 3.10 or newer |
-| Node.js | 22 or newer |
+| Node.js | 22.18 or newer |
 | FFmpeg | any |
 | Blender, optional, for detailed 3D characters and models | 4.2 or newer |
 | The scene-flow plugin, for each agent on your computer that you agree to | latest |
 
-At the end it offers to run a HyperFrames check, which downloads the browser used to draw the video. When it finishes, open a new terminal and start your agent in the folder for your videos.
+The first render downloads the browser used to draw the video. To get it earlier, run `npx remotion browser ensure` in a project folder. When the install finishes, open a new terminal and start your agent in the folder for your videos.
 
 Speech recognition and the AI voice run on Google Colab. You need a Google account. Setup is in the [user guide](USER-GUIDE.md#voiceover).
 
@@ -191,13 +185,13 @@ If you have no idea yet, Claude asks what you like, who you want to talk to, and
 Create a new video for the channel:
 
 ```bash
-./new-video.sh <slug> "Video name" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice file]
+./new-video.sh <slug> "Video name" <neon3d|toon3d|cleanui> [voice file]
 ```
 
 On Windows:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice file]
+powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <neon3d|toon3d|cleanui> [voice file]
 ```
 
 Put what applies to every video of the channel in `AGENTS.md`, for example brand colors, address terms, a fixed closing line, or "at most 5 hashtags, always include #xuhuong". For each video, open Claude Code in that video's folder, not in the channel folder. If you use Git, ignore `publish/` and each video's `renders/`, `snapshots/`, and `assets/audio/src/` folders, since they are large.
@@ -263,7 +257,7 @@ Add `VIBI_API_KEY=<key>` or `ELEVENLABS_API_KEY=<key>` to `~/.config/scene-flow/
 Make a video from this script. Show the logos of the tools it mentions. Keep text on screen short.
 ```
 
-Claude asks you to pick `neon3d`, `toon3d`, `cleanui`, or `stickman`, lines up the pictures with the voice, and sends a preview link. Name the look in the prompt if you already know which one you want.
+Claude asks you to pick `neon3d`, `toon3d`, or `cleanui`, lines up the pictures with the voice, and sends a preview link. Name the look in the prompt if you already know which one you want.
 
 A look sets only color, light, camera, and motion. 3D characters and objects come from your script: Claude builds them new in that look, then asks whether to save them to the channel library. If you agree, the model is saved under the channel's `library/<look>/`, and later videos on the channel reuse it instead of building it again.
 
@@ -305,10 +299,9 @@ Source: <link>. Use the free AI voice.
 **Video with your own recording**
 
 ```text
-Make a 9:16 stickman video from this script:
+Make a 9:16 cleanui video from this script:
 <paste the script>
 Voice file: recordings/voice.wav
-Keep the pictures simple, one character action per sentence.
 ```
 
 **Start from an idea**
@@ -349,6 +342,10 @@ Claude saves your feedback so it does not repeat a mistake. Preferences for all 
 ## License
 
 The code and documentation use the [Apache-2.0](LICENSE) license; see [NOTICE](NOTICE). Fonts use the SIL Open Font License, icons come from [Lucide](https://lucide.dev), and logos belong to their owners. Check the audio and background licenses in [SOURCES.md](skills/scene-flow/assets/SOURCES.md) before commercial use. Sounds downloaded from Openverse are CC0 or CC BY; credit CC BY sounds in your post.
+
+**Remotion.** scene-flow draws video with Remotion, which has its own license. The Free License covers an individual, for personal or commercial use; an organization or team of up to 3 people; a non-profit or not-for-profit organization; and evaluation before commercial use. Some non-profit categories need written permission from Remotion, such as government entities, educational institutions, commercial subsidiaries, trade associations, and organizations that mainly serve commercial interests. Other users need a Company License. Check eligibility at https://www.remotion.dev/docs/license/faq. This is not legal advice. The installer does not ask about this license.
+
+scene-flow release `0.12.1` is the last release that renders with HyperFrames. Later releases render with Remotion.
 
 ## Contributing
 
