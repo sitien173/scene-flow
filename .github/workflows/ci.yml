@@ -40,6 +40,10 @@ jobs:
           pip install -q pyyaml -r skills/scene-flow/requirements.txt
           npm install -g @anthropic-ai/claude-code@2.1.326
 
+      # Ubuntu 24.04 blocks unprivileged user namespaces, which the Chrome sandbox needs.
+      - name: Allow the Chrome sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Agent Skills spec
         run: python3 tests/spec-check.py
 
