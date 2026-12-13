@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.14.0](https://github.com/sitien173/scene-flow/compare/v0.13.0...v0.14.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* restore HyperFrames video engine (reverts #95)
+
+### Reverts
+
+* restore HyperFrames video engine (reverts [#95](https://github.com/sitien173/scene-flow/issues/95)) ([ef00c53](https://github.com/sitien173/scene-flow/commit/ef00c5363f0e2f77817c4aaac540587440d76923))
+
 ## [0.13.0](https://github.com/sitien173/scene-flow/compare/v0.12.1...v0.13.0) (2026-12-11)
 
 
