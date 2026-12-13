@@ -1,0 +1,26 @@
+{
+  "palette": {
+    "paper": "#FCFCF9",
+    "surface": "#FDFFFF",
+    "ink": "#131310",
+    "on-ink": "surface",
+    "unread": "#A3A3A3",
+    "accent": "#00BBD0",
+    "tray": "#F1F3F1",
+    "shadow": "#EFEFEC",
+    "mark": "#000000",
+    "ec-dark": "#020404",
+    "ec-glow": "#03171A",
+    "ec-dot": "#F2FBFC"
+  },
+  "background": {
+    "kind": "plain",
+    "color": "paper",
+    "to": "paper",
+    "pitch": 60
+  },
+  "caption": {
+    "lit": "ink",
+    "unlit": "unread"
+  }
+}

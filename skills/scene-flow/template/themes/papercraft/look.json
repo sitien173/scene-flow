@@ -1,0 +1,38 @@
+{
+  "palette": {
+    "ground": "#CFD3B2",
+    "stock": "#F6EFE2",
+    "leak": "#8A6038",
+    "ink": "#3A291C",
+    "accent": "#C9553A",
+    "grass": "#9CB46A",
+    "hill": "#7E9D57",
+    "hill-far": "#A7B78A",
+    "leaf": "#5E8A45",
+    "leaf-accent": "#D2A33C",
+    "trunk": "#7A5233",
+    "rock": "#B5A68E",
+    "snow": "#F3F0E8",
+    "water": "#79AACB",
+    "water-deep": "#4F86AB",
+    "cloud": "#F4F0E6",
+    "cloud-dark": "#9AA3B5",
+    "sun": "#F2B544",
+    "sun-ray": "#E08A3A",
+    "roof": "#C4553A",
+    "wall": "#EFE2C8",
+    "rain": "#5C93BD"
+  },
+  "background": {
+    "key": "#FFDCB2",
+    "fill": "#F2DCC2",
+    "sky": "#FFF0DA",
+    "haze": "#D8C99C"
+  },
+  "caption": {
+    "lit": "#3A291C",
+    "unlit": "#A2977F",
+    "strip": "#F8F1E2",
+    "edge": "#5A3E26"
+  }
+}

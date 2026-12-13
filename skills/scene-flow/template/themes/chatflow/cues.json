@@ -1,0 +1,51 @@
+{
+  "scenes": [
+    {"id": "intro", "kind": "title"},
+    {"id": "connect", "kind": "diagram", "in": "rise", "at": {"sentence": 2, "word": "Nối"}},
+    {"id": "flow", "kind": "diagram", "in": "morph", "at": {"sentence": 3, "word": "Đơn"}},
+    {"id": "chat", "kind": "app", "in": "zoom", "at": {"sentence": 5, "word": "Kéo"}},
+    {"id": "check", "kind": "app", "in": "push", "at": {"sentence": 7, "word": "Rồi"}},
+    {"id": "steps", "kind": "app", "in": "pan", "at": {"sentence": 8, "word": "Mỗi"}},
+    {"id": "done", "kind": "app", "in": "pull", "at": {"sentence": 9, "word": "Xong"}},
+    {"id": "board", "kind": "app", "in": "whip", "at": {"sentence": 10, "word": "Bảng"}},
+    {"id": "quiet", "kind": "kinetic", "in": "wipe", "at": {"sentence": 11, "word": "Không"}},
+    {"id": "close", "kind": "title", "in": "iris", "at": {"sentence": 13, "word": "làm"}}
+  ],
+  "beats": {
+    "intro-head": {"sentence": 1, "word": "Kova"},
+    "intro-sub": {"sentence": 1, "word": "trợ"},
+    "intro-tile": {"sentence": 1, "word": "nhỏ"},
+    "connect-cursor": {"sentence": 2, "word": "Kova"},
+    "connect-cable": {"sentence": 2, "word": "ứng"},
+    "connect-ok": {"sentence": 2, "word": "đang"},
+    "flow-draw": {"sentence": 3, "word": "kho"},
+    "flow-packets": {"sentence": 3, "word": "chảy"},
+    "flow-focus": {"sentence": 4, "word": "kho"},
+    "chat-drop": {"sentence": 5, "word": "file"},
+    "chat-attach": {"sentence": 5, "word": "kho"},
+    "chat-type": {"sentence": 5, "word": "rồi"},
+    "chat-send": {"sentence": 6, "word": "Kova"},
+    "chat-stream": {"sentence": 6, "word": "trả"},
+    "check-scan": {"sentence": 7, "word": "tự"},
+    "steps-list": {"sentence": 8, "word": "hiện"},
+    "steps-scroll": {"sentence": 8, "word": "màn"},
+    "done-count": {"sentence": 9, "word": "đủ"},
+    "done-label": {"sentence": 9, "word": "phần"},
+    "board-panels": {"sentence": 10, "word": "hợp"},
+    "board-cam": {"sentence": 10, "word": "luôn"},
+    "board-connect": {"sentence": 10, "word": "cập"},
+    "quiet-words": {"sentence": 11, "word": "cần"},
+    "quiet-swap": {"sentence": 12, "word": "Chỉ"},
+    "quiet-type": {"sentence": 13, "word": "Kova"}
+  },
+  "sfx": [
+    {"beat": "intro-tile", "sound": "pop"},
+    {"beat": "connect-cable", "sound": "click"},
+    {"beat": "connect-ok", "sound": "pop"},
+    {"beat": "chat-attach", "sound": "pop"},
+    {"beat": "chat-send", "sound": "click"},
+    {"beat": "chat-stream", "sound": "pop"},
+    {"beat": "steps-list", "sound": "click"},
+    {"beat": "done-label", "sound": "pop"}
+  ]
+}

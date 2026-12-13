@@ -1,0 +1,13 @@
+{
+  "name": "arm",
+  "theme": "macro3d",
+  "kind": "object",
+  "factory": "arm",
+  "glb": "",
+  "clips": [],
+  "opts": {
+    "length": 2.4,
+    "height": 0.3
+  },
+  "scene_flow_version": "0.10.5"
+}

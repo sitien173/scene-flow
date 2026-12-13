@@ -1,0 +1,10 @@
+{
+  "vignettes": [
+    {"id":"open","in":{"kind":"open"},"beats":{"loop":{"sentence":1,"word":"vòng"}}},
+    {"id":"sun","anchor":{"sentence":2,"word":"Mặt trời"},"in":{"kind":"glide"},"beats":{"warm":{"sentence":2,"word":"sưởi"},"rise":{"sentence":2,"word":"bốc"}},"sfx":[{"beat":"warm","sound":"flap"}]},
+    {"id":"cloud","anchor":{"sentence":3,"word":"Lên"},"in":{"kind":"glide","dur":1.4},"beats":{"cold":{"sentence":3,"word":"lạnh"},"cloud":{"sentence":3,"word":"mây"}},"sfx":[{"beat":"cloud","sound":"rustle"}]},
+    {"id":"rain","anchor":{"sentence":4,"word":"Mây"},"in":{"kind":"fold"},"beats":{"pour":{"sentence":4,"word":"mưa"}},"sfx":[{"beat":"pour","sound":"rustle"}]},
+    {"id":"flow","anchor":{"sentence":5,"word":"Mưa"},"in":{"kind":"cut"},"beats":{"river":{"sentence":5,"word":"dòng sông"}}},
+    {"id":"loop","anchor":{"sentence":6,"word":"Và"},"in":{"kind":"glide","dur":1.6},"beats":{"again":{"sentence":6,"word":"lặp"}},"sfx":[{"beat":"again","sound":"flap"}]}
+  ]
+}

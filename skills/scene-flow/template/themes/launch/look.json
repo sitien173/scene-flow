@@ -1,0 +1,32 @@
+{
+  "palette": {
+    "paper": "#FCFCFC",
+    "ground": "#F2F1F6",
+    "recap": "#F2F3F6",
+    "canvas": "#EBEEF5",
+    "surface": "#FFFFFF",
+    "island": "#111013",
+    "on-island": "surface",
+    "ink": "#0E1724",
+    "navy": "#0C1A2F",
+    "accent": "#2A5BD0",
+    "key-to": "#6A93F5",
+    "logo-a": "#4271D5",
+    "logo-b": "#648FE2",
+    "logo-c": "#AEBEEE",
+    "pill": "#F0F2FC",
+    "idle": "#F27BA8",
+    "good": "#3CCB6E",
+    "line": "#DCE1EC",
+    "metal": "#C9CCD3",
+    "bezel": "#0B0B0D"
+  },
+  "background": {
+    "color": "paper",
+    "to": "ground"
+  },
+  "caption": {
+    "lit": "accent",
+    "unlit": "ink"
+  }
+}

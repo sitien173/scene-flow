@@ -1,0 +1,12 @@
+{
+  "name": "drive",
+  "theme": "macro3d",
+  "kind": "object",
+  "factory": "drive",
+  "glb": "",
+  "clips": [],
+  "opts": {
+    "radius": 2
+  },
+  "scene_flow_version": "0.10.5"
+}
