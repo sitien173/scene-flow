@@ -1,0 +1,3 @@
+# Starter kit
+
+The scaffolder copies this kit into a new episode. Replace the sample `SCRIPT.md`, the scenes in `parts/scenes.part`, and the EPISODE part of `parts/timeline.js`. Keep the KIT part of `timeline.js`: it holds the measured seams and in-scene patterns. `kit.json` selects the scene format; `look.json` sets colors; `cues.json` supplies scenes and word-anchored beats. The `16x9/` files overlay the base kit for that format. From the project run `bash scripts/make.sh`, not `build.py` alone, so captions are included. See the series guides for the patterns and the shared workflow for alignment and checks.

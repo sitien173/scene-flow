@@ -1,0 +1,28 @@
+      <div id="bg" aria-hidden="true"></div>
+      <svg style="position:absolute; width:0; height:0; overflow:hidden" aria-hidden="true">
+        <defs>
+          <!-- the whip seam's horizontal motion blur; kit seam() tweens its stdDeviation -->
+          <filter id="whip" x="-60%" y="-5%" width="220%" height="110%" color-interpolation-filters="sRGB">
+            <feGaussianBlur id="whip-blur" stdDeviation="0 0"/>
+          </filter>
+          <!-- original pictograms: a person, a paper, a small network -->
+          <symbol id="pp-person" viewBox="0 0 120 130">
+            <path d="M12 126 Q12 74 60 74 Q108 74 108 126 Z" style="fill:var(--surface); stroke:var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <circle cx="60" cy="38" r="27" style="fill:var(--surface); stroke:var(--ink)" stroke-width="6"/>
+          </symbol>
+          <symbol id="pp-doc" viewBox="0 0 240 300">
+            <path d="M14 8 H178 L226 56 V292 H14 Z" style="fill:var(--surface); stroke:var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M178 8 V56 H226" style="fill:none; stroke:var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M44 52 H150 M44 92 H196 M44 116 H196 M44 140 H170 M44 164 H196 M44 188 H120" style="fill:none; stroke:var(--line)" stroke-width="8" stroke-linecap="round"/>
+            <rect x="140" y="206" width="22" height="62" style="fill:none; stroke:var(--accent)" stroke-width="6"/>
+            <rect x="174" y="178" width="22" height="90" style="fill:none; stroke:var(--accent)" stroke-width="6"/>
+          </symbol>
+          <symbol id="pp-net" viewBox="0 0 110 110">
+            <path d="M20 30 L55 20 M20 30 L55 55 M20 80 L55 55 M20 80 L55 90 M55 20 L90 55 M55 55 L90 55 M55 90 L90 55" style="fill:none; stroke:var(--line)" stroke-width="4"/>
+            <g style="fill:var(--accent); stroke:var(--ink)" stroke-width="4">
+              <circle cx="20" cy="30" r="10"/><circle cx="20" cy="80" r="10"/><circle cx="55" cy="20" r="10"/>
+              <circle cx="55" cy="55" r="10"/><circle cx="55" cy="90" r="10"/><circle cx="90" cy="55" r="10"/>
+            </g>
+          </symbol>
+        </defs>
+      </svg>

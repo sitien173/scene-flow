@@ -46,6 +46,7 @@ Choose a bundled style template and series for each video. There is no default:
 | `tech-explainers/neon-vignettes` | Neon 3D technology explainers |
 | `everyday-science/how-things-work` | 3D science explainers |
 | `ai-workflow-explainers/tool-workflows` | AI tools and software walkthroughs |
+| `paper-explainers/research-papers` | Editorial diagram explainers of research papers and AI mechanisms |
 
 ### 5. Real pictures and footage
 

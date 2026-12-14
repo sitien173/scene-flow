@@ -1,0 +1,27 @@
+{
+  "palette": {
+    "paper": "#F2F2EB",
+    "surface": "#FBFDFA",
+    "ink": "#232425",
+    "on-ink": "surface",
+    "on-accent": "surface",
+    "unread": "#7A7A75",
+    "accent": "#B7222B",
+    "mascot": "#FF3E47",
+    "face": "#CCCCC5",
+    "term": "#161518",
+    "term-text": "#2E2D33",
+    "term-dim": "#272829",
+    "line": "#D0D0C8"
+  },
+  "background": {
+    "kind": "dots",
+    "color": "#B4B4AC",
+    "to": "paper",
+    "pitch": 47
+  },
+  "caption": {
+    "lit": "ink",
+    "unlit": "unread"
+  }
+}

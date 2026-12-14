@@ -1,0 +1,49 @@
+{
+  "scenes": [
+    {"id": "hook"},
+    {"id": "idea", "in": "cut", "at": {"sentence": 2, "word": "Train"}},
+    {"id": "memo", "in": "cut", "at": {"sentence": 3, "word": "A"}},
+    {"id": "half", "in": "cut", "at": {"sentence": 4, "word": "Dropout"}},
+    {"id": "alone", "in": "cut", "at": {"sentence": 5, "word": "No"}},
+    {"id": "paths", "in": "cut", "at": {"sentence": 6, "word": "So"}},
+    {"id": "bench", "in": "cut", "at": {"sentence": 7, "word": "It"}},
+    {"id": "today", "in": "cut", "at": {"sentence": 8, "word": "Many"}}
+  ],
+  "beats": {
+    "hook-year": {"sentence": 1, "word": "2014"},
+    "hook-people": {"sentence": 1, "word": "five"},
+    "hook-label": {"sentence": 1, "word": "Toronto"},
+    "hook-doc": {"sentence": 1, "word": "published"},
+    "idea-badge": {"sentence": 2, "word": "Train"},
+    "idea-net": {"sentence": 2, "word": "network"},
+    "idea-off": {"sentence": 2, "word": "switch"},
+    "memo-a": {"sentence": 3, "word": "network"},
+    "memo-b": {"sentence": 3, "word": "memorize"},
+    "memo-heat": {"sentence": 3, "word": "examples"},
+    "memo-pill": {"sentence": 3, "word": "instead"},
+    "half-hero": {"sentence": 4, "word": "Dropout"},
+    "half-count": {"sentence": 4, "word": "half"},
+    "half-label": {"sentence": 4, "word": "hidden"},
+    "alone-chips": {"sentence": 5, "word": "single"},
+    "alone-arcs": {"sentence": 5, "word": "carry"},
+    "alone-bars": {"sentence": 5, "word": "alone"},
+    "paths-badge": {"sentence": 6, "word": "So"},
+    "paths-net": {"sentence": 6, "word": "network"},
+    "paths-draw": {"sentence": 6, "word": "backup"},
+    "bench-axes": {"sentence": 7, "word": "set"},
+    "bench-l0": {"sentence": 7, "word": "new"},
+    "bench-l1": {"sentence": 7, "word": "records"},
+    "bench-dot": {"sentence": 7, "word": "benchmark"},
+    "today-card": {"sentence": 8, "word": "Many"},
+    "today-deal": {"sentence": 8, "word": "still"}
+  },
+  "sfx": [
+    {"beat": "hook-year", "sound": "click"},
+    {"beat": "idea-off", "sound": "pop"},
+    {"beat": "memo-pill", "sound": "pop"},
+    {"beat": "half-count", "sound": "click"},
+    {"beat": "alone-arcs", "sound": "pop"},
+    {"beat": "paths-draw", "sound": "pop"},
+    {"beat": "bench-dot", "sound": "pop"}
+  ]
+}
