@@ -105,7 +105,7 @@
       .chart text.hot { fill:var(--accent); }
 
       /* media card (cues.json "media"): the author's photo or clip as a tilted sticker */
-      .media { position:absolute; left:240px; top:560px; width:600px; height:450px; object-fit:cover; box-sizing:border-box;
+      .media { position:absolute; left:200px; top:500px; width:560px; height:450px; object-fit:cover; box-sizing:border-box;
                border:14px solid var(--surface); border-radius:12px; box-shadow:0 16px 34px rgba(0,0,0,0.26); }
 
       /* captions in 9:16: word-lit lines on a paper pill, readable on every ground */

@@ -13,14 +13,36 @@ The reference draws its objects as engraved, cross-hatched illustrations in sepi
 
 Never generate a real person's portrait or a product mark.
 
-## Photos
+## Photos and clips
 
-A real photo appears as a tilted sticker with a white border and a small caption, never full frame. Use a scene's `media` key for one photo per scene; the kit drops it in with `sticker()`. Prefer Wikimedia Commons photos with a license that allows reuse, and credit the author and license.
+A real photo appears as a tilted sticker with a white border, never full frame. Use a scene's `media` key for one
+photo or one muted clip per scene; the kit drops it in with `sticker()` on the scene's start. Prefer Wikimedia
+Commons photos with a license that allows reuse, and credit the author and license.
 
-```json
-{"id": "lab", "in": "cut", "at": {"sentence": 3, "word": "Google"},
- "media": {"file": "assets/img/lab.jpg", "sha256": "<hash>"}}
-```
+1. Put the file under `assets/` and add the scene to `cues.json` with the file's sha256. A clip also takes
+   `from`, the second of the clip where the scene starts; a photo takes no `from`.
+
+   ```json
+   {"id": "lab", "in": "cut", "at": {"sentence": 3, "word": "Google"},
+    "media": {"file": "assets/img/lab.jpg", "sha256": "<hash>"}}
+   ```
+
+2. Add the scene to `parts/scenes.part` with exactly one `@@media:<id>@@` slot. `build.py` replaces the slot
+   with an `<img class="media">` or a timed `<video class="clip media">`. A video must not sit inside a timed
+   element, so the media scene has class `scene` and no `clip`, start or duration:
+
+   ```html
+   <div class="scene" id="sc-lab">
+     <div class="wrap" id="w-lab">@@media:lab@@<div class="veil"></div><div class="veil mul"></div></div>
+   </div>
+   ```
+
+3. Add the scene's seams to the `SEAMS` table in `timeline.js`, as for any other scene.
+
+In 9:16 a media scene uses the `mid` caption band, under the card; `build.py` sets it and rejects `top`. In
+16:9 the scene takes no `band`. `build.py` errors: `invalid media`, `missing media`, `media hash mismatch`,
+`media too short`, `needs band mid`, and `missing media slot` when `scenes.part` lacks exactly one
+`@@media:<id>@@` for the scene.
 
 ## Logos
 

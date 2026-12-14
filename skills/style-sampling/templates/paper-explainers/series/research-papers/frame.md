@@ -85,7 +85,10 @@ Values that code or a check enforces, or that the agent must pass exactly. Every
 | 1920 x 1080 | 16:9 frame | `build.py` `FORMATS`; `16x9/parts/layout.css` |
 | `.stage` 9:16: left 120 px, right 300 px, top 470 px, bottom 680 px | Content box under the top caption band, inside the 9:16 safe zone where the action rail narrows it below 840 px | `theme.css`; `npm run check` `outside_safe_zone` |
 | `.stage` 16:9: left 160 px, right 160 px, top 80 px, bottom 180 px | Content box inside x 160 to 1760, y 80 to 900 | `layout.css`; style.md section 10 |
-| `band` `top`: y 290 | The 9:16 caption box; the kit uses the top band only | `build.py` `CUES_BANDS` |
+| `band` `top`: y 290 | The 9:16 caption box of every scene without media | `build.py` `CUES_BANDS` |
+| `band` `mid`: y 980 | The 9:16 caption box of a media scene, under the card | `build.py` `CUES_BANDS`; `needs band mid` |
+| `.media` 9:16: x 200 to 760, y 500 to 950; 16:9: x 560 to 1360, y 150 to 710 | Media card box, above the mid band and inside the content box | `theme.css` and `layout.css` `.media` |
+| `@@media:<id>@@` | Exactly one slot in `scenes.part` for each scene with `media` | `build.py` `missing media slot` |
 | y 960 to 1024, bottom 56 px, 48px text | 16:9 subtitle line | `karaoke.py` `SUBTITLES`; `layout.css` `.kc` and `.kin` |
 | 52px 9:16, 72px 16:9 | Chip text; floor 44px | style.md section 3; `theme.css` and `layout.css` `.chip` |
 | 200px 9:16, 280px 16:9 / 800 | Hero number | `.hero` |

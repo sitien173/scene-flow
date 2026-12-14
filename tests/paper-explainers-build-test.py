@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Tests for the Paper Explainers kit on the cues branch of skills/scene-flow/scripts/build.py. Two fixture projects,
 # 9:16 and 16:9, are built with tests/template-fixture.sh; each case copies one and checks or breaks it.
+import hashlib
 import json
 import os
 import re
@@ -110,6 +111,45 @@ class PaperBuild(unittest.TestCase):
         self.assertIn('data-width="1920" data-height="1080"', page)
         self.assertIn("html, body { width:1920px; height:1080px; }", page)
         self.assertNotIn('class="kw"', page)
+
+    def add_media(self, d):
+        """A photo scene 'photo' after today, on "today" in sentence 8, after every today beat."""
+        f = os.path.join(d, "assets", "img", "photo.png")
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x480", "-frames:v", "1", f], check=True)
+        digest = hashlib.sha256(open(f, "rb").read()).hexdigest()
+        p = os.path.join(d, "cues.json")
+        data = json.load(open(p, encoding="utf-8"))
+        data["scenes"].append({"id": "photo", "in": "cut", "at": {"sentence": 8, "word": "today"},
+                               "media": {"file": "assets/img/photo.png", "sha256": digest}})
+        json.dump(data, open(p, "w", encoding="utf-8"))
+        p = os.path.join(d, "parts", "scenes.part")
+        text = open(p, encoding="utf-8").read().replace(
+            '      <div class="scene clip" id="sc-ec"',
+            '      <div class="scene" id="sc-photo">\n        <div class="wrap" id="w-photo">@@media:photo@@'
+            '<div class="veil"></div><div class="veil mul"></div></div>\n      </div>\n\n'
+            '      <div class="scene clip" id="sc-ec"', 1)
+        open(p, "w", encoding="utf-8").write(text)
+
+    def test_media_photo_card(self):
+        for fmt in ("9x16", "16x9"):
+            d = self.project(fmt)
+            self.add_media(d)
+            r = self.run_in(d, "build.py")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            page = self.page(d)
+            self.assertIn('<img id="m-photo" class="media" src="assets/img/photo.png" alt="">', page)
+            self.assertRegex(page, r'var MEDIA = \[\["#m-photo",[0-9.]+\]\];')
+            self.assertNotIn("@@", page)
+
+    def test_rejects_media_without_slot(self):
+        d = self.project()
+        self.add_media(d)
+        p = os.path.join(d, "parts", "scenes.part")
+        open(p, "w", encoding="utf-8").write(open(p, encoding="utf-8").read().replace("@@media:photo@@", ""))
+        r = self.run_in(d, "build.py")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("missing media slot", r.stderr)
 
     def test_rejects_band_in_16x9(self):
         d = self.project("16x9")

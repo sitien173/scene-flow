@@ -99,7 +99,7 @@ jobs:
         run: |
           got="$(bash tests/template-fixture.sh "$RUNNER_TEMP/sf-paper" --template paper-explainers/research-papers | tail -1)"
           echo "$got"
-          test "$got" = 95b668062b9df2b3c258a87e24eadb7cf8f1165de8bea3cd5c201be05c477ba6
+          test "$got" = d940a55d73401ffbb20047fc8b544fae3175df74f355b1a4f975b8c334f647b4
 
       - name: Everyday science build checks
         run: python3 tests/everyday-science-build-test.py
