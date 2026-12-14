@@ -54,6 +54,9 @@ META = json.load(io.open("meta.json", encoding="utf-8")) if os.path.exists("meta
 if "theme" in META and "scene_format" not in META:
     raise SystemExit("this project was made by an older scene-flow release; use that release to change it")
 SCENE_FORMAT = META.get("scene_format")
+VIGNETTE_KIT = META.get("vignette_kit", "toon3d")
+if VIGNETTE_KIT not in ("toon3d", "neon3d"):
+    raise SystemExit("vignette_kit must be one of toon3d, neon3d")
 
 # seconds of a sound to play; a sound not listed plays its whole file
 DURATION = {}
@@ -74,7 +77,7 @@ THUD = [(0.00, "thud", G_THUD)]
 LEDGER = json.load(io.open("ledger.json", encoding="utf-8"))
 # A seam row may set "swoosh": false (cues: slides and fades get none, only hard cuts do); every other seam row gets one.
 SWOOSH = [(float(r["cut"]), "swoosh", G_SWOOSH) for r in LEDGER["seams"] if r.get("swoosh", True)]
-CLEANUI = SCENE_FORMAT in ("cues", "vignettes")
+CLEANUI = SCENE_FORMAT in ("cues", "vignettes") and VIGNETTE_KIT != "neon3d"
 CUES = []
 for c in LEDGER.get("cues", []) if CLEANUI else []:
     assert c["sound"] in CUE_GAIN, "ledger cue at %.2fs names an unknown sound: %s" % (c["t"], c["sound"])

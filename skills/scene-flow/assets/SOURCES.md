@@ -1,7 +1,7 @@
 # Bundled Asset Sources
 
 Assets in `assets/` are shared across projects. `skills/style-sampling/scripts/new-episode.py` copies them into each new project.
-The Everyday Science template uses Be Vietnam Pro.
+The Everyday Science and Tech Explainers templates use Be Vietnam Pro.
 No logo or sound file ships. Each project records its own source material (snapshots, clips, logos) in `assets/logos/SOURCES.md`, and the credits of its sounds in `.media/audio/sfx/CREDITS.md`.
 
 ## Fonts: `assets/fonts/`
@@ -21,3 +21,7 @@ Icons in `template/parts/head.part` come from [Lucide](https://lucide.dev) (ISC 
 `GLTFLoader.js`, `BufferGeometryUtils.js`, and `SkeletonUtils.js` were copied byte-identically from the Three.js `0.187.0` npm tarball (`https://registry.npmjs.org/three/-/three-0.187.0.tgz`). The package's MIT licence is `assets/vendor/three/LICENSE`.
 
 `addons/postprocessing/EffectComposer.js`, `Pass.js`, `RenderPass.js`, `ShaderPass.js`, `MaskPass.js`, `UnrealBloomPass.js`, `OutputPass.js` and `addons/shaders/CopyShader.js`, `LuminosityHighPassShader.js`, `OutputShader.js` were copied byte-identically from the same tarball's `examples/jsm/` folder.
+
+## Neon kit
+
+The Tech Explainers neon kit and its sample models are original project code. The model previews are snapshots of the sample project.

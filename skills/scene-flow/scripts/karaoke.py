@@ -46,6 +46,10 @@ META = json.load(io.open("meta.json", encoding="utf-8"))
 if "theme" in META and "scene_format" not in META:
     raise SystemExit("this project was made by an older scene-flow release; use that release to change it")
 SCENE_FORMAT = META.get("scene_format")
+VIGNETTE_KIT = META.get("vignette_kit", "toon3d")
+if VIGNETTE_KIT not in ("toon3d", "neon3d"):
+    raise SystemExit("vignette_kit must be one of toon3d, neon3d")
+NEON = SCENE_FORMAT == "vignettes" and VIGNETTE_KIT == "neon3d"
 SUBTITLES = META.get("format", "9x16") == "16x9"
 FORMAT_SETTINGS = {
     "cues": {
@@ -63,10 +67,10 @@ FORMAT_SETTINGS = {
 }
 if SCENE_FORMAT not in FORMAT_SETTINGS:
     raise SystemExit("unknown scene format: " + str(SCENE_FORMAT))
-SETTINGS = FORMAT_SETTINGS[SCENE_FORMAT]
+SETTINGS = {"maxu": 5, "maxc": 22, "maxc_side": 22, "lit_shadow": "DHALO", "unlit_shadow": "DHALO", "minu": 3} if NEON else FORMAT_SETTINGS[SCENE_FORMAT]
 if SUBTITLES:   # one line of up to 56 characters, cut in and out, styled by the theme's parts/layout.css
     SETTINGS = {"maxu": 99, "maxc": 56, "maxc_side": 56, "minu": 3, "hard": True}
-CAPTION = look.load(SCENE_FORMAT)["caption"]   # lit and unlit colours, from look.json
+CAPTION = look.load("neon3d" if NEON else SCENE_FORMAT)["caption"]   # lit and unlit colours, from look.json
 MAXU = SETTINGS["maxu"]
 MAXC = SETTINGS["maxc"]
 MAXC_SIDE = SETTINGS["maxc_side"]
@@ -77,7 +81,7 @@ def key(t):
     return re.sub(r"[^\w]", "", t).lower()
 
 
-COMP = sorted(([key(w) for w in c.split()] for c in COMPOUNDS + (KEYS if SCENE_FORMAT == "vignettes" else [])), key=len, reverse=True)
+COMP = sorted(([key(w) for w in c.split()] for c in COMPOUNDS + (KEYS if SCENE_FORMAT == "vignettes" and not NEON else [])), key=len, reverse=True)
 syl = json.load(io.open("syl-times.json", encoding="utf-8"))
 
 by_sent = {}
@@ -213,7 +217,7 @@ def plain(text):
     return re.sub(r"[^\w\s]", "", text.lower()).split()
 
 
-keys = KEYS if SCENE_FORMAT == "vignettes" else []
+keys = KEYS if SCENE_FORMAT == "vignettes" and not NEON else []
 keyed = set()
 for c in cues:
     words = [plain(u["text"]) for u in c["units"]]

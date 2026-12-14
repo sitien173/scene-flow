@@ -95,6 +95,18 @@ jobs:
       - name: Everyday science build checks
         run: python3 tests/everyday-science-build-test.py
 
+      - name: Tech Explainers build checks
+        run: python3 tests/tech-explainers-build-test.py
+
+      - name: Tech Explainers fixture hash
+        run: |
+          got="$(bash tests/template-fixture.sh "$RUNNER_TEMP/sf-neon" --template tech-explainers/neon-vignettes | tail -1)"
+          echo "$got"
+          test "$got" = a19efe35c663982de3bf18e9557bf5f97d37341c9c8fb0e97aed0e5e3759667e
+
+      - name: Tech Explainers browser checks
+        run: CHROME_PATH="$(command -v google-chrome)" xvfb-run -a node tests/tech-explainers-check.mjs "$RUNNER_TEMP/sf-neon/demo"
+
   actionlint:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

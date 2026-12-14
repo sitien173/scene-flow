@@ -10,6 +10,12 @@ KINDS = ("dots", "grid", "plain", "gradient")
 
 # per theme: section -> key -> how the value is read. "color?" also accepts null (the theme derives it).
 SPEC = {
+    "neon3d": {
+        "palette": dict.fromkeys(("primary", "secondary", "accent", "highlight", "good", "bad", "ink", "muted", "soft"), "color"),
+        "background": {"canvas": "color", "glow": "color", "edge": "color", "sky": "color?", "fog": "color",
+                       "floor": "color?", "grid": "bool", "ground": "bool"},
+        "caption": {"lit": "color", "unlit": "color"},
+    },
     "vignettes": {
         "palette": dict.fromkeys(("paper", "ground", "grass", "wall", "shade", "ink", "outline", "accent", "highlight", "good",
                                   "card", "pill"), "color"),

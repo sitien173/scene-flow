@@ -29,7 +29,7 @@ Do one step at a time and wait for the author's answer.
    - three first-video topics.
    Prefer niches where the author can show real footage or real expertise. Follow
    `style-sampling/references/topics.md` to check current topics. Offer the bundled
-   `everyday-science/how-things-work` and `ai-workflow-explainers/tool-workflows` templates
+   `everyday-science/how-things-work`, `ai-workflow-explainers/tool-workflows`, and `tech-explainers/neon-vignettes` templates
    when they fit the channel.
 
 2. **Collect the channel values.** Ask for any that are missing:
@@ -112,6 +112,6 @@ if the author asks.
   following the scene-flow skill's "Recording feedback" section.
 - Final renders go to `publish/<yyyy-mm>-<slug>.mp4` when the author asks to publish or archive
   them.
-- `library/toon3d/<model>/` holds the 3D characters and objects of this channel, in the folder
+- `library/toon3d/<model>/` and `library/neon3d/<model>/` hold the respective 3D characters and objects of this channel, in the folder
   shape from the selected series guides. A model is saved there only after the
   author agrees, and each video copies the models it uses into its own `vignettes/`.

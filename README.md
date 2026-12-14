@@ -42,6 +42,7 @@ Chọn template phong cách và series có sẵn cho mỗi video. Không có l�
 
 | Template và series | Phù hợp với |
 |---|---|
+| `tech-explainers/neon-vignettes` | Giải thích công nghệ 3D neon |
 | `everyday-science/how-things-work` | Video giải thích khoa học 3D |
 | `ai-workflow-explainers/tool-workflows` | Hướng dẫn công cụ AI và phần mềm |
 

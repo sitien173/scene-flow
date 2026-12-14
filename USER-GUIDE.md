@@ -110,7 +110,7 @@ Kịch bản:
 ```
 *(English gloss: Create a TikTok video about topic. Voice file: "recordings/voice.wav". 1. Include product logos. 2. Use visuals/recordings instead of text. 3. Use intro.mp4 for the opening. Script: one sentence per line.)*
 
-There is no default template. Choose `everyday-science/how-things-work` for 3D science
+There is no default template. Choose `tech-explainers/neon-vignettes` for neon 3D technology explainers, or choose `everyday-science/how-things-work` for 3D science
 explainers or `ai-workflow-explainers/tool-workflows` for AI tool walkthroughs. Choose 9:16
 for shorts or 16:9 for YouTube. The `style-sampling` skill follows its `references/remix.md`
 workflow and creates the project with `scripts/new-episode.py --template <slug>/<series>`.
