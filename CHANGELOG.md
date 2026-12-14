@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/sitien173/scene-flow/compare/v0.15.0...v0.15.1) (2026-12-14)
+
+
+### Features
+
+* restore neon3d as the tech-explainers/neon-vignettes template ([#100](https://github.com/sitien173/scene-flow/issues/100)) ([82744a4](https://github.com/sitien173/scene-flow/commit/82744a4ab9062772a057c7a6ceca00d3f3a04be5))
+
 ## [0.15.0](https://github.com/sitien173/scene-flow/compare/v0.14.0...v0.15.0) (2026-12-14)
 
 
