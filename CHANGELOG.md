@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.15.0](https://github.com/sitien173/scene-flow/compare/v0.14.0...v0.15.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* --theme, the neon3d, macro3d, papercraft, stickman, promptcanvas, launch and chatflow themes, every sub-agent in agents/, convert-agents.py, and the caption, review, review-video, script, storyboard, topic and theme commands are removed. New videos start from a bundled style template through the style-sampling skill: everyday-science/how-things-work (was toon3d) or ai-workflow-explainers/tool-workflows (was cleanui).
+
+### Features
+
+* replace themes and sub-agents with the style-sampling skill ([#98](https://github.com/sitien173/scene-flow/issues/98)) ([a43ef81](https://github.com/sitien173/scene-flow/commit/a43ef81da15b5bd31af8f172fcb5b0b74f613fe3))
+
 ## [0.14.0](https://github.com/sitien173/scene-flow/compare/v0.13.0...v0.14.0) (2026-12-13)
 
 
