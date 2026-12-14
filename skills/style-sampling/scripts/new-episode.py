@@ -114,7 +114,7 @@ pointer = os.path.join(dest, ".skills-dir")
 io.open(pointer, "w", encoding="utf-8", newline="\n").write(os.path.dirname(SKILL) + "\n")
 
 if a.force or not os.path.exists(meta) or json.load(io.open(meta, encoding="utf-8")).get("id") == "my-video":
-    json.dump({"id": pid, "name": name, "createdAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"), "template": template, "series": series, "format": a.format, "scene_format": kit["scene_format"]},
+    json.dump({"id": pid, "name": name, "createdAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"), "template": template, "series": series, "format": a.format, "scene_format": kit["scene_format"], **({"vignette_kit": kit["vignette_kit"]} if "vignette_kit" in kit else {})},
               io.open(meta, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 pkg = os.path.join(dest, "package.json")
 p = json.load(io.open(pkg, encoding="utf-8"))

@@ -77,8 +77,8 @@ await new Promise(ok => server.listen(0, "127.0.0.1", ok));
 const base = "http://127.0.0.1:" + server.address().port + "/";
 
 try {
-  for (const theme of ["toon3d"]) {
-    const kit = await import(pathToFileURL(join(ROOT, "skills", "style-sampling", "templates", "everyday-science", "series", "how-things-work", "kit", "assets", theme, "kit", "glb.js")).href);
+  for (const [theme, channel, series] of [["toon3d", "everyday-science", "how-things-work"], ["neon3d", "tech-explainers", "neon-vignettes"]]) {
+    const kit = await import(pathToFileURL(join(ROOT, "skills", "style-sampling", "templates", channel, "series", series, "kit", "assets", theme, "kit", "glb.js")).href);
     const url = base + theme + "/box.glb";
     const before = requests;
     const first = kit.loadGlb(url);

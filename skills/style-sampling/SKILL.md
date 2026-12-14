@@ -17,6 +17,7 @@ say so and suggest the nearest fitting angle.
 
 | Name | Slug | Series | What it makes | What the author brings |
 |---|---|---|---|---|
+| Tech Explainers | `tech-explainers` | `neon-vignettes` | Dark neon 3D technology explainers | Topic and narration or a voice choice |
 | Everyday Science | `everyday-science` | `how-things-work` | Cartoon 3D explanations of physical processes | Topic and narration or a voice choice |
 | AI Workflow Explainers | `ai-workflow-explainers` | `tool-workflows` | Clear interface-led explanations of tools and workflows | Topic, narration or a voice choice, and relevant screen material |
 

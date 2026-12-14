@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / 'skills/style-sampling/scripts/new-episode.py'
-TEMPLATES = ('everyday-science/how-things-work', 'ai-workflow-explainers/tool-workflows')
+TEMPLATES = ('everyday-science/how-things-work', 'ai-workflow-explainers/tool-workflows', 'tech-explainers/neon-vignettes')
 
 class NewEpisode(unittest.TestCase):
     def setUp(self):
@@ -66,7 +66,8 @@ class NewEpisode(unittest.TestCase):
                         self.assertEqual(path.read_bytes(), (project / path.relative_to(kit / '16x9')).read_bytes())
                 meta = json.loads((project / 'meta.json').read_text())
                 self.assertNotIn('theme', meta)
-                self.assertEqual(meta['scene_format'], 'vignettes' if template == TEMPLATES[0] else 'cues')
+                self.assertEqual(meta['scene_format'], 'cues' if template == TEMPLATES[1] else 'vignettes')
+                self.assertEqual(meta.get('vignette_kit', 'toon3d'), 'neon3d' if template == TEMPLATES[2] else 'toon3d')
 
     def test_author_script_survives_force(self):
         self.assertEqual(self.run_new('--template', TEMPLATES[0]).returncode, 0)

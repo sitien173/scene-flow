@@ -23,7 +23,7 @@ body:
     id: template
     attributes:
       label: Template and series
-      options: [everyday-science/how-things-work, ai-workflow-explainers/tool-workflows, Not template related]
+      options: [everyday-science/how-things-work, ai-workflow-explainers/tool-workflows, tech-explainers/neon-vignettes, Not template related]
   - type: input
     id: os
     attributes:

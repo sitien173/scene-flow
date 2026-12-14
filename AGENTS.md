@@ -76,6 +76,7 @@ python3 tests/stock-test.py
 node tests/glb-test.mjs
 python3 tests/ai-workflow-explainers-build-test.py
 python3 tests/everyday-science-build-test.py
+python3 tests/tech-explainers-build-test.py
 claude plugin validate --strict .
 bash tests/template-fixture.sh /tmp/sf-check | tail -1
 ```

@@ -86,7 +86,7 @@ frame-edge clipping, and caption overlap with callouts. Snapshot the wide versio
 Record any mismatch and its reason. Run applicable repository checks and verify existing
 fixture hashes do not change.
 
-Set `scene_format` to `vignettes` or `cues` in `templates/<slug>/series/<series>/kit/kit.json`.
+Set `scene_format` to `vignettes` or `cues` in `templates/<slug>/series/<series>/kit/kit.json`. For a vignette kit, `vignette_kit` selects `toon3d` or `neon3d` behavior; omission defaults to `toon3d`. The scaffolder copies this key to `meta.json`.
 For 3D kits, copy `glb.js` and `frame.js` from an existing 3D kit. Set the fixture
 `VOICE_SECONDS` line in `tests/template-fixture.sh` for the demo and pin its expected
 hash in `.github/workflows/ci.yml`. Set sound gains with `scripts/sfx-gain.py` and

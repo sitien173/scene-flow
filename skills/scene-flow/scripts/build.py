@@ -28,7 +28,11 @@ if SCENE_FORMAT not in ("vignettes", "cues"):
     raise SystemExit("unknown scene format: " + str(SCENE_FORMAT))
 CUED = SCENE_FORMAT == "cues"
 VIGNETTED = SCENE_FORMAT == "vignettes"
-LOOK = look.load(SCENE_FORMAT)   # colours and background from look.json
+VIGNETTE_KIT = META.get("vignette_kit", "toon3d")
+if VIGNETTE_KIT not in ("toon3d", "neon3d"):
+    raise SystemExit("vignette_kit must be one of toon3d, neon3d")
+NEON = VIGNETTED and VIGNETTE_KIT == "neon3d"
+LOOK = look.load("neon3d" if NEON else SCENE_FORMAT)   # colours and background from look.json
 FORMATS = {"9x16": (1080, 1920), "16x9": (1920, 1080)}   # meta.json "format" -> frame width, height in px
 FORMAT = META.get("format", "9x16")
 if FORMAT not in FORMATS:
@@ -140,6 +144,8 @@ BANNED = [r"\brandom\b", r"\bDate\b", r"\bperformance\b", r"requestAnimationFram
                r"\bfetch\b", r"XMLHttpRequest", r"WebSocket", r"\b(?:https?|wss?):"]
 # Vignette transition kind -> (default dur, min, max) in seconds, measured on the reference (SPEC.md section 11): a move flies the
 # camera over 13-41 frames (median 25), a light change ramps over 8-36 frames, the opening crane takes 76 frames.
+NEON_KINDS = ("cut", "fly", "flash")
+FLY_DUR = 0.9
 TOON_KINDS = {"cut": (0.0, 0.0, 0.0), "move": (25 / 30.0, 0.43, 1.37), "light": (0.6, 0.27, 1.2)}
 TOON_OPEN = (76 / 30.0, 1.0, 3.0)
 TOON_LIGHTS = ("day", "dusk", "night")
@@ -152,7 +158,7 @@ def vignette_error(problem, detail):
 def theme_sources():
     """Vignette modules, model modules in vignettes/<model>/, and the theme kit."""
     files = []
-    for top in ("vignettes", os.path.join("assets", "toon3d")):
+    for top in ("vignettes", os.path.join("assets", "neon3d" if NEON else "toon3d")):
         for root, _, names in sorted(os.walk(top)):
             files += [os.path.join(root, f) for f in sorted(names) if f.endswith(".js")]
     return files
@@ -234,7 +240,7 @@ def resolve_vignettes():
         vignette_error("invalid schema", "vignettes must be a non-empty list")
     seen = set()
     start_light = data.get("light", "day")
-    if VIGNETTED and start_light not in TOON_LIGHTS:
+    if not NEON and start_light not in TOON_LIGHTS:
         vignette_error("invalid light", "light must be one of %s" % ", ".join(TOON_LIGHTS))
     for k, v in enumerate(rows):
         if not isinstance(v, dict) or not isinstance(v.get("id"), str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", v["id"]):
@@ -244,7 +250,7 @@ def resolve_vignettes():
             vignette_error("duplicate vignette id", vid)
         seen.add(vid)
         anchors = [("anchor", v.get("anchor"))] if k else []
-        if VIGNETTED and not k and "in" in v:
+        if not NEON and not k and "in" in v:
             tr = v["in"]
             if not isinstance(tr, dict) or tr.get("kind") != "move" or tr.get("open") is not True:
                 vignette_error("invalid transition", "%r is the first vignette; its only in is {\"kind\": \"move\", \"open\": true}" % vid)
@@ -259,7 +265,7 @@ def resolve_vignettes():
                     or a["sentence"] < 1 or not isinstance(a.get("word"), str) or not a["word"].strip():
                 vignette_error("invalid anchor", "%r %s needs a positive sentence and a word" % (vid, what))
         tr = v.get("in", {"kind": "cut"})
-        if VIGNETTED:
+        if not NEON:
             v["in"] = toon_transition(vid, k, tr)
             sounds = CUE_SOUNDS
             sfx = v.get("sfx", [])
@@ -270,6 +276,15 @@ def resolve_vignettes():
             if not os.path.isfile(os.path.join("vignettes", vid + ".js")):
                 vignette_error("missing vignette module", "%r: vignettes/%s.js" % (vid, vid))
             continue
+        if not isinstance(tr, dict) or tr.get("kind") not in NEON_KINDS:
+            vignette_error("invalid transition", "%r in.kind must be one of %s" % (vid, ", ".join(NEON_KINDS)))
+        if "dur" in tr and (isinstance(tr["dur"], bool) or not isinstance(tr["dur"], (int, float))
+                            or not 0.2 <= tr["dur"] <= 2.0):
+            vignette_error("invalid transition", "%r in.dur must be between 0.2 and 2.0 seconds" % vid)
+        default = FLY_DUR if tr["kind"] == "fly" else 0.3
+        v["in"] = dict(tr, dur=float(tr.get("dur", default)))
+        if not os.path.isfile(os.path.join("vignettes", vid + ".js")):
+            vignette_error("missing vignette module", "%r: vignettes/%s.js" % (vid, vid))
     for f in theme_sources():
         text = io.open(f, encoding="utf-8").read()
         for pat in BANNED:
@@ -292,7 +307,7 @@ def resolve_vignettes():
                            % (v["id"], v["t"], VO))
         v["beats"] = {name: anchor_time(a, "vignette %r beat %r" % (v["id"], name), fail) for name, a in v.get("beats", {}).items()}
         previous = v["t"]
-    if VIGNETTED:   # the light each vignette ramps from and to: { time: day | dusk | night, dim }
+    if not NEON:   # the light each vignette ramps from and to: { time: day | dusk | night, dim }
         state = {"time": start_light, "dim": 1.0}
         for v in rows:
             tr, before = v["in"], dict(state)
@@ -322,11 +337,12 @@ def toon_cues(rows, ec):
 
 def check_vignettes(rows, ec):
     quiet = None
+    flashes = []
     for k, v in enumerate(rows):
         v["end"] = rows[k + 1]["t"] if k + 1 < len(rows) else ec
-        if VIGNETTED and v["in"].get("open") and v["in"]["dur"] == TOON_OPEN[0]:  # the default crane shortens to fit a short first sentence
+        if not NEON and v["in"].get("open") and v["in"]["dur"] == TOON_OPEN[0]:  # the default crane shortens to fit a short first sentence
             v["in"]["dur"] = max(TOON_OPEN[1], min(TOON_OPEN[0], int((v["end"] - v["t"]) * 60) / 100.0))
-        if VIGNETTED and v["in"]["kind"] != "cut" and v["in"]["dur"] > (v["end"] - v["t"]) * 0.6:
+        if not NEON and v["in"]["kind"] != "cut" and v["in"]["dur"] > (v["end"] - v["t"]) * 0.6:
             vignette_error("transition too long", "%r %s of %.2fs exceeds 60%% of the vignette (%.2fs)"
                            % (v["id"], v["in"]["kind"], v["in"]["dur"], v["end"] - v["t"]))
         for name, t in v["beats"].items():
@@ -337,16 +353,27 @@ def check_vignettes(rows, ec):
             continue
         prev = rows[k - 1]
         kind = v["in"]["kind"]
-        if VIGNETTED and kind != "cut":
+        if not NEON and kind != "cut":
             continue   # these transitions play inside the incoming vignette and need no portal or silence
-        if kind == "cut":
+        if kind == "fly":
+            if not re.search(r"\bportal\s*[:(]", io.open(os.path.join("vignettes", prev["id"] + ".js"), encoding="utf-8").read()):
+                vignette_error("fly without portal", "%r flies out of %r, whose build returns no portal()" % (v["id"], prev["id"]))
+            if v["in"]["dur"] > (v["t"] - prev["t"]) * 0.6:
+                vignette_error("fly too long", "%r fly of %.2fs exceeds 60%% of %r (%.2fs)"
+                               % (v["id"], v["in"]["dur"], prev["id"], v["t"] - prev["t"]))
+        elif kind == "cut":
             if quiet is None:
                 quiet = quiet_windows()
             lo, hi = max(0, int((v["t"] - 0.4) / 0.02)), int(v["t"] / 0.02)
             if not any(quiet[lo:hi + 1]):
                 vignette_error("cut outside silence", "%r: no quiet 20 ms window in the 0.4 s before %.2f; "
                                "move the anchor or use another transition" % (v["id"], v["t"]))
-    print("vignette table:")
+        else:
+            flashes.append((v["t"], v["id"]))
+    for k in range(len(flashes) - 3):
+        if flashes[k + 3][0] - flashes[k][0] < 1.0:
+            vignette_error("too many flashes", "%r: more than 3 flash transitions within 1 s (WCAG 2.3.1)" % flashes[k + 3][1])
+    print("neon3d vignette table:" if NEON else "vignette table:")
     print("  vignette | in    | anchor                    | start | end")
     for v in rows:
         a = v.get("anchor")
@@ -358,7 +385,7 @@ VIGNETTES = resolve_vignettes() if VIGNETTED else None
 if VIGNETTED:
     spoken_end = max((x["e"] for x in syl), default=VO - 0.30)
     ec = round(max(VIGNETTES[-1]["t"] + 2.50, spoken_end + 0.30), 2)   # the end card waits for the last spoken syllable
-    SC = [("toon", 0.00), ("ec", ec)]
+    SC = [("neon" if NEON else "toon", 0.00), ("ec", ec)]
     START = dict(SC)
     END = round(SC[-1][1] + EC_DUR, 2)
     NEXT = {sid: (SC[k + 1][1] if k + 1 < len(SC) else END) for k, (sid, _) in enumerate(SC)}
@@ -565,7 +592,7 @@ html = html.replace("/* @geo */", "var GEO = %s;" % json.dumps({"tk": TK_X}), 1)
 if VIGNETTED:
     assert html.count("@@vignettes@@") == 1
     vignette_data = [{"id": v["id"], "t": v["t"], "end": v["end"], "in": v["in"], "beats": v["beats"]} for v in VIGNETTES]
-    if VIGNETTED:
+    if not NEON:
         for row, v in zip(vignette_data, VIGNETTES):
             row["light"] = v["light"]
     html = html.replace("@@vignettes@@", json.dumps(vignette_data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"), 1)
@@ -612,7 +639,7 @@ else:
 ledger = {"fps": 30, "seams": seams}
 if CUED:  # add-sfx.py reads these: each beat sound, at its recorded time
     ledger["cues"] = CUES["sfx"]
-if VIGNETTED:  # add-sfx.py reads these: a swoosh per hard cut and the rationed row sfx
+if VIGNETTED and not NEON:  # add-sfx.py reads these: a swoosh per hard cut and the rationed row sfx
     ledger["cues"] = toon_cues(VIGNETTES, START["ec"])
 if VIGNETTED:  # vignette transitions live inside the theme's 3D scene: not HyperFrames seams
     ledger["vignettes"] = [{k: v[k] for k in ("id", "t", "end", "in")} for v in VIGNETTES]
