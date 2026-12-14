@@ -110,27 +110,10 @@ Kịch bản:
 ```
 *(English gloss: Create a TikTok video about topic. Voice file: "recordings/voice.wav". 1. Include product logos. 2. Use visuals/recordings instead of text. 3. Use intro.mp4 for the opening. Script: one sentence per line.)*
 
-There is no default theme. Before creating each project, Claude asks which theme to use and suggests the previous project's theme. To answer up front, include `--theme neon3d`, `--theme toon3d`, `--theme macro3d`, `--theme papercraft`, `--theme cleanui`, `--theme stickman`, `--theme promptcanvas`, `--theme launch`, or `--theme chatflow` in your prompt.
-
-Claude also asks for the format: 9:16 for TikTok, Reels, and YouTube Shorts, or 16:9 for a regular YouTube video of 5 to 15 minutes or longer. 16:9 works with every theme. A 16:9 video gets plain subtitles at the bottom instead of word-by-word captions. Each project keeps one format.
-
-The neon3d theme shows short neon 3D scenes with one idea each. Each scene starts on a spoken word you choose and moves to the next with a cut, a camera dive, or a short flash. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains AI reward hacking. See [the neon3d theme guide](skills/scene-flow/references/themes/neon3d.md).
-
-The toon3d theme shows one cartoon 3D world with ink outlines on a light background. The camera flies between setups in that world, changes the time of day, or cuts. Callout labels point at objects, and the caption keywords turn red. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains how a fridge moves heat. See [the toon3d theme guide](skills/scene-flow/references/themes/toon3d.md).
-
-The macro3d theme looks like a studio product film about hardware: polished chrome, dark glass, and glowing accents on an empty blue-grey set. The camera pushes into surfaces, passes into macro close-ups, and pulls back out. Title cards wipe in with a glowing edge, and a magnifier pops out of an object to type a tiny number. Captions are short white cards on a dark box. The theme ships its own music bed and a deep boom. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains how a disk drive stores a photo. See [the macro3d theme guide](skills/scene-flow/references/themes/macro3d.md).
-
-The papercraft theme shows a paper-craft diorama in 3D. Cut-paper trees, mountains, clouds, and a sun stand up on hinges over a printed paper valley, and a tilt-shift lens makes the valley look like a small model. Scenes change with a camera glide, a fold where the pieces fall flat and new ones stand up, or a cut. Captions sit on a cream paper strip. The theme ships its own paper flap, slap, and rustle sounds and no music. The project has a `vignettes.json` file and one code file per scene in `vignettes/`. The starter project explains the water cycle. See [the papercraft theme guide](skills/scene-flow/references/themes/papercraft.md).
-
-The cleanui theme shows a light 2D stage for AI tools and apps. Rounded cards and icon tiles appear one by one, captions sit in the top band and light up word by word, and an original teal mascot appears in each chapter. The project has a `cues.json` file that sets the timing of each beat. See [the cleanui theme guide](skills/scene-flow/references/themes/cleanui.md).
-
-The stickman theme shows hand-drawn stick figures, a dog, and everyday objects on a plain page. Claude draws them in code, so there are no image files to supply. Like cleanui, the project has a `cues.json` file that sets the timing of each scene and beat. See [the stickman theme guide](skills/scene-flow/references/themes/stickman.md).
-
-The promptcanvas theme shows one white canvas. Each request is typed into a prompt box, the result stands up behind it as a card, and a virtual camera flies along a teal line from one request to the next. It ends with an overview of every card and the brand mark. The project has a `cues.json` file that lists the camera shots and the timing of each beat. See [the promptcanvas theme guide](skills/scene-flow/references/themes/promptcanvas.md).
-
-The launch theme is a bright product launch around one laptop screen. Short titles rise on a white background, a black island pill opens into a tool panel, each tool gets its own screen that then shrinks into a corner, a grid sums them up, and the video ends on the laptop with your brand above it. Captions are one light pill under the screen. The project has a `cues.json` file that lists the shots and the timing of each beat. See [the launch theme guide](skills/scene-flow/references/themes/launch.md).
-
-The chatflow theme is a bright film about an AI assistant. Cards on a white background wire up to each other, a chat app types a question and streams the answer, check cards and a checklist tick through the work, a dashboard sums it up, and a short line in big words appears on a dark panel. The video ends on a dark card with your brand in a pill whose edge lights up. Captions are one line in a band above the picture; spoken words turn black. The project has a `cues.json` file that lists the shots and the timing of each beat. See [the chatflow theme guide](skills/scene-flow/references/themes/chatflow.md).
+There is no default template. Choose `everyday-science/how-things-work` for 3D science
+explainers or `ai-workflow-explainers/tool-workflows` for AI tool walkthroughs. Choose 9:16
+for shorts or 16:9 for YouTube. The `style-sampling` skill follows its `references/remix.md`
+workflow and creates the project with `scripts/new-episode.py --template <slug>/<series>`.
 
 If you have not recorded audio yet, omit the audio file path. Claude offers the voice options above. To synthesize voice via Colab, state: `Dùng giọng AI từ Colab`.
 
@@ -175,7 +158,7 @@ If HyperFrames Studio reports "the preview did not reload" or continues displayi
 
 ### 3D characters and objects
 
-A 3D look such as `neon3d` sets color, light, camera, and motion. It has no built-in characters or objects. When your script needs one, Claude builds an original model in that look and keeps it in the project's `vignettes/<name>/` folder. In a channel folder, Claude first looks in the channel's `library/<look>/` and reuses a saved model. After the video passes its checks, Claude asks whether to save each new model to the library. Nothing is saved without your answer. Each video keeps its own copy, so changing a library model later does not change videos you already made.
+A 3D series sets color, light, camera, and motion. It has no built-in characters or objects. When your script needs one, Claude builds an original model in that look and keeps it in the project's `vignettes/<name>/` folder. In a channel folder, Claude first looks in the channel's `library/toon3d/` and reuses a saved model. After the video passes its checks, Claude asks whether to save each new model to the library. Nothing is saved without your answer. Each video keeps its own copy, so changing a library model later does not change videos you already made.
 
 ## 5. Exporting Video
 
@@ -242,3 +225,22 @@ Projects created before this feature do not have the publisher. Copy `scripts/po
 | `motion-doctrine not found` | The plugin is incomplete. Run the [updater](README.EN.md#update), or run `claude plugin update scene-flow@scene-flow`, then restart Claude Code. |
 | `ffmpeg` / `node` / `python` not found | Run the [installer](README.EN.md#install) again, then open a new terminal. |
 | ASR alignment match rate low (< 90%) | Ask Claude to run alignment using a larger Whisper model (`medium` or `large-v3`). |
+
+## Migration and replacement references
+
+Old projects need the previous release; there is no automatic migration. Existing channel folders
+need new copies of `new-video.sh` and `new-video.ps1` from
+`skills/scene-flow-channel/templates/`. Replace the setup placeholder with the absolute path of
+the installed `skills/scene-flow` folder. Keep your channel branding and video folders.
+
+| Former command or sub-agent | Replacement reference |
+|---|---|
+| topic, topic-scout | `skills/style-sampling/references/topics.md` |
+| script, script-writer | `skills/style-sampling/references/script.md` |
+| review, fact-checker | `skills/style-sampling/references/facts.md` |
+| caption, caption-writer | `skills/style-sampling/references/post-captions.md` |
+| theme, theme-designer | `skills/style-sampling/references/new-template.md`, `rea-video`, `skills/hyperframes/references/look.md` |
+| storyboard | `skills/hyperframes/references/storyboard.md`, `storyboard-format.md`, `spec.md` |
+| review-video, video-reviewer | `skills/hyperframes/references/review.md`, `skills/scene-flow/references/verification.md` |
+| scene-composer | `skills/hyperframes/references/types/3d.md`, `runtimes.md`, selected series guides |
+| model-builder | `skills/hyperframes/references/types/3d.md`, `types/character.md`, `3dviz-pro-max`, selected series guides |

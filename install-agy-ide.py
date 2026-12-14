@@ -13,7 +13,6 @@ import json
 import os
 import shutil
 import stat
-import subprocess
 import sys
 from pathlib import Path
 
@@ -23,7 +22,7 @@ OWNER = "scene-flow"
 # plugin.json is copied separately, last, so a crashed staging folder never looks like a plugin.
 ALLOWLIST = ["skills", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "README.md"]
 IGNORE_NAMES = {"__pycache__", ".DS_Store", "Thumbs.db"}
-IGNORE_DIRS = {SRC / "skills" / "scene-flow" / "references" / "videos", SRC / "skills" / "real-sfx", SRC / "skills" / "papercraft"}
+IGNORE_DIRS = {SRC / "skills" / "scene-flow" / "references" / "videos", SRC / "skills" / "real-sfx"}
 
 
 class Refused(Exception):
@@ -85,14 +84,13 @@ def check_destination(dst):
 
 
 def stage(folder):
-    """Copy the plugin into folder, with agents/ converted for agy. agents/*.md itself is Claude format."""
+    """Copy the plugin into folder for agy."""
     folder.mkdir(parents=True, exist_ok=True)
     for name in ALLOWLIST:
         if (SRC / name).is_dir():
             shutil.copytree(SRC / name, folder / name, ignore=ignore)
         else:
             shutil.copy2(SRC / name, folder / name)
-    subprocess.run([sys.executable, str(SRC / "convert-agents.py"), "agy", str(folder / "agents")], check=True)
     shutil.copy2(SRC / "plugin.json", folder / "plugin.json")
 
 
@@ -138,7 +136,7 @@ def main():
     parser = argparse.ArgumentParser(description="Install scene-flow for the Antigravity IDE.")
     parser.add_argument("--project", metavar="DIR", help="install into DIR/.agents/plugins instead of the user folder")
     parser.add_argument("--uninstall", action="store_true", help="remove an install made by this script")
-    parser.add_argument("--stage", metavar="DIR", help="copy the plugin with converted agents into DIR, for agy plugin install")
+    parser.add_argument("--stage", metavar="DIR", help="copy the plugin into DIR, for agy plugin install")
     args = parser.parse_args()
 
     if args.project is not None:
@@ -155,8 +153,6 @@ def main():
     except Refused as e:
         print(f"refused: {e}", file=sys.stderr)
         return 1
-    except subprocess.CalledProcessError:
-        return 1  # convert-agents.py has already printed the reason
     except OSError as e:
         print(f"error: {e}; close Antigravity and rerun if it is open", file=sys.stderr)
         return 1

@@ -28,43 +28,32 @@ Chọn một giọng và giữ cố định cho mọi video của kênh. scene-f
 | ElevenLabs API | Dòng `ELEVENLABS_API_KEY` trong `~/.config/scene-flow/.env`. ElevenLabs tính credit theo số ký tự của kịch bản. | Quang Toan |
 | VieNeu-TTS trên Google Colab | Lệnh `colab` đã đăng nhập tài khoản Google. Không tính phí theo ký tự, nhưng tốn compute unit của Colab. | Hải Đăng |
 
-Chưa biết chọn giọng nào thì chỉ cần chọn nguồn giọng, scene-flow dùng giọng mặc định của nguồn đó. Muốn giọng AI giống giọng thật của bạn thì nhờ Claude nhái giọng từ một đoạn thu mẫu. Chỉ nhái giọng của chính bạn hoặc của người đã đồng ý. Cách chọn giọng chi tiết ở [Chọn giọng đọc](#3-chọn-giọng-đọc).
+Chưa biết chọn giọng nào thì chỉ cần chọn nguồn giọng, scene-flow dùng giọng mặc định của nguồn đó. Muốn giọng AI giống giọng thật của bạn thì nhờ Claude nhái giọng từ một đoạn thu mẫu. Chỉ nhái giọng của chính bạn hoặc của người đã đồng ý. Cách chọn giọng chi tiết ở [Chọn giọng đọc](#2-giọng-đọc).
 
 ### 3. Âm thanh
 
 Chọn một bài nhạc nền và mức hiệu ứng âm thanh riêng cho kênh. Nhạc nền đổi được sang bất kỳ bài nào, Claude tự đo và cân âm lượng dưới giọng đọc. Chỉ dùng nhạc bạn có quyền sử dụng. Nói rõ bạn muốn nhiều hay ít hiệu ứng.
 
-scene-flow không kèm sẵn file âm thanh nào, trừ nhạc nền và tiếng boom của `macro3d`, và tiếng giấy của `papercraft`. Ở bước storyboard, Claude chọn nhạc nền và từng hiệu ứng qua `media-use` với Openverse hoặc qua `real-sfx`, lưu vào thư mục `assets/audio/` của dự án và ghi lại giấy phép. Mỗi âm thanh CC BY được agent `caption-writer` ghi nguồn trong mô tả bài đăng.
-
-Cách đặt hiệu ứng mặc định:
-
-- **Hiệu ứng:** tiếng "whoosh" ở mỗi lần chuyển cảnh, một tiếng "thud" mở đầu video, tiếng "pop" khi biểu tượng quan trọng hiện ra, tiếng click cho con số quan trọng. `cleanui` và `stickman` chỉ có "whoosh" ở cắt cảnh dứt khoát và ở đầu mỗi chương. `promptcanvas` chỉ có "whoosh" ở cú lia nhanh và cú zoom xuyên. `launch` chỉ có "whoosh" ở các cú chuyển máy quay nhanh và cú lùi máy cuối video. `chatflow` chỉ có "whoosh" ở các cú chuyển cảnh nhanh: trượt, nâng, biến hình, đẩy, lia và màn tối quét vào. `macro3d` không có "whoosh", chỉ có tiếng boom trầm ngay trước các cú chuyển lớn. `papercraft` không có "whoosh", chỉ có tiếng giấy lật khi mảnh giấy dựng lên và tiếng giấy đập khi gập cảnh.
+Chọn hiệu ứng âm thanh và nhạc có giấy phép qua `media-use` hoặc `real-sfx`. Làm theo hướng dẫn âm thanh của series đã chọn và ghi nguồn âm thanh có giấy phép trong mô tả bài đăng.
 
 ### 4. Phong cách hình ảnh
 
-Claude hỏi bạn chọn phong cách cho mỗi video. Một kênh nên giữ một hoặc hai phong cách để người xem nhận ra kênh ngay từ khung hình đầu. Chọn theo chủ đề:
+Chọn template phong cách và series có sẵn cho mỗi video. Không có lựa chọn mặc định:
 
-| Phong cách | Trông như thế nào | Hợp với chủ đề |
-|---|---|---|
-| `neon3d` | Các cảnh 3D ngắn trên sân khấu neon tối, ánh sáng phát quang | Công nghệ, công cụ AI, phần mềm, sản phẩm số |
-| `toon3d` | Một thế giới 3D hoạt hình viền mực, máy quay bay liền mạch giữa các góc, nhãn chú thích có đường dẫn | Giải thích khoa học, cách mọi thứ vận hành |
-| `macro3d` | Phim 3D phong cách studio: kim loại bóng, kính và ánh sáng hắt, máy quay đẩy sát vào bề mặt rồi lùi ra, thẻ tiêu đề, kính lúp hiện con số nhỏ, phụ đề chữ trắng trên hộp tối. Có sẵn nhạc nền và tiếng boom | Phần cứng, linh kiện, cách máy móc vận hành |
-| `papercraft` | Diorama giấy thủ công 3D: thung lũng in trên giấy, cây, núi và mây cắt giấy dựng đứng lên rồi gập xuống theo bản lề, ống kính tilt-shift như mô hình thu nhỏ, phụ đề trên dải giấy kem. Có sẵn tiếng giấy lật, đập và sột soạt | Giải thích khoa học, thiên nhiên, quy trình đơn giản cho mọi lứa tuổi |
-| `cleanui` | Nền sáng 2D, thẻ và ô biểu tượng bo góc, chữ phụ đề tô sáng từng từ, nhân vật mascot gốc. Hiển thị các bước dùng công cụ AI và phần mềm | Công cụ AI, ứng dụng, phần mềm, hướng dẫn từng bước |
-| `stickman` | Người que, chú chó và đồ vật quen thuộc vẽ tay trên nền giấy trơn, tất cả vẽ bằng code | Câu chuyện, bài học cuộc sống, giải thích nhẹ nhàng |
-| `promptcanvas` | Một mặt phẳng trắng, máy quay ảo bay giữa các khung gõ yêu cầu và thẻ kết quả nối bằng đường xanh ngọc, kết bằng toàn cảnh và dấu thương hiệu | Giới thiệu trợ lý AI, quy trình làm việc từ yêu cầu đến kết quả |
-| `launch` | Video ra mắt sản phẩm quanh một màn hình laptop sáng: viên đảo đen mở ra bảng công cụ, mỗi công cụ một màn hình rồi thu vào góc, tổng kết dạng lưới, kết bằng laptop và thương hiệu | Giới thiệu ứng dụng, ra mắt tính năng |
-| `chatflow` | Video giới thiệu trợ lý AI trên nền trắng: thẻ sơ đồ nối dây, ứng dụng chat gõ chữ và trả lời, thẻ kiểm tra, bảng tổng hợp, câu chữ động trên nền tối và thẻ kết thúc tối với viên thương hiệu viền sáng | Giới thiệu trợ lý AI, ứng dụng SaaS, quy trình tự động |
+| Template và series | Phù hợp với |
+|---|---|
+| `everyday-science/how-things-work` | Video giải thích khoa học 3D |
+| `ai-workflow-explainers/tool-workflows` | Hướng dẫn công cụ AI và phần mềm |
 
 ### 5. Hình ảnh và video thật
 
-Dùng hình và video thật thay cho chữ. Tự quay màn hình khi thao tác công cụ. Claude cắt đoạn, chỉnh tốc độ và làm mờ dữ liệu riêng tư trong clip. Gửi link trang web để Claude chụp ảnh trang. Logo sản phẩm luôn lấy từ file chính thức. Với hình minh họa ý tưởng, Claude ưu tiên ảnh stock miễn phí từ Pexels và Pixabay, thêm Unsplash khi cần, với khóa API miễn phí trong `~/.config/scene-flow/.env`. Sau đó Claude tìm trong kho ảnh HeyGen, và chỉ tạo ảnh bằng AI khi không có ảnh stock phù hợp, qua server Colab hoặc công cụ tạo ảnh có sẵn trong phiên agent.
+Dùng hình và video thật thay cho chữ. Tự quay màn hình khi thao tác công cụ. Claude cắt đoạn, chỉnh tốc độ và làm mờ dữ liệu riêng tư trong clip. Gửi link trang web để Claude chụp ảnh trang. Logo sản phẩm luôn lấy từ file chính thức. Với hình minh họa ý tưởng, Claude ưu tiên ảnh stock có giấy phép và chỉ tạo ảnh bằng AI khi không có ảnh stock phù hợp, qua server Colab hoặc công cụ tạo ảnh có sẵn trong phiên agent.
 
 ### 6. Thương hiệu và cách nói
 
 Chọn tên kênh, câu slogan ở màn hình cuối, cách xưng hô với người xem, câu mở đầu hoặc câu kết cố định, và bộ hashtag cố định.
 
-Lệnh `/scene-flow:channel` hỏi bạn các lựa chọn trên rồi ghi vào `AGENTS.md` của kênh, để Claude áp dụng cho mọi video sau. Xem [Dựng kênh TikTok nhiều video](#dựng-kênh-tiktok-nhiều-video) và [Phong cách của bạn](#phong-cách-của-bạn).
+Lệnh `/scene-flow:channel` hỏi bạn các lựa chọn trên rồi ghi vào `AGENTS.md` của kênh, để Claude áp dụng cho mọi video sau. Xem [Làm video](#làm-video) và [Phong cách của bạn](#phong-cách-của-bạn).
 
 ## Cài đặt
 
@@ -125,195 +114,66 @@ Trình cài đặt tự thêm plugin cho các agent nó tìm thấy. Muốn tự
 | Codex | `codex plugin marketplace add sitien173/scene-flow` rồi `codex plugin add scene-flow@scene-flow` |
 | Pi | `pi install https://github.com/sitien173/scene-flow` |
 | agy | `git clone https://github.com/sitien173/scene-flow` rồi `agy plugin install scene-flow` |
-| Antigravity IDE | `git clone https://github.com/sitien173/scene-flow` rồi chạy `python install-agy-ide.py` trong thư mục vừa tải. Xem [README.EN.md](README.EN.md#antigravity-ide) |
+| Antigravity IDE | `git clone https://github.com/sitien173/scene-flow` rồi chạy `python install-agy-ide.py` trong thư mục vừa tải. Xem [Antigravity IDE](#antigravity-ide) |
 
-Các lệnh ở phần dưới chỉ chạy trong Claude Code. Các agent hỗ trợ cũng chạy trong agy, Antigravity IDE và Codex.
+Các lệnh ở phần dưới chỉ chạy trong Claude Code. Các skill tương ứng cũng chạy trong agy, Antigravity IDE và Codex.
 
-## Dựng kênh TikTok nhiều video
+#### Antigravity IDE
 
-Khi làm đều đặn cho một kênh, gom mọi video vào một thư mục kênh để Claude nhớ thương hiệu và phong cách giữa các video. Gõ `/scene-flow:channel`, hoặc nói:
+Nếu đã cài scene-flow bằng `agy plugin install`, Antigravity IDE đã tải plugin. Bỏ qua phần này. Script từ chối thư mục đó.
 
-```text
-Tạo kênh TikTok mới cho tôi.
-```
-
-Nếu bạn chưa có ý tưởng, Claude hỏi bạn thích chủ đề gì, muốn nói với ai, dùng giọng nào, rồi gợi ý ba hướng kênh. Mỗi hướng gồm lĩnh vực, người xem, phong cách hợp, gợi ý tên và ba chủ đề cho video đầu. Sau đó Claude hỏi tên kênh, slogan, logo và thư mục muốn tạo kênh, cho bạn xem đường dẫn đầy đủ, và chỉ tạo khi bạn đồng ý:
-
-```text
-<tên-kênh>/
-├── AGENTS.md              # quy tắc chung của kênh: giọng văn, thương hiệu, hashtag
-├── CLAUDE.md              # chỉ một dòng: @AGENTS.md
-├── brand/
-│   ├── brand.json         # tên kênh, file logo, slogan
-│   └── logos/             # logo chính thức của kênh
-├── new-video.sh           # tạo một video mới và gắn thương hiệu; trên Windows là new-video.ps1
-├── videos/
-│   └── <yyyy-mm>-<slug>/  # mỗi video là một project scene-flow riêng
-└── publish/
-    └── <yyyy-mm>-<slug>.mp4
-```
-
-Tạo video mới cho kênh:
+Nếu không, clone repository và chạy script cài đặt trong thư mục vừa tải. Cần Python 3.10 trở lên:
 
 ```bash
-./new-video.sh <slug> "Tên video" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [file giọng đọc]
+git clone https://github.com/sitien173/scene-flow
+cd scene-flow
+python install-agy-ide.py
 ```
 
-Trên Windows:
+Script sao chép plugin vào `~/.gemini/config/plugins/scene-flow` cho mọi workspace. Để chỉ cài cho một dự án, truyền thư mục dự án. Plugin sẽ nằm ở `<project>/.agents/plugins/scene-flow`:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [file giọng đọc]
+```bash
+python install-agy-ide.py --project <project>
 ```
 
-Ghi vào `AGENTS.md` những điều áp dụng cho mọi video của kênh, ví dụ màu thương hiệu, cách xưng hô, câu kết cố định, hoặc "tối đa 5 hashtag, luôn có #xuhuong". Mỗi lần làm video, mở Claude Code trong thư mục của video đó, không mở ở thư mục kênh. Nếu dùng Git, bỏ qua `publish/` và các thư mục `renders/`, `snapshots/`, `assets/audio/src/` của từng video vì chúng nặng.
+Khởi động lại Antigravity IDE sau khi cài, cập nhật hoặc gỡ. Để cập nhật, pull bản clone và chạy lại lệnh:
 
-## Làm video bằng prompt
-
-Bạn không cần nhớ lệnh. Mỗi bước dưới đây có một prompt mẫu để gõ vào Claude Code, và một lệnh tắt nếu bạn muốn gọi thẳng. Claude chỉ làm một bước mỗi lần rồi chờ bạn duyệt.
-
-### 1. Tìm chủ đề
-
-Nói rõ lĩnh vực và người xem. Càng cụ thể, chủ đề càng sát.
-
-```text
-Tìm 5 chủ đề đang nổi về công cụ AI cho dân văn phòng, người xem 22 đến 35 tuổi.
+```bash
+git pull
+python install-agy-ide.py
 ```
 
-Lệnh tắt: `/scene-flow:topic <lĩnh vực và người xem>`. Claude trả về danh sách chủ đề có xếp hạng và hỏi bạn chọn một.
+Để gỡ, thêm `--uninstall`. Với bản cài cho dự án, thêm `--project <project>`:
 
-### 2. Viết và kiểm chứng kịch bản
-
-Đưa Claude chủ đề, link nguồn hoặc ghi chú của bạn. Kịch bản nằm trong `SCRIPT.md`, mỗi câu một dòng.
-
-```text
-Viết kịch bản khoảng 60 giây về chủ đề số 2. Nguồn: <link>.
-Mở đầu bằng một câu hỏi, giọng nói chuyện, kết bằng một câu trả lời cho câu hỏi đó.
+```bash
+python install-agy-ide.py --uninstall
 ```
 
-Nếu đã có kịch bản, dán thẳng vào tin nhắn. Sau đó nhờ Claude kiểm tra:
+Script chỉ thay thế hoặc xóa thư mục do chính nó tạo. Kết quả là một dòng: `installed`, `updated`, `removed`, `not installed` hoặc `refused:` kèm lý do.
 
-```text
-Kiểm chứng thông tin trong kịch bản và chỉ ra câu nào khó đọc thành tiếng.
+## Làm video
+
+Yêu cầu coding agent tạo video có lời đọc và chọn template cùng series. Skill `style-sampling` dùng quy trình remix, hỏi định dạng và giọng đọc, rồi hướng dẫn viết kịch bản, lập storyboard, xem duyệt và render. Dùng `/scene-flow:new` trong Claude Code.
+
+Với kênh, dùng `/scene-flow:channel` hoặc skill `scene-flow-channel`. Script của kênh nhận template và series, ví dụ:
+
+```bash
+./new-video.sh my-video "My video" everyday-science/how-things-work
 ```
 
-Lệnh tắt: `/scene-flow:script` để viết hoặc sửa, `/scene-flow:review` để kiểm chứng.
+Dự án cũ cần phiên bản trước. Thư mục kênh đã có cần bản mới của `new-video.sh` và `new-video.ps1` từ `skills/scene-flow-channel/templates/`. Thay placeholder thiết lập bằng đường dẫn tuyệt đối đến `skills/scene-flow` đã cài. Xem [bảng chuyển đổi trong hướng dẫn sử dụng](USER-GUIDE.md#migration-and-replacement-references) để biết tài liệu thay thế các lệnh và sub-agent đã xóa.
 
-### 3. Chọn giọng đọc
+## Các lệnh
 
-Nếu bạn chưa có file giọng, Claude đưa ra bốn lựa chọn theo thứ tự sau:
-
-| Lựa chọn | Cách nói với Claude | Cần chuẩn bị |
-|---|---|---|
-| Tự thu giọng | `File giọng đọc: recordings/voice.wav` | Thu theo đúng `SCRIPT.md`. Claude có thể đưa từng câu để bạn đọc. |
-| Vibi, giọng ElevenLabs | `Dùng giọng Vibi` | Dòng `VIBI_API_KEY` trong `~/.config/scene-flow/.env`. Vibi tính credit theo số ký tự của kịch bản. |
-| ElevenLabs API | `Dùng giọng ElevenLabs` | Dòng `ELEVENLABS_API_KEY` trong `~/.config/scene-flow/.env`. ElevenLabs tính credit theo số ký tự của kịch bản. Giọng lấy từ Voice Library phải được thêm vào tài khoản trước. |
-| VieNeu-TTS trên Google Colab | `Dùng giọng AI miễn phí` | Lệnh `colab` đã đăng nhập tài khoản Google của bạn. Không tính phí theo ký tự, nhưng tốn compute unit của Colab. |
-
-Muốn để mặc định thì không cần nêu tên giọng. Giọng mặc định của VieNeu-TTS là Hải Đăng, của Vibi và ElevenLabs là Quang Toan. Muốn chọn giọng khác:
-
-```text
-Liệt kê các giọng VieNeu có sẵn.
-Dùng giọng "<tên giọng>".
-Nhái giọng theo file mau-giong.wav.
-Dùng Vibi với voice id <id ElevenLabs>.
-Liệt kê các giọng trong tài khoản ElevenLabs.
-Dùng ElevenLabs với voice id <id ElevenLabs>.
-```
-
-Tự thêm `VIBI_API_KEY=<key>` hoặc `ELEVENLABS_API_KEY=<key>` vào `~/.config/scene-flow/.env` rồi chạy `chmod 600 ~/.config/scene-flow/.env`. scene-flow chỉ đọc key và cấu hình từ file này, không đọc biến môi trường. Đừng dán key vào khung chat. Lệnh tắt cho VieNeu-TTS: `/scene-flow:voice`.
-
-### 4. Chọn phong cách và dựng video
-
-```text
-Tạo video từ kịch bản này. Phải có logo của các công cụ được nhắc tới. Hạn chế chữ trên hình.
-```
-
-Claude hỏi bạn chọn `neon3d`, `toon3d`, `cleanui` hay `stickman`, căn hình theo giọng đọc, rồi gửi link xem thử. Nhắc tên phong cách ngay trong prompt nếu bạn đã biết mình muốn gì.
-
-Phong cách chỉ quyết định màu, ánh sáng, góc máy và chuyển động. Nhân vật và vật thể 3D đến từ kịch bản: Claude dựng mới theo đúng phong cách, rồi hỏi "Lưu vào thư viện kênh?". Nếu bạn đồng ý, model được lưu vào `library/<phong cách>/` của kênh, và các video sau của kênh dùng lại thay vì dựng lại.
-
-### 5. Góp ý, xuất file và đăng
-
-- Mở link xem thử và bấm phát. Góp ý bằng lời thường, ví dụ "chữ nhỏ quá" hoặc "cảnh 3 đổi sang logo GitHub".
-- Nói **"render video"** để nhận file MP4.
-- Nói "viết caption và hashtag" để có tiêu đề, mô tả và hashtag.
-- Nói "gửi lên Postiz" để tạo bản nháp. Claude chỉ đăng ngay hoặc hẹn giờ khi bạn yêu cầu rõ.
-
-[Hướng dẫn sử dụng](USER-GUIDE.md) giải thích chi tiết từng bước: các cách có giọng đọc, góp ý, đăng bài và xử lý sự cố. Hướng dẫn hiện chỉ có bản tiếng Anh.
-
-### Prompt mẫu trọn gói
-
-Muốn Claude làm cả quy trình trong một lần thì ghi đủ yêu cầu ngay từ đầu. Claude vẫn dừng ở từng bước để bạn duyệt, và hỏi lại những gì prompt còn thiếu, ví dụ phong cách hoặc giọng đọc.
-
-**Video TikTok từ kịch bản có sẵn, khung 9:16**
-
-```text
-Tạo video tiktok dựa theo kịch bản sau:
-<dán kịch bản ở bất kỳ dạng nào: transcript, mỗi câu một dòng, hoặc một đoạn liền>
-Yêu cầu:
-1. Phải có logo của các công cụ xuất hiện trong video nếu có.
-2. Sử dụng hình ảnh thực tế tham khảo trên internet. Dùng công cụ tạo hình ảnh hoặc video nếu cần thiết.
-3. Hạn chế chữ, dùng video và hình ảnh để giải thích.
-4. Định dạng video 9:16.
-```
-
-Khi dùng hình ảnh lấy từ internet, ghi credit tác giả ngay trên hình, hoặc đưa ảnh vào dưới dạng snapshot của trang nguồn để người xem thấy nguồn. Ưu tiên ảnh có giấy phép cho phép dùng lại, vì ghi credit không thay cho quyền sử dụng.
-
-**Video YouTube dài, khung 16:9**
-
-```text
-Làm video YouTube khoảng 10 phút về <chủ đề>, định dạng 16:9, phong cách cleanui.
-Chia kịch bản thành 4 đến 5 chương, mỗi chương mở bằng một tiêu đề.
-Nguồn: <link>. Dùng giọng AI miễn phí.
-```
-
-**Video với giọng tự thu**
-
-```text
-Tạo video stickman 9:16 từ kịch bản sau:
-<dán kịch bản>
-File giọng đọc: recordings/voice.wav
-Giữ hình đơn giản, mỗi câu một hành động của nhân vật.
-```
-
-**Bắt đầu từ một ý tưởng**
-
-```text
-Tôi muốn làm video 60 giây về <ý tưởng>, người xem là <đối tượng>.
-Tìm góc kể hay nhất, viết kịch bản, kiểm chứng thông tin, rồi dựng video neon3d 9:16 với giọng Vibi.
-```
-
-## Lệnh
-
-Trong Claude Code, gõ các lệnh sau để chạy từng bước:
-
-| Lệnh | Việc làm |
-|---|---|
-| `/scene-flow:channel` | Dựng thư mục kênh hoặc gợi ý ý tưởng kênh |
-| `/scene-flow:topic` | Tìm chủ đề đang nổi trong lĩnh vực của bạn |
-| `/scene-flow:script` | Viết hoặc sửa kịch bản |
-| `/scene-flow:review` | Kiểm chứng thông tin trong kịch bản |
-| `/scene-flow:new` | Tạo project video |
-| `/scene-flow:voice` | Tạo giọng AI trên Colab |
-| `/scene-flow:align` | Căn kịch bản khớp với giọng đọc |
-| `/scene-flow:storyboard` | Chia cảnh và chọn hình cho từng câu |
-| `/scene-flow:build` | Dựng video và mở bản xem thử |
-| `/scene-flow:review-video` | Soát chuyển động, tính nhất quán và độ khớp hình với lời trong video đã dựng |
-| `/scene-flow:render` | Xuất file MP4 |
-| `/scene-flow:caption` | Viết tiêu đề, mô tả và hashtag |
-| `/scene-flow:publish` | Gửi video lên Postiz dưới dạng bản nháp |
-| `/scene-flow:share` | Chia sẻ dự án đã render lên trang showcase cộng đồng qua pull request |
-| `/scene-flow:theme` | Clone một video mẫu thành theme mới |
-
-Bạn cũng có thể chỉ cần mô tả điều mình muốn. Claude tự chọn bước phù hợp.
+Claude Code cung cấp `new`, `channel`, `voice`, `align`, `build`, `render`, `publish` và `share` trong namespace `scene-flow`. Các host khác gọi skill tương ứng.
 
 ## Phong cách của bạn
 
-Claude lưu lại góp ý của bạn để không lặp lại lỗi cũ. Sở thích chung cho mọi video nằm trong `AGENTS.md` ở thư mục chứa các video. Góp ý chỉ cho một video nằm trong `CLAUDE.md` của video đó. Xem [Keeping feedback for later videos](USER-GUIDE.md#keeping-feedback-for-later-videos).
+Claude lưu phản hồi để không lặp lại lỗi. Sở thích áp dụng cho mọi video nằm trong `AGENTS.md` ở thư mục chứa các video; phản hồi cho một video nằm trong `CLAUDE.md` của video đó. Xem [Lưu phản hồi cho các video sau](USER-GUIDE.md#keeping-feedback-for-later-videos).
 
 ## Giấy phép
 
-Mã nguồn và tài liệu dùng giấy phép [Apache-2.0](LICENSE), xem thêm [NOTICE](NOTICE). Font dùng SIL Open Font License, icon lấy từ [Lucide](https://lucide.dev), logo thuộc về chủ sở hữu. Kiểm tra giấy phép của âm thanh và video nền trong [SOURCES.md](skills/scene-flow/assets/SOURCES.md) trước khi dùng cho mục đích thương mại. Âm thanh tải từ Openverse là CC0 hoặc CC BY; với CC BY, hãy ghi nguồn trong bài đăng.
+Mã nguồn và tài liệu dùng giấy phép [Apache-2.0](LICENSE); xem [NOTICE](NOTICE). Font dùng SIL Open Font License, biểu tượng từ [Lucide](https://lucide.dev), và logo thuộc về chủ sở hữu. Kiểm tra giấy phép âm thanh và hình nền trong [SOURCES.md](skills/scene-flow/assets/SOURCES.md) trước khi dùng thương mại. Âm thanh tải từ Openverse là CC0 hoặc CC BY; ghi nguồn âm thanh CC BY trong bài đăng.
 
 ## Đóng góp
 

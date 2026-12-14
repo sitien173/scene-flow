@@ -27,20 +27,10 @@ Do one step at a time and wait for the author's answer.
    - a voice option: the author's own recording, Vibi, or VieNeu-TTS on Colab;
    - two or three name ideas;
    - three first-video topics.
-   Prefer niches where the author can show real footage or real expertise. In Claude Code you may
-   check that the topics are current with the `scene-flow:topic-scout` sub-agent.
-
-   | Look | Fits |
-   |---|---|
-   | `neon3d` | technology, AI tools, software, digital products |
-   | `toon3d` | science explainers and how things work, in one cartoon 3D world |
-   | `macro3d` | hardware and how machines work, in clean studio 3D with chrome, glass, macro close-ups, and a magnifier callout |
-   | `papercraft` | science, nature, and simple processes, in a 3D paper-craft diorama where cut-paper pieces stand up and fold down on hinges |
-   | `cleanui` | AI tools, apps, and software explained step by step on a light 2D UI |
-   | `stickman` | everyday habits, life lessons, and simple explainers acted out by a stick figure on a plain page |
-   | `promptcanvas` | AI assistants and workflows shown as typed requests and result cards on one canvas the camera flies across |
-   | `launch` | app and feature launches shown around one laptop screen, with an island tool panel and a grid recap |
-   | `chatflow` | AI assistant and SaaS films on white: wired diagram cards, a chat app, check cards, a dashboard, and kinetic lines on a dark panel |
+   Prefer niches where the author can show real footage or real expertise. Follow
+   `style-sampling/references/topics.md` to check current topics. Offer the bundled
+   `everyday-science/how-things-work` and `ai-workflow-explainers/tool-workflows` templates
+   when they fit the channel.
 
 2. **Collect the channel values.** Ask for any that are missing:
    - channel name and folder name: suggest a lowercase ASCII slug, such as `tiktok-goc-nhin-mo`;
@@ -64,9 +54,9 @@ Do one step at a time and wait for the author's answer.
      usage line, or the parse error.
 
 6. **Hand over.** Tell the author how to make the first video and offer to run it now:
-   - macOS or Linux: `./new-video.sh [--format 16x9] <slug> "Tên video" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice file]`
-   - Windows: `powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice file] [-Format 16x9]`
-   Then open the agent in `videos/<yyyy-mm>-<slug>/` and continue with the `scene-flow` skill,
+   - macOS or Linux: `./new-video.sh [--format 16x9] <slug> "Tên video" <template-slug/series> [voice file]`
+   - Windows: `powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Tên video" <template-slug/series> [voice file] [-Format 16x9]`
+   Then open the agent in `videos/<yyyy-mm>-<slug>/` and continue with the `style-sampling` skill,
    starting from a topic or a script.
 
 ## Layout
@@ -79,7 +69,7 @@ Do one step at a time and wait for the author's answer.
 │   ├── brand.json         # channel name, logo file name, slogan
 │   └── logos/             # the channel's official logo files
 ├── library/               # created on the first saved model
-│   └── <theme>/<model>/   # 3D characters and objects reused across videos
+│   └── toon3d/<model>/   # 3D characters and objects reused across videos
 ├── new-video.sh           # macOS and Linux; new-video.ps1 on Windows
 ├── videos/
 │   └── <yyyy-mm>-<slug>/  # one scene-flow project per video
@@ -122,6 +112,6 @@ if the author asks.
   following the scene-flow skill's "Recording feedback" section.
 - Final renders go to `publish/<yyyy-mm>-<slug>.mp4` when the author asks to publish or archive
   them.
-- `library/<theme>/<model>/` holds the 3D characters and objects of this channel, in the folder
-  shape from the scene-flow theme guides' "Models" section. A model is saved there only after the
+- `library/toon3d/<model>/` holds the 3D characters and objects of this channel, in the folder
+  shape from the selected series guides. A model is saved there only after the
   author agrees, and each video copies the models it uses into its own `vignettes/`.

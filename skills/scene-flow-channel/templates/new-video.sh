@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Create videos/<yyyy-mm>-<slug>/ with scene-flow, then apply the branding from brand/brand.json.
-# usage: ./new-video.sh [--format 9x16|16x9] <slug> "Video name" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice-recording]
+# usage: ./new-video.sh [--format 9x16|16x9] <slug> "Video name" <template-slug/series> [voice-recording]
 set -euo pipefail
 cd "$(dirname "$0")"
 
 FORMAT=9x16
 if [[ "${1:-}" == --format ]]; then FORMAT="${2:-}"; shift 2 || shift $#; fi
-[ $# -ge 3 ] || { echo "usage: $0 [--format 9x16|16x9] <slug> \"Video name\" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice-recording]" >&2; exit 1; }
-SLUG="$1" NAME="$2" THEME="$3" VOICE="${4:-}"
+[ $# -ge 3 ] || { echo "usage: $0 [--format 9x16|16x9] <slug> \"Video name\" <template-slug/series> [voice-recording]" >&2; exit 1; }
+SLUG="$1" NAME="$2" TEMPLATE="$3" VOICE="${4:-}"
 [[ "$SLUG" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "slug must be lowercase ASCII words joined by hyphens" >&2; exit 1; }
 DEST="videos/$(date +%Y-%m)-$SLUG"
 [ -e "$DEST" ] && { echo "$DEST already exists" >&2; exit 1; }
@@ -18,9 +18,10 @@ SKILL="$( { sed -n 's/^[[:space:]]*\(export[[:space:]]*\)\{0,1\}SCENE_FLOW_SKILL
   | tail -1 | tr -d "\"'\r" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
 SKILL="${SKILL:-$( { ls -d "$HOME"/.claude/plugins/cache/scene-flow/scene-flow/*/skills/scene-flow 2>/dev/null || true; } | sort -V | tail -1)}"
 SKILL="${SKILL:-__SCENE_FLOW_SKILL__}"
-[ -f "$SKILL/scripts/new-project.py" ] || { echo "scene-flow skill not found; set SCENE_FLOW_SKILL in ~/.config/scene-flow/.env" >&2; exit 1; }
+SAMPLING="$(dirname "$SKILL")/style-sampling"
+[ -f "$SAMPLING/scripts/new-episode.py" ] || { echo "scene-flow skill not found; set SCENE_FLOW_SKILL in ~/.config/scene-flow/.env" >&2; exit 1; }
 
-python3 "$SKILL/scripts/new-project.py" "$DEST" --name "$NAME" --theme "$THEME" --format "$FORMAT" ${VOICE:+--voice "$VOICE"}
+python3 "$SAMPLING/scripts/new-episode.py" "$DEST" --name "$NAME" --template "$TEMPLATE" --format "$FORMAT" ${VOICE:+--voice "$VOICE"}
 cp -R brand/logos/. "$DEST/assets/logos/"
 python3 - "$DEST/scripts/build.py" <<'PY'
 import json, re, sys

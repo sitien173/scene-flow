@@ -2,7 +2,7 @@
 
 Read from [SKILL.md](../SKILL.md#voice-sources) when a script arrives without audio.
 
-**Provider copy.** `SCRIPT.md` knows no TTS provider. Before `tts.py` runs, write the provider copy beside `SCRIPT.md`: the same sentences in the provider's native markup, one line per sentence. Use the sub-agent `script-writer` where sub-agents exist. Otherwise follow the provider guide yourself. The guide names the official page to fetch first.
+**Provider copy.** `SCRIPT.md` knows no TTS provider. Before `tts.py` runs, write the provider copy beside `SCRIPT.md`: the same sentences in the provider's native markup, one line per sentence. Follow the provider guide directly. The guide names the official page to fetch first.
 
 | `tts.py --provider` | Copy | Guide |
 |---|---|---|

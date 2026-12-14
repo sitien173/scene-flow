@@ -10,27 +10,16 @@ import sys
 import tempfile
 import unittest
 
-import yaml
-
-try:
-    import tomllib
-except ImportError:  # Python 3.10
-    tomllib = None
-
 sys.dont_write_bytecode = True
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "install-agy-ide.py")
-CONVERTER = os.path.join(ROOT, "convert-agents.py")
 MARKER = ".scene-flow-agy-ide.json"
 
 _spec = importlib.util.spec_from_file_location("install_agy_ide", SCRIPT)
 installer = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(installer)
 
-_cspec = importlib.util.spec_from_file_location("convert_agents", CONVERTER)
-converter = importlib.util.module_from_spec(_cspec)
-_cspec.loader.exec_module(converter)
 
 
 def snapshot(path):
@@ -168,15 +157,14 @@ class InstallerTest(unittest.TestCase):
         r = self.run_script("--project")
         self.assertEqual(r.returncode, 2)
 
-    def test_stage_contains_converted_agents(self):
+    def test_stage_has_no_agents(self):
         stage = os.path.join(self.tmp, "stage")
         r = self.run_script("--stage", stage)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertFalse(os.path.lexists(os.path.join(stage, MARKER)))
         self.assertFalse(os.path.lexists(self.user_dst))
         self.assertTrue(os.path.isfile(os.path.join(stage, "plugin.json")))
-        expected = sorted(p.name for p in converter.AGENTS.glob("*.md"))
-        self.assertEqual(sorted(os.listdir(os.path.join(stage, "agents"))), expected)
+        self.assertFalse(os.path.lexists(os.path.join(stage, "agents")))
 
     @unittest.skipUnless(shutil.which("agy"), "agy CLI is not installed")
     def test_staged_install_passes_agy_validate(self):
@@ -186,67 +174,46 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
-class AgentConversionTest(unittest.TestCase):
-    def setUp(self):
-        self.out = installer.Path(tempfile.mkdtemp(prefix="sf-agents-"))
-        self.addCleanup(shutil.rmtree, self.out, ignore_errors=True)
-        self.agents = [converter.read_agent(p) for p in sorted(converter.AGENTS.glob("*.md"))]
-
-    def read(self, name):
-        with open(os.path.join(self.out, name), encoding="utf-8") as f:
-            return f.read()
-
-    def test_agy_frontmatter_is_valid_yaml(self):
-        converter.write_agy(self.out, self.agents)
-        for name, _, _ in self.agents:
-            with self.subTest(agent=name):
-                head = yaml.safe_load(self.read(name + ".md").split("---\n", 2)[1])
-                model = "flash" if name in converter.AGY_FLASH else "inherit"
-                self.assertEqual(head, {"name": name, "description": head["description"], "model": model})
-                self.assertTrue(head["description"])
-
-    def test_agy_flash_names_real_agents(self):
-        self.assertLessEqual(converter.AGY_FLASH, {name for name, _, _ in self.agents})
-
-    def test_rejects_tools_or_fixed_model(self):
-        for extra in ("tools: Read", "model: sonnet"):
-            with self.subTest(extra=extra):
-                path = self.out / "x.md"
-                path.write_text(f"---\nname: x\ndescription: d\n{extra}\n---\nbody\n", encoding="utf-8")
-                with self.assertRaises(converter.ConvertError):
-                    converter.read_agent(path)
-
-    @unittest.skipIf(tomllib is None, "tomllib needs Python 3.11")
-    def test_codex_toml_has_required_keys_and_no_model(self):
-        converter.write_codex(self.out, self.agents)
-        self.assertEqual(sorted(os.listdir(self.out)),
-                         sorted(f"scene-flow-{name}.toml" for name, _, _ in self.agents))
-        for name, _, body in self.agents:
-            with self.subTest(agent=name), open(os.path.join(self.out, f"scene-flow-{name}.toml"), "rb") as f:
-                data = tomllib.load(f)
-                self.assertEqual(data["name"], f"scene-flow-{name}")
-                self.assertTrue(data["description"])
-                self.assertEqual(data["developer_instructions"].strip(), body.strip())
-                self.assertNotIn("model", data)
-
-    def test_codex_leaves_user_file_alone(self):
-        target = os.path.join(self.out, "scene-flow-topic-scout.toml")
-        with open(target, "w", encoding="utf-8") as f:
-            f.write('name = "mine"\n')
-        with self.assertRaises(converter.ConvertError):
-            converter.write_codex(self.out, self.agents)
-        self.assertEqual(self.read("scene-flow-topic-scout.toml"), 'name = "mine"\n')
-
-    def test_codex_removes_only_generated_stale_files(self):
-        stale = os.path.join(self.out, "scene-flow-retired.toml")
-        mine = os.path.join(self.out, "scene-flow-user.toml")
-        with open(stale, "w", encoding="utf-8") as f:
-            f.write(converter.CODEX_MARKER + "\n")
-        with open(mine, "w", encoding="utf-8") as f:
-            f.write('name = "mine"\n')
-        converter.write_codex(self.out, self.agents)
-        self.assertFalse(os.path.exists(stale))
-        self.assertTrue(os.path.exists(mine))
+class UpdaterCleanupTest(unittest.TestCase):
+    def test_removes_only_generated_known_files(self):
+        with tempfile.TemporaryDirectory() as home:
+            folder = os.path.join(home, ".codex", "agents")
+            os.makedirs(folder)
+            names = [
+                "scene-flow-caption-writer.toml",
+                "scene-flow-fact-checker.toml",
+                "scene-flow-model-builder.toml",
+                "scene-flow-scene-composer.toml",
+                "scene-flow-script-writer.toml",
+                "scene-flow-storyboard.toml",
+                "scene-flow-theme-designer.toml",
+                "scene-flow-topic-scout.toml",
+                "scene-flow-video-reviewer.toml",
+            ]
+            marker = "# Generated by scene-flow convert-" + "agents.py from agents/. Do not edit."
+            for name in names:
+                with open(os.path.join(folder, name), "w") as f:
+                    f.write(marker + "\n")
+            with open(os.path.join(folder, names[0]), "w") as f:
+                f.write("user file\n")
+            with open(os.path.join(folder, "other.toml"), "w") as f:
+                f.write(marker + "\n")
+            bindir = os.path.join(home, ".local", "bin")
+            os.makedirs(bindir)
+            fake = os.path.join(bindir, "codex")
+            with open(fake, "w") as f:
+                f.write("#!/bin/sh\nif [ \"$2\" = list ]; then echo \"scene-flow@scene-flow installed\"; fi\n")
+            os.chmod(fake, 0o755)
+            for name in ("claude", "pi", "agy"):
+                fake = os.path.join(bindir, name)
+                with open(fake, "w") as f:
+                    f.write("#!/bin/sh\nexit 1\n")
+                os.chmod(fake, 0o755)
+            env = dict(os.environ, HOME=home, PATH=bindir + ":/usr/bin:/bin")
+            result = subprocess.run(["bash", os.path.join(ROOT, "update.sh")], env=env,
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(set(os.listdir(folder)), {names[0], "other.toml"})
 
 
 class MarkerTest(unittest.TestCase):
