@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.2](https://github.com/sitien173/scene-flow/compare/v0.15.1...v0.15.2) (2026-12-14)
+
+
+### Features
+
+* add paper-explainers template from editorial reference ([#102](https://github.com/sitien173/scene-flow/issues/102)) ([6f86fc3](https://github.com/sitien173/scene-flow/commit/6f86fc340e33fa3ddd2130377e2054f9a52a1efd))
+
 ## [0.15.1](https://github.com/sitien173/scene-flow/compare/v0.15.0...v0.15.1) (2026-12-14)
 
 
