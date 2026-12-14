@@ -1,23 +1,21 @@
 # Style: shared rules for every narrated short
 
 Read this before designing a narrated short, not after the first review. These rules apply to
-every author and every theme.
+every author and every template.
 
 Rules live in three tiers. When two tiers disagree, the more specific one wins.
 
 | Tier | File | Holds |
 |---|---|---|
-| Plugin | this file and the [theme guides](themes/) | rules for every author |
+| Plugin | this file and the selected series guides | rules for every author |
 | Author | `AGENTS.md` in the folder that holds the author's projects | the author's own preferences, carried into every video |
 | Project | `CLAUDE.md` in the project folder | feedback that applies to this video only |
 
 Never write an author's feedback into this file. Record it as [SKILL.md](../SKILL.md#recording-feedback) describes.
 
-Theme guides teach a theme's look, motion grammar and composition, so each video lays out its scenes for its own
-content. Exact values live in code: `template/themes/<theme>/theme.css`, its `16x9/layout.css`, `stage.part` and
-`timeline.js`, the kit under `assets/<theme>/` when the theme has one, and `scripts/build.py`. Use them through
-class names, tokens and kit functions. Each guide lists the values that code or a check enforces in its Contracts
-section. The numbers in this file are floors and safe areas for every theme, not a layout.
+Series guides teach the look, motion grammar and composition. Exact values live in the
+selected template kit and `scripts/build.py`; fixed values in guides belong in Contracts.
+The numbers in this file are floors and safe areas for every template, not a layout.
 
 ---
 
@@ -43,24 +41,21 @@ options with their real cost and let the author choose. Offer; don't decide.
 **Carry the latest project's style forward.** Open the latest project and keep its palette,
 type, bookends, sound set and scripts.
 
-**Always ask the author which theme to use before creating a project.** There is no default
-theme. List neon3d, toon3d, macro3d, papercraft, cleanui, stickman, promptcanvas, launch, and chatflow, and mark the latest project's theme as the
-suggestion when there is one. Never pick a theme the author has not named. Ask for the format at
-the same time; see [§10](#10-formats). Then read the selected guide in [themes/](themes/).
+Ask the author to select a bundled template and series through `style-sampling`.
+There is no default template. Ask for the format at the same time; see [§10](#10-formats).
 
 ---
 
 ## 2. Bookends
 
-The bookends are part of the template. Each theme ships its end card, the `ec` scene, in
-`template/themes/<theme>/scenes.part`, styled by its `theme.css`. Use the selected theme's brand inputs; its
+The bookends are part of the template. Each template kit supplies its end card and styling. Use the selected template's brand inputs; its
 guide lists the bundled mark and defaults.
 
 No mascot ships. The author may supply a transparent `.webm`; its size and placement are author
 preferences.
 
 **Match the rhythm to the voice; keep the selected identity.** A playful read can use faster
-cuts and bouncier type. Use the palette in the selected theme guide.
+cuts and bouncier type. Use the palette in the selected series guide.
 
 **Keep the author's own words in captions.** Address terms and slang are part of the author's
 voice. Transcribe them as spoken; never correct them.
@@ -87,7 +82,7 @@ voice. Transcribe them as spoken; never correct them.
 
 Anything below 40px reads as a mistake on a phone.
 
-These are floors, not a layout. Each theme's exact sizes live in its `theme.css` and its guide's Contracts
+These are floors, not a layout. Each template's exact sizes live in its `theme.css` and its guide's Contracts
 section. Size and place each element for the scene's content, never below these minimums.
 
 ---
@@ -111,7 +106,7 @@ avatar on every answer panel, beside a file type the scene is about.
 **The opening is a picture, not a title.** The first five seconds decide the view. They need the
 product logo, one picture that states the promise, and something moving. The captions already
 carry the words; the opening's own text is a small series pill plus at most one or two words
-inside the picture, such as a price on a tag. The selected theme guide describes how its
+inside the picture, such as a price on a tag. The selected series guide describes how its
 opening looks and moves. Before handing it over:
 - **Nothing covers the logo, at any moment.** Snapshot the hook at 5 to 8 times. Product footage
   zooms and pans, so a spot that is clear at 1 s can sit on the logo at 4 s.
@@ -157,7 +152,7 @@ screen recordings beat any simulation. When one arrives, delete the mock-up it r
   An iPhone recording is narrower than 9:16: scale it to the frame height and fill the two side
   strips with the same frame blurred and darkened. Never crop the input bar or the top bar to
   fill the width.
-- Follow the selected theme guide for its background and caption treatment over recordings.
+- Follow the selected series guide for its background and caption treatment over recordings.
 - Privacy applies frame by frame: an animated greeting with the account's name can slide
   through more than one position. Step through it at 0.05 s before trusting a blur box.
 
@@ -234,13 +229,13 @@ prompt to an outside service. Without either, draw the icon. On Colab, start the
 stop it:
 ```bash
 python "<skill>/scripts/colab-session.py" up --server media --models image
-python scripts/gen-media.py image "<theme prefix> <subject>" -o research/gen/<name>.png --width 1024 --height 1536
+python scripts/gen-media.py image "<style prefix> <subject>" -o research/gen/<name>.png --width 1024 --height 1536
 python "<skill>/scripts/colab-session.py" down
 ```
 `up --server media` replaces the speech server, so finish voice and ASR first. Keep `research/gen/` out
 of git.
 
-Start the prompt with the selected theme's image prefix. Then ingest the file with
+Start the prompt with the selected template's image prefix. Then ingest the file with
 `npx --yes hyperframes@0.9.84 media-use resolve --type image --from <file>` so it lands in the
 ledger.
 
@@ -277,7 +272,7 @@ mark empty, and `build.py` names it.
 
 ## 7. Sound
 
-No sound file ships, except the macro3d bed and boom and the papercraft paper foley in their theme guides. The storyboard picks one file for each cue, the project keeps it in `assets/audio/`, and
+Select sound files for the template from licensed sources. The storyboard picks one file for each cue, the project keeps it in `assets/audio/`, and
 `scripts/add-sfx.py` places it. A cue with no file is skipped:
 
 | cue | file | when | target |
@@ -374,18 +369,18 @@ beat, with the payoff sentence marked. `scriptmd.py` skips these lines. The stor
 
 ## 10. Formats
 
-Each project has one format. `new-project.py --format` sets it once and writes it to `meta.json` as
+Each project has one format. `new-episode.py --format` sets it once and writes it to `meta.json` as
 `"format"`. To change the format, start a new project.
 
 | Format | Frame | For | Themes |
 |---|---|---|---|
 | `9x16` | 1080 x 1920 | TikTok, Reels, YouTube Shorts | all |
-| `16x9` | 1920 x 1080 | YouTube long-form, 5 to 15 minutes or longer | every theme |
+| `16x9` | 1920 x 1080 | YouTube long-form, 5 to 15 minutes or longer | every template |
 
 The rest of this file was written for 9:16. The rules below override it for 16:9.
 
 **Safe zone.** Keep the subject and all text in x 160 to 1760 and y 80 to 900. The subtitle line
-sits at y 960 to 1024. Each theme's `16x9/layout.css` keeps its parts inside these bounds.
+sits at y 960 to 1024. Each kit's `16x9/layout.css` keeps its parts inside these bounds.
 
 **Subtitles, not karaoke.** `karaoke.py` reads the format from `meta.json`. In 16:9 it writes one
 plain line of white text on a dark box at the bottom, at most 56 characters, with no word lighting.
@@ -393,7 +388,7 @@ Scenes take no caption `band`; `build.py` rejects one.
 
 **Chapters.** Split a long script into chapters. Start each chapter with a `#` heading line in
 `SCRIPT.md`; `scriptmd.py` and `plan-beats.py` skip it, so it never reaches the voice. Open each
-chapter on screen with a chapter card, as in the cleanui sample scenes `ch1` and `ch2`.
+chapter on screen with a chapter card, as in the selected series sample scenes `ch1` and `ch2`.
 
 **Pacing.** The hook rule in §9 still holds. A 16:9 scene may hold for up to about 10 seconds when a
 screen, chart, or clip carries the explanation, but something on screen still changes at least every
@@ -402,6 +397,6 @@ screen, chart, or clip carries the explanation, but something on screen still ch
 **Music bed.** If the film is longer than `bed.mp3`, set `LOOP_BED = True` in
 the project's `scripts/add-sfx.py`.
 
-**YouTube chapters.** The `caption-writer` agent writes the chapter list for the description. Third-party
+**YouTube chapters.** Follow `style-sampling/references/post-captions.md` to write the chapter list for the description. Third-party
 guides read on 2026-11-25 give these rules; YouTube Help was not checked: the first timestamp is
 `00:00`, there are at least three chapters, each lasts 10 seconds or longer, and the times ascend.

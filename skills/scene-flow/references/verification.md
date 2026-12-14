@@ -128,18 +128,11 @@ present. Read the cue times out of `index.html` rather than recomputing them.
   **consecutive-frame** PSNR. A seam at 30.6 dB against a 41.0 dB baseline is a
   visible jump; after a ping-pong fix, 38.5 dB against the same baseline is not.
 
-## Neon3d checks
+## Series checks
 
-Build with `bash scripts/make.sh` and check the printed neon3d vignette table. Then run the check from a
-scene-flow source checkout:
-
-```bash
-CHROME_PATH="<path-to-chrome-headless-shell>" node "<checkout>/tests/neon3d-check.mjs" "<project>"
-```
-
-It fails on banned APIs, frames that change when the same time is seeked twice, blank frames, heroes or
-labels that touch captions, watermarks, or the 24 px frame margin, and console errors. A pass does not
-judge image quality; review a snapshot contact sheet as described in [the theme guide](themes/neon3d.md).
+Build with `bash scripts/make.sh`, read the reported scene or vignette table, and
+follow the selected series guide for checks and snapshot coverage. Inspect a contact
+sheet for image quality and compare timing against the recording.
 
 ## Reporting
 
@@ -150,3 +143,40 @@ the thing measured was not the thing reported.
 If a previous claim turns out to be wrong — a phantom tail, a stretch ratio that was
 alignment error, a sound declared inaudible by a bad measurement — correct it plainly
 and move on. Those three all happened here.
+
+## Review synchronization against the recording
+
+Use `skills/hyperframes/references/review.md` for the general review. Read the script,
+board, alignment, ASR words, scene cues and project preferences. Inspect each sentence
+and its cue against the recording, not against captions generated from the same map.
+Run `python scripts/audit-sync.py 0 <end>`; if it reports nothing to audit for
+word-anchored cues, compare each anchor word with `asr-words.json` directly.
+Every cue must fall inside its sentence. Labels, numbers and marks land on the measured
+word; an entrance starts before the phrase and finishes on that word. Report offsets
+in seconds. Check alignment sanity in `alignment.md`, including exact matches,
+chapter stretch ratios near 1.0, at least 90% exact matches, and a syllable-rate spread under 1.5x. Confirm captions, names, numbers, units and
+spelling match the spoken script and that each picture matches its sentence without
+claiming more than it says.
+
+Take snapshots at sentence middles from the recording, shortly after cuts, and in
+pairs within each scene to inspect motion. Inspect them locally at full resolution.
+When a render exists, compare its voice length with `#vo` duration and inspect render
+frames for media, opacity, seams and frozen stretches. Record each finding with its
+time, evidence, severity and proposed fix; distinguish untested checks from passes.
+
+### Seam and frozen-picture evidence
+
+Set `CHROME_PATH` to the HyperFrames headless Chrome and run the seam gate from
+the motion-doctrine skill directory:
+
+```bash
+node "<motion-doctrine>/scripts/seam-gate.mjs" verify --ledger ledger.json --project .
+```
+
+When a render exists, find stretches without a visible change:
+
+```bash
+ffmpeg -hide_banner -nostats -i <render> -vf mpdecimate,showinfo -f null - 2>&1 | grep -oE 'pts_time:[0-9.]+'
+```
+
+A gap between printed times indicates a stretch with no visible change.

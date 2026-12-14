@@ -41,7 +41,7 @@ window makes that measurement wrong (see verification.md).
 | pop, in a fast cascade | same | 3+ items < 0.8s apart | −33 dB |
 | bed | `bed.mp3` | whole film | −33 dB |
 
-No sound file ships with the skill except the macro3d bed and boom, which `new-project.py` copies into macro3d projects, and the papercraft flap, slap, and rustle, which it copies into papercraft projects. At the storyboard step, pick a file for each cue through `media-use` or
+At the storyboard step, pick a file for each cue through `media-use` or
 `real-sfx` and save it in the project as `assets/audio/sfx-<cue>.mp3`, and the bed as `assets/audio/bed.mp3`.
 Compute each file's gain from its measured mean with `scripts/sfx-gain.py`, then set it in `add-sfx.py`.
 `scripts/add-sfx.py` writes all of them from three lists and skips a cue that has no file.
@@ -49,11 +49,9 @@ Compute each file's gain from its measured mean with `scripts/sfx-gain.py`, then
 The cascade rule matters: three pops 0.7s apart at full level read as three
 interruptions; 4 dB down they read as one gesture.
 
-### Swoosh exceptions (cleanui)
+### Swoosh exceptions
 
-Every ledger row gets a swoosh unless the row sets `"swoosh": false`. Cleanui sets it false on its slide and
-fade seams, so a swoosh plays only on its hard cuts. The rule is in
-[themes/cleanui.md](themes/cleanui.md#theme-rule-swoosh-only-on-hard-cuts).
+Follow the selected series sound guide and ledger rules for cuts that omit a swoosh.
 
 ## Sounds outside the cue set: Openverse
 

@@ -1,23 +1,21 @@
 # The pipeline scripts
 
-`new-project.py` copies these into a project's `scripts/`; run them from the project root. They read
+`new-episode.py` copies these into a project's `scripts/`; run them from the project root. They read
 and write project files in the working directory (`SCRIPT.md`, `beats.json`, `asr-words.json`,
 `vo-alignment.json`, `syl-times.json`, `parts/`, `index.html`, `ledger.json`).
 
-## Themes and project branding
+## Templates and project branding
 
-`new-project.py` requires `--theme neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow`; there is no default theme. It copies the selected theme into
-the project's `parts/`, records the theme in `meta.json`, and copies that theme's assets. An older project without a
-`theme` value builds as neon3d. A project that names a removed theme stops with
-`theme <name> was removed; only neon3d, toon3d, macro3d, papercraft, cleanui, stickman, promptcanvas, launch and chatflow are supported`. In `build.py`, `BRAND_NAME` defaults to `Soi Repo`
-and `BRAND_LOGO` is empty, so the end card shows no logo.
+`new-episode.py` requires `--template <slug>/<series>`; there is no default template. It copies the selected kit into
+the project's `parts/`, records the template in `meta.json`, and copies the kit assets. A missing or unknown
+template stops project creation. In `build.py`, `BRAND_NAME` defaults to `Soi Repo` and `BRAND_LOGO` is empty.
 `SLOGAN` starts as `Slogan của bạn`. On every build, the nearest `brand/brand.json` above the project, the channel's brand file,
 overrides all three; `build.py` prints the values it used.
 
 ## The pipeline
 
 ```bash
-python "<skill>/scripts/new-project.py" "<folder>" --name "Tên video" --voice "<recording>" --theme <theme>
+python "<skill>/scripts/new-episode.py" "<folder>" --name "Tên video" --voice "<recording>" --template <slug>/<series>
 cd "<folder>"
 python scripts/asr.py small              # -> asr-words.json
 python scripts/plan-beats.py             # -> beats.json (scaffold for the aligner only)
@@ -32,7 +30,7 @@ npm run check
 
 | script | generic? | edit per project |
 |---|---|---|
-| `new-project.py` | **yes** | — run from the skill: shared template + selected theme + scripts + assets into a new folder; `--theme neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow` (required); `--format 9x16|16x9`, default 9x16, 16x9 for every theme |
+| `new-episode.py` | **yes** | — run from the skill: shared template + selected kit + scripts + assets into a new folder; `--template <slug>/<series>` (required); `--format 9x16|16x9`, default 9x16, 16x9 for every template |
 | `prep-voice.py` | **yes** | `--tempo` only when the author chooses a faster read |
 | `tts.py` | **yes** | — Vietnamese voice from SCRIPT.md via VieNeu-TTS on Colab, or on this machine with `--provider local`: default voice Hải Đăng, `--voice <preset>`, `--ref <clip.wav>`, `--list`; or via Vibi with `--provider vibi` (`VIBI_API_KEY` from `.env`, `--voice <ElevenLabs id>`, `--lang`, `--model`); or via the ElevenLabs API with `--provider elevenlabs` (`ELEVENLABS_API_KEY` from `.env`, same options plus `--list`); sends the provider copy `voice/elevenlabs.md` or `voice/vieneu.md` when it exists, checked word by word against SCRIPT.md, else plain sentences; applies `[pause]` lines; levels it with prep-voice.py |
 | `asr.py` | mostly | `language="vi"`; model as argv (`small`, `medium`) via OpenAI Whisper on Colab, or whisper.cpp on this machine with `--local` through `hyperframes transcribe` |
@@ -54,44 +52,21 @@ npm run check
 | `add-sfx.py` | mostly | `RISER`, `LASER`, `CLICK`, `POP`, `EXTRA`, `BED`. Duration, voice end and swooshes are read from the files. Every laser, ledger cues included, is led by 0.05 s. Warns on pops closer than 3 s or within 0.5 s of a swoosh, except the end-card pop |
 | `lint.py` | **yes** | — run last by `make.sh`; fails on a `bounce` or `elastic` ease, a duplicate id, or a `<use>` with no target id; warns on raw hex colors in `parts/scenes.part` and `parts/timeline.js` and on a `font-size` under 40px in `parts/scenes.part`. `npm run check` covers safe zones, overlap, overflow, and rendered text size |
 | `sfx-gain.py` | **yes** | — gain for a new sound file from its measured mean: `--cue thud|swoosh|pop|pop-soft|click|bed` or `--target <dB>`; `--seconds <n>` measures only the first n seconds |
-| `make.sh` | **yes** | Finds `motion-doctrine` in this order: `$HF_SKILLS_DIR`; the bundle named by `.skills-dir` (written by `new-project.py`); `.claude/skills` or `.agents/skills` in the project folder and each parent folder, except `/`; then the home folder (`~/.claude/skills` or `~/.agents/skills`) |
+| `make.sh` | **yes** | Finds `motion-doctrine` in this order: `$HF_SKILLS_DIR`; the bundle named by `.skills-dir` (written by `new-episode.py`); `.claude/skills` or `.agents/skills` in the project folder and each parent folder, except `/`; then the home folder (`~/.claude/skills` or `~/.agents/skills`) |
 | `render-colab.py` | **yes** | Run from the skill via `python "<skill>/scripts/render-colab.py" "<project>"`; it is not copied into each project. Uses a temporary Colab T4 session by default. `--seconds <n>` limits duration, `-o <file>` sets output, `--dry-run` prints the plan, and `--local` uses software WebGL without browser GPU. |
 | `edit_helpers.py` | **yes** | — import it; see below |
 | `audit-sync.py` | **yes** | — |
-| `paper-foley.mjs` | **yes** | — maintainers only, not copied into projects: `node scripts/paper-foley.mjs` renders the papercraft `sfx-flap.mp3`, `sfx-slap.mp3`, and `sfx-rustle.mp3` into `assets/papercraft/audio/` from the bundled skill's `paper-sound.js`; needs `ffmpeg` |
 | `synth-sfx.py` | **yes** | a synthesised palette, for pieces that do not use the cue files |
 
 ## Checks and renders
 
 `render-colab.py` accepts a built project directory. Run it from the skill because
-`new-project.py` does not copy it into each project's `scripts/`. Its default path requests a Colab T4
+`new-episode.py` does not copy it into each project's `scripts/`. Its default path requests a Colab T4
 session. Use `--seconds 5` for a short render or `--dry-run` to inspect the commands. `--local` selects
 the software WebGL fallback.
 
-Neon3d projects receive `vignettes.json`, `vignettes/`, and a sample `SCRIPT.md` at the project root, plus
-the local Three.js runtime, bloom passes, and the neon kit. Build them with `bash scripts/make.sh` too.
-`build.py` prints the vignette table and rejects bad anchors, missing modules, banned APIs, a fly
-without `portal()`, a cut outside silence, and more than 3 flashes in 1 s. See the
-[neon3d theme guide](../references/themes/neon3d.md).
-[`tests/neon3d-check.mjs`](https://github.com/sitien173/scene-flow/blob/main/tests/neon3d-check.mjs) checks determinism, blank frames, and
-layout in a built project. Set `CHROME_PATH` to `chrome-headless-shell` and pass the built project directory.
-
-Toon3d projects receive the same root files plus `look.json` and the toon kit. `build.py` also rejects a
-transition kind other than `cut`, `move`, or `light`, out-of-range durations, a first vignette that does not
-open with the crane, and bad `sfx` rows. It writes a swoosh per hard cut and the rationed pops as ledger cues
-for `add-sfx.py`. See the [toon3d theme guide](../references/themes/toon3d.md).
-
-Macro3d projects receive the same root files plus `look.json`, the macro3d kit and fonts, and the theme's `bed.mp3` and
-`sfx-boom.mp3` in `assets/audio/`. `build.py` rejects a transition kind other than `open`, `cut`, `push`, `dissolve`,
-`iris`, `zoom`, `defocus`, or `blowout`, out-of-range durations, a first vignette that does not open with `open`, and bad
-`sfx` rows. It writes the rationed booms as ledger cues for `add-sfx.py`. `karaoke.py` writes plain caption cards with
-no word lighting. See the [macro3d theme guide](../references/themes/macro3d.md).
-
-Papercraft projects receive the same root files plus `look.json`, the vendored three.js, the papercraft kit and its `LICENSE`,
-and the theme's `sfx-flap.mp3`, `sfx-slap.mp3`, and `sfx-rustle.mp3` in `assets/audio/`. `build.py` rejects a transition kind
-other than `open`, `glide`, `fold`, or `cut`, out-of-range durations, a first vignette that does not open with `open`, and bad
-`sfx` rows, including two author rows closer than 0.5 s. It writes the flap and slap of each transition as ledger cues for
-`add-sfx.py` and drops an automatic cue closer than 0.5 s to another sound. See the [papercraft theme guide](../references/themes/papercraft.md).
+Projects with the `vignettes` scene format receive the 3D kit, models and Three.js.
+Follow the selected series guides for composition and sound cues.
 
 ## Patching an index.html the author has previewed
 

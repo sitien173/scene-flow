@@ -26,7 +26,7 @@ SIDES = []           # e.g. [(0.0, 4.77, "side hk"), (85.85, 90.90, "side")]
 # Windows over dark footage: white capitals with a dark halo (head.part .kc.dk).
 DARK = []            # e.g. [(4.77, 9.70)]
 
-# toon3d only: keywords drawn in the caption's key colour (red) once spoken, until the line is replaced.
+# Vignette format only: keywords drawn in the caption's key colour (red) once spoken, until the line is replaced.
 # A multi-word keyword is also lit as one unit, like COMPOUNDS. Replace the list for each video.
 KEYS = ["tủ lạnh", "hơi nóng", "dàn lạnh", "ga lạnh", "máy nén", "dàn nóng", "giảm áp", "lưng tủ"]
 
@@ -43,75 +43,30 @@ COMPOUNDS = [
     "video AI", "prompt mẫu", "quan trọng", "thư giãn", "bây giờ", "Ví dụ", "ở đây", "file PDF", "xem nguồn",
 ]
 META = json.load(io.open("meta.json", encoding="utf-8"))
-THEME = META.get("theme", "neon3d")
+if "theme" in META and "scene_format" not in META:
+    raise SystemExit("this project was made by an older scene-flow release; use that release to change it")
+SCENE_FORMAT = META.get("scene_format")
 SUBTITLES = META.get("format", "9x16") == "16x9"
-if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d", "clips"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, macro3d, papercraft, cleanui, stickman, promptcanvas, launch and chatflow are supported" % THEME)
-THEME_SETTINGS = {
-    "neon3d": {
-        "maxu": 5, "maxc": 22, "maxc_side": 22,
-        "lit_shadow": "DHALO", "unlit_shadow": "DHALO",
-        "minu": 3,
-    },
-    # light page: unread words grey, the word being read turns ink and stays ink ("sticky": read words keep the lit colour)
-    "cleanui": {
-        "maxu": 6, "maxc": 20, "maxc_side": 20,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 1, "sticky": True,
-    },
-    # same light page and caption band as cleanui
-    "promptcanvas": {
-        "maxu": 6, "maxc": 20, "maxc_side": 20,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 1, "sticky": True,
-    },
-    # same light page and caption band as cleanui
-    "stickman": {
+FORMAT_SETTINGS = {
+    "cues": {
         "maxu": 6, "maxc": 20, "maxc_side": 20,
         "lit_shadow": "LIT", "unlit_shadow": "LIT",
         "minu": 1, "sticky": True,
     },
     # top band, measured on the reference: one line of 3-5 words; each word is a grey ghost until spoken, then ink
     # (keys red) and stays so; the line cuts in and out with no fade and a 3-frame gap before the next group
-    "toon3d": {
+    "vignettes": {
         "maxu": 5, "maxc": 15, "maxc_side": 15,
         "lit_shadow": '"0 0 2px #FFFFFF, 0 0 13px #FFFFFF"', "unlit_shadow": '"0 0 2px #FFFFFF, 0 0 13px #FFFFFF"',
         "minu": 3, "sticky": True, "hard": True, "gap": 0.10,
     },
-    # measured on the reference: cards of 1 to 4 words, at most 16 characters, white on a dark box, cut in and out,
-    # no word lighting ("plain": the words are written without per-word spans, as subtitles are)
-    "macro3d": {
-        "maxu": 4, "maxc": 16, "maxc_side": 16,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 1, "hard": True, "plain": True,
-    },
-    # papercraft: one line of 2 to 5 words on a cream paper strip in the top band; unread words a muted ink, the word
-    # being read turns ink and stays ink; the strip cuts in and out (paper does not fade)
-    "papercraft": {
-        "maxu": 5, "maxc": 16, "maxc_side": 16,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 2, "sticky": True, "hard": True, "gap": 0.10,
-    },
-    # launch: the whole phrase sits in a pill under the screen; the word being read takes the blue keyword gradient
-    # (theme.css .kb, so the lit fill is transparent) and returns to ink. The kit draws the pill's entry and exit.
-    "launch": {
-        "maxu": 6, "maxc": 22, "maxc_side": 22,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 1, "hard": True, "lit_fill": "rgba(0,0,0,0)",
-    },
-    # chatflow: the cleanui band over a light app film; the kit hides #kara during kinetic shots, which carry their own words
-    "chatflow": {
-        "maxu": 6, "maxc": 20, "maxc_side": 20,
-        "lit_shadow": "LIT", "unlit_shadow": "LIT",
-        "minu": 1, "sticky": True,
-    },
 }
-if THEME not in THEME_SETTINGS:
-    raise SystemExit("unknown theme: " + THEME)
-SETTINGS = THEME_SETTINGS[THEME]
+if SCENE_FORMAT not in FORMAT_SETTINGS:
+    raise SystemExit("unknown scene format: " + str(SCENE_FORMAT))
+SETTINGS = FORMAT_SETTINGS[SCENE_FORMAT]
 if SUBTITLES:   # one line of up to 56 characters, cut in and out, styled by the theme's parts/layout.css
     SETTINGS = {"maxu": 99, "maxc": 56, "maxc_side": 56, "minu": 3, "hard": True}
-CAPTION = look.load(THEME)["caption"]   # lit and unlit colours, from look.json
+CAPTION = look.load(SCENE_FORMAT)["caption"]   # lit and unlit colours, from look.json
 MAXU = SETTINGS["maxu"]
 MAXC = SETTINGS["maxc"]
 MAXC_SIDE = SETTINGS["maxc_side"]
@@ -122,7 +77,7 @@ def key(t):
     return re.sub(r"[^\w]", "", t).lower()
 
 
-COMP = sorted(([key(w) for w in c.split()] for c in COMPOUNDS + (KEYS if THEME == "toon3d" else [])), key=len, reverse=True)
+COMP = sorted(([key(w) for w in c.split()] for c in COMPOUNDS + (KEYS if SCENE_FORMAT == "vignettes" else [])), key=len, reverse=True)
 syl = json.load(io.open("syl-times.json", encoding="utf-8"))
 
 by_sent = {}
@@ -258,7 +213,7 @@ def plain(text):
     return re.sub(r"[^\w\s]", "", text.lower()).split()
 
 
-keys = KEYS if THEME == "toon3d" else []
+keys = KEYS if SCENE_FORMAT == "vignettes" else []
 keyed = set()
 for c in cues:
     words = [plain(u["text"]) for u in c["units"]]

@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Render the project in the working directory to `renders/$ARGUMENTS.mp4`. When no name is given, use the `name` in `meta.json`.
 
-1. Read the theme from `meta.json`.
+1. Read the template, series, and format from `meta.json`.
 2. Run:
    ```bash
    npx --yes hyperframes@0.9.84 render --browser-gpu -o renders/<name>.mp4

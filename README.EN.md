@@ -28,33 +28,23 @@ Pick one voice and keep it for every video on the channel. scene-flow supports f
 | ElevenLabs API | An `ELEVENLABS_API_KEY` line in `~/.config/scene-flow/.env`. ElevenLabs charges credits per character of the script. | Quang Toan |
 | VieNeu-TTS on Google Colab | The `colab` command signed in to your Google account. No per-character charge, but it uses Colab compute units. | Hải Đăng |
 
-If you are not sure which voice to use, just pick a source and scene-flow uses that source's default voice. For an AI voice that sounds like you, ask Claude to clone it from a sample recording. Clone only your own voice or the voice of someone who has agreed. Details are in [Choose a voice](#3-choose-a-voice).
+If you are not sure which voice to use, just pick a source and scene-flow uses that source's default voice. For an AI voice that sounds like you, ask Claude to clone it from a sample recording. Clone only your own voice or the voice of someone who has agreed. Details are in [Choose a voice](#2-voice).
 
 ### 3. Sound
 
 Pick a music bed and a level of sound effects for your channel. The music bed can be any track; Claude measures it and levels it under the voice. Use only music you have the right to use. Say whether you want more or fewer sound effects.
 
-scene-flow ships no sound files except the `macro3d` music bed and boom and the `papercraft` paper sounds. At the storyboard step, Claude picks the music bed and each sound effect through `media-use` with Openverse or through `real-sfx`, saves them in the project's `assets/audio/` folder, and records their licenses. The `caption-writer` agent credits each CC BY sound in the post description.
-
-Default placement of sound effects:
-
-- **Sound effects:** a whoosh on each scene change, one thud at the start of the video, a pop when an important icon appears, and a click for an important number. `cleanui` and `stickman` have a whoosh only on hard cuts and at the start of each chapter. `promptcanvas` has a whoosh only on its whip and zoom-through camera moves. `launch` has a whoosh only on its fast camera seams and the closing pull back. `chatflow` has a whoosh only on its fast shot changes: slide, rise, morph, push, whip, and the dark wipe. `macro3d` has no whoosh, only a deep boom just before its big transitions. `papercraft` has no whoosh, only a paper flap when pieces stand up and a paper slap when a scene folds.
+Select licensed sound effects and music through `media-use` or `real-sfx`. Follow the
+selected series sound guide and credit licensed audio in the post description.
 
 ### 4. Visual look
 
-Claude asks which look to use for each video. Keep a channel to one or two looks so viewers recognize it from the first frame. Pick by topic:
+Choose a bundled style template and series for each video. There is no default:
 
-| Look | What it looks like | Good for |
-|---|---|---|
-| `neon3d` | Short 3D scenes on a dark neon stage with bloom | Technology, AI tools, software, digital products |
-| `toon3d` | One outlined cartoon 3D world, the camera flying between setups, callout labels with leader lines | Science explainers, how things work |
-| `macro3d` | Studio 3D in the manner of a hardware explainer: polished chrome, glass and glowing accents, a camera that pushes into surfaces and pulls back, title cards, a magnifier that types a tiny number, white captions on a dark box. Ships its own music bed and boom | Hardware, components, how machines work |
-| `papercraft` | A 3D paper-craft diorama: a printed paper valley where cut-paper trees, mountains, and clouds stand up and fold down on hinges, a tilt-shift lens like a miniature model, captions on a cream paper strip. Ships its own paper flap, slap, and rustle | Science explainers, nature, simple processes for all ages |
-| `cleanui` | A light 2D stage with rounded cards and icon tiles, word-by-word captions in the top band, and an original mascot | AI tools, apps, software, and step-by-step how-tos |
-| `stickman` | Hand-drawn stick figures, a dog, and everyday objects on a plain page, all drawn in code | Stories, life lessons, light explainers |
-| `promptcanvas` | One white canvas where a virtual camera flies between typed prompts and the result cards behind them, joined by a teal line, ending on an overview and the brand mark | AI assistants and workflows from request to result |
-| `launch` | A bright product launch around one laptop screen: a black island opens into a tool panel, each tool gets a screen that then shrinks into a corner, a grid recap, and a closing pull back to the laptop and the brand | App introductions and feature launches |
-| `chatflow` | An AI assistant film on white: wired diagram cards, a chat app that types and answers, check cards, a dashboard, kinetic lines on a dark panel, and a dark end card with an edge-lit brand pill | AI assistants, SaaS apps, automated workflows |
+| Template and series | Suitable for |
+|---|---|
+| `everyday-science/how-things-work` | 3D science explainers |
+| `ai-workflow-explainers/tool-workflows` | AI tools and software walkthroughs |
 
 ### 5. Real pictures and footage
 
@@ -64,7 +54,7 @@ Use real pictures and footage instead of text. Record your screen while you use 
 
 Choose your channel name, the slogan on the end card, how you address viewers, a fixed opening or closing line, and a fixed set of hashtags.
 
-The `/scene-flow:channel` command asks for these choices and writes them into the channel's `AGENTS.md`, so Claude applies them to every later video. See [A TikTok channel with many videos](#a-tiktok-channel-with-many-videos) and [Your style](#your-style).
+The `/scene-flow:channel` command asks for these choices and writes them into the channel's `AGENTS.md`, so Claude applies them to every later video. See [A TikTok channel with many videos](#make-a-video) and [Your style](#your-style).
 
 ## Install
 
@@ -127,7 +117,7 @@ The installer adds the plugin for each agent it finds. To add it yourself, insta
 | agy | `git clone https://github.com/sitien173/scene-flow` then `agy plugin install scene-flow` |
 | Antigravity IDE | `git clone https://github.com/sitien173/scene-flow` then run `python install-agy-ide.py` from the clone folder; see [Antigravity IDE](#antigravity-ide) |
 
-The commands below work only in Claude Code. The helper agents also run in agy, the Antigravity IDE, and Codex.
+The commands below work only in Claude Code. The same skills work in agy, the Antigravity IDE, and Codex.
 
 #### Antigravity IDE
 
@@ -164,183 +154,29 @@ python install-agy-ide.py --uninstall
 
 The script replaces or removes only a folder it created. It prints one line: `installed`, `updated`, `removed`, `not installed`, or `refused:` with the reason.
 
-## A TikTok channel with many videos
+## Make a video
 
-When you post regularly for one channel, keep every video in one channel folder so Claude remembers your branding and style between videos. Type `/scene-flow:channel`, or say:
+Ask your coding agent to make a narrated video and select a template and series. The
+`style-sampling` skill follows its remix workflow, asks for format and voice, and guides you
+through script, storyboard, review and render. Use `/scene-flow:new` in Claude Code.
 
-```text
-Set up a new TikTok channel for me.
-```
-
-If you have no idea yet, Claude asks what you like, who you want to talk to, and which voice you will use, then suggests three channel ideas. Each idea has a niche, an audience, a matching look, name ideas, and three first-video topics. Claude then asks for the channel name, slogan, logo, and the folder to create it in, shows you the full path, and creates it only after you agree:
-
-```text
-<channel-name>/
-├── AGENTS.md              # channel-wide rules: voice, branding, hashtags
-├── CLAUDE.md              # one line: @AGENTS.md
-├── brand/
-│   ├── brand.json         # channel name, logo file, slogan
-│   └── logos/             # the channel's official logos
-├── new-video.sh           # creates a new video and applies the branding; new-video.ps1 on Windows
-├── videos/
-│   └── <yyyy-mm>-<slug>/  # each video is its own scene-flow project
-└── publish/
-    └── <yyyy-mm>-<slug>.mp4
-```
-
-Create a new video for the channel:
+For a channel, use `/scene-flow:channel` or the `scene-flow-channel` skill. The channel script
+accepts a template and series, for example:
 
 ```bash
-./new-video.sh <slug> "Video name" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice file]
+./new-video.sh my-video "My video" everyday-science/how-things-work
 ```
 
-On Windows:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice file]
-```
-
-Put what applies to every video of the channel in `AGENTS.md`, for example brand colors, address terms, a fixed closing line, or "at most 5 hashtags, always include #xuhuong". For each video, open Claude Code in that video's folder, not in the channel folder. If you use Git, ignore `publish/` and each video's `renders/`, `snapshots/`, and `assets/audio/src/` folders, since they are large.
-
-## Make a video with prompts
-
-You do not need to remember commands. Each step below has a sample prompt to type into Claude Code, and a shortcut command if you prefer to call it directly. Claude does one step at a time and waits for your approval. Prompts work in Vietnamese or English.
-
-### 1. Find a topic
-
-Name the niche and the audience. The more specific, the closer the topics.
-
-```text
-Find 5 trending topics about AI tools for office workers aged 22 to 35.
-```
-
-Shortcut: `/scene-flow:topic <niche and audience>`. Claude returns a ranked list and asks you to pick one.
-
-### 2. Write and check the script
-
-Give Claude the topic, source links, or your notes. The script lives in `SCRIPT.md`, one sentence per line.
-
-```text
-Write a script of about 60 seconds on topic 2. Source: <link>.
-Open with a question, keep it conversational, and end by asking viewers to comment the keyword CHATBOT.
-```
-
-If you already have a script, paste it into the message. Then ask Claude to check it:
-
-```text
-Fact-check the script and point out sentences that are hard to read aloud.
-```
-
-Shortcuts: `/scene-flow:script` to write or revise, `/scene-flow:review` to fact-check.
-
-### 3. Choose a voice
-
-If you have no voice file yet, Claude offers four options in this order:
-
-| Option | What to tell Claude | What you need |
-|---|---|---|
-| Your own recording | `Voice file: recordings/voice.wav` | Record from `SCRIPT.md`. Claude can give you the script one sentence at a time. |
-| Vibi, ElevenLabs voices | `Use a Vibi voice` | A `VIBI_API_KEY` line in `~/.config/scene-flow/.env`. Vibi charges credits per character of the script. |
-| ElevenLabs API | `Use an ElevenLabs voice` | An `ELEVENLABS_API_KEY` line in `~/.config/scene-flow/.env`. ElevenLabs charges credits per character of the script. A Voice Library voice must be added to your account first. |
-| VieNeu-TTS on Google Colab | `Use the free AI voice` | The `colab` CLI signed in to your Google account. No per-character charge, but it spends Colab compute units. |
-
-To keep the default, do not name a voice. The VieNeu-TTS default is Hải Đăng; the Vibi and ElevenLabs default is Quang Toan. To pick another voice:
-
-```text
-List the available VieNeu voices.
-Use the voice "<voice name>".
-Clone the voice from voice-sample.wav.
-Use Vibi with voice id <ElevenLabs id>.
-List the voices in my ElevenLabs account.
-Use ElevenLabs with voice id <ElevenLabs id>.
-```
-
-Add `VIBI_API_KEY=<key>` or `ELEVENLABS_API_KEY=<key>` to `~/.config/scene-flow/.env` yourself, then run `chmod 600 ~/.config/scene-flow/.env`. scene-flow reads keys and config only from this file, never from environment variables. Do not paste the key into the chat. Shortcut for VieNeu-TTS: `/scene-flow:voice`.
-
-### 4. Pick a look and build the video
-
-```text
-Make a video from this script. Show the logos of the tools it mentions. Keep text on screen short.
-```
-
-Claude asks you to pick `neon3d`, `toon3d`, `cleanui`, or `stickman`, lines up the pictures with the voice, and sends a preview link. Name the look in the prompt if you already know which one you want.
-
-A look sets only color, light, camera, and motion. 3D characters and objects come from your script: Claude builds them new in that look, then asks whether to save them to the channel library. If you agree, the model is saved under the channel's `library/<look>/`, and later videos on the channel reuse it instead of building it again.
-
-### 5. Give feedback, render, and publish
-
-- Open the preview link and press play. Ask for changes in plain words, for example "the text is too small" or "switch scene 3 to the GitHub logo".
-- Say **"render video"** to get the MP4.
-- Say "write the caption and hashtags" for a title, description, and hashtags.
-- Say "send it to Postiz" to create a draft. Claude posts immediately or schedules only when you ask for it explicitly.
-
-The [user guide](USER-GUIDE.md) covers each step in detail, including voice options, feedback, publishing, and troubleshooting.
-
-### Full prompt examples
-
-To have Claude run the whole pipeline from one message, state every requirement up front. Claude still stops at each step for your approval, and asks for anything the prompt leaves out, such as the look or the voice.
-
-**TikTok video from an existing script, 9:16**
-
-```text
-Make a TikTok video from this script:
-<paste the script in any form: a transcript, one sentence per line, or one paragraph>
-Requirements:
-1. Show the logo of every tool the video mentions.
-2. Use real reference images from the internet. Use image or video generation tools when needed.
-3. Keep on-screen text short; explain with footage and pictures.
-4. Use the 9:16 format.
-```
-
-When you use images from the internet, credit the author on screen, or show the image as a snapshot of its source page so viewers see where it came from. Prefer images whose license allows reuse, because a credit does not replace permission.
-
-**Long YouTube video, 16:9**
-
-```text
-Make a YouTube video of about 10 minutes about <topic>, 16:9, cleanui look.
-Split the script into 4 or 5 chapters, each opened by a heading.
-Source: <link>. Use the free AI voice.
-```
-
-**Video with your own recording**
-
-```text
-Make a 9:16 stickman video from this script:
-<paste the script>
-Voice file: recordings/voice.wav
-Keep the pictures simple, one character action per sentence.
-```
-
-**Start from an idea**
-
-```text
-I want a 60-second video about <idea> for <audience>.
-Find the strongest angle, write the script, fact-check it, then build a 9:16 neon3d video with the Vibi voice.
-```
+Old projects need the previous release. Existing channel folders need new copies of
+`new-video.sh` and `new-video.ps1` from `skills/scene-flow-channel/templates/`. Replace the
+setup placeholder with the absolute installed `skills/scene-flow` path. See the
+[user guide migration table](USER-GUIDE.md#migration-and-replacement-references) for the
+references replacing removed commands and sub-agents.
 
 ## Commands
 
-In Claude Code, type these commands to run one step at a time:
-
-| Command | What it does |
-|---|---|
-| `/scene-flow:channel` | Sets up a channel folder or suggests channel ideas |
-| `/scene-flow:topic` | Finds trending topics for your niche |
-| `/scene-flow:script` | Writes or edits the script |
-| `/scene-flow:review` | Checks facts in the script |
-| `/scene-flow:new` | Creates a video project |
-| `/scene-flow:voice` | Generates the AI voice on Colab |
-| `/scene-flow:align` | Lines up the script with the voice |
-| `/scene-flow:storyboard` | Plans scenes and the pictures for each line |
-| `/scene-flow:build` | Builds the video and opens the preview |
-| `/scene-flow:review-video` | Reviews motion, consistency, and sync in the built video |
-| `/scene-flow:render` | Exports the MP4 |
-| `/scene-flow:caption` | Writes the post title, description, and hashtags |
-| `/scene-flow:publish` | Sends the video to Postiz as a draft |
-| `/scene-flow:share` | Shares a rendered project to the community showcase through a pull request |
-| `/scene-flow:theme` | Clones a reference video into a new theme |
-
-You can also just describe what you want. Claude picks the right step.
+Claude Code provides `new`, `channel`, `voice`, `align`, `build`, `render`, `publish` and
+`share` under the `scene-flow` namespace. Other hosts invoke the corresponding skills.
 
 ## Your style
 

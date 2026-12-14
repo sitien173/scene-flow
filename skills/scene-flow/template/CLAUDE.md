@@ -1,7 +1,7 @@
 # Video project made with the `scene-flow` skill
 
 Read the skill first: `SKILL.md` is the pipeline, `references/style.md` holds shared rules, and
-`references/themes/<theme>.md` is the guide for the theme recorded in `meta.json`. The author's own
+the selected template series guides describe the style recorded in `meta.json`. The author's own
 preferences live in `../AGENTS.md`. The generic HyperFrames notes follow.
 
 ## Feedback for this video

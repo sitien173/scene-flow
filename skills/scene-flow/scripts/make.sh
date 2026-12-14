@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 export PYTHONIOENCODING=utf-8
 
 # motion-doctrine ships with the HyperFrames skills (heygen-com/hyperframes). Look for it in the bundle
-# named by .skills-dir (written by new-project.py), then in any parent folder's .claude/skills or
+# named by .skills-dir (written by new-episode.py), then in any parent folder's .claude/skills or
 # .agents/skills, then in the home folder.
 find_skill() {
   local name="$1" d="$PWD"
@@ -28,7 +28,7 @@ find_skill() {
 MD="$(find_skill motion-doctrine)"
 if [ -z "$MD" ]; then
   echo "motion-doctrine not found. It ships in this plugin's skills/ folder; reinstall the plugin if it is missing." >&2
-  echo "  The bundle pointer .skills-dir may be missing or stale. Rerun new-project.py on the project, or set HF_SKILLS_DIR." >&2
+  echo "  The bundle pointer .skills-dir may be missing or stale. Rerun new-episode.py on the project, or set HF_SKILLS_DIR." >&2
   exit 1
 fi
 

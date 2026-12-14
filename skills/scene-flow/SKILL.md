@@ -3,8 +3,7 @@ name: scene-flow
 description: >-
   Build a narrated video in HyperFrames, a vertical short (TikTok, Reels, Shorts; 1080x1920) or a
   YouTube long-form video (16:9; 1920x1080), from a script and a voiceover, with picture and voice in sync to the syllable. The voice can be the author's
-  recording, a TTS API, or VieNeu-TTS on a local GPU or a Colab server. Themes: neon3d, toon3d, macro3d, cleanui, stickman, promptcanvas, launch, chatflow, papercraft;
-  the author picks one for every project. Ships the project template, pipeline, and assets. Use it for ANY
+  recording, a TTS API, or VieNeu-TTS on a local GPU or a Colab server. Use a bundled style template for every new video. Ships the project template, pipeline, and assets. Use it for ANY
   narrated short: when the author sends a script to make into a video, says "làm video",
   "tạo video tiktok", "đây là file audio nói", "đây là voice", "giọng đọc", "tôi sẽ thu âm",
   sends a .wav or .mp3 of narration, asks to learn the previous video's style ("học phong cách
@@ -14,63 +13,24 @@ license: Apache-2.0
 compatibility: Requires Node 22+, Python 3.10+ with the packages in requirements.txt, ffmpeg on PATH, and for ASR and TTS either a Colab server started with scripts/colab-session.py up, or whisper.cpp and vieneu on a local NVIDIA GPU or Apple Silicon, per scripts/gpu-check.py. Optional Blender 4.2+ for detailed 3D models. Optional Postiz publishing needs POSTIZ_URL and POSTIZ_API_KEY in ~/.config/scene-flow/.env.
 ---
 
-# Narrated short pipeline
+# Narrated video engine
 
-Two jobs, in this order:
+For every new video, invoke `style-sampling` and follow its sole order of work in
+[remix.md](../style-sampling/references/remix.md). The author selects a bundled template and
+series; there is no default. This skill supplies the shared engine and references.
 
-1. **Build what the author wants.** The rules live in three tiers: [style.md](references/style.md) with the selected theme guide, the author's style file, and the project's `CLAUDE.md`. See [Recording feedback](#recording-feedback).
-2. **Put the picture exactly on the voice.** Every cue is written in recorded seconds.
+| Task | Reference |
+|---|---|
+| New video | `style-sampling`, [remix.md](../style-sampling/references/remix.md) |
+| Channel setup | `scene-flow-channel` |
+| Topics, script, facts, captions, new template | `style-sampling/references/topics.md`, `script.md`, `facts.md`, `post-captions.md`, `new-template.md` |
+| Storyboard and review | `hyperframes/references/storyboard.md`, `storyboard-format.md`, `spec.md`, `review.md` |
+| Compose and model | selected series guides, `hyperframes/references/types/3d.md`, `types/character.md`, `runtimes.md`, `3dviz-pro-max` |
+| Align, mix, verify | [alignment.md](references/alignment.md), [audio-mix.md](references/audio-mix.md), [verification.md](references/verification.md) |
+| Media and motion | [style.md](references/style.md), `media-use`, `real-sfx`, `motion-doctrine` |
 
-`<skill>` below means this skill's folder. "The author" is the person making the video.
-
-## Where to look and what to invoke
-
-Read the reference before the step. In Claude Code, delegate to the listed sub-agent (`scene-flow:<name>`, shipped in this plugin's `agents/` folder). In agy and the Antigravity IDE, delegate to the plugin agent `<name>`. In Codex, delegate to the custom agent `scene-flow-<name>`. On other hosts, such as Pi, follow the reference yourself. Pick the model per [Sub-agent models](#sub-agent-models).
-
-| Task | Read | Invoke |
-|---|---|---|
-| Set up a channel folder for many videos, or suggest channel ideas | none | skill `scene-flow-channel` |
-| Find a video topic | none | sub-agent `topic-scout` |
-| Write or revise `SCRIPT.md` | [style.md §8 and §9](references/style.md#9-the-script) | sub-agent `script-writer` |
-| Fact-check the script | [style.md §8](references/style.md#8-content-and-accuracy) | sub-agent `fact-checker` |
-| Plan scenes and visuals | [style.md §3 to §6](references/style.md), theme guide | sub-agent `storyboard` |
-| Align voice to script | [alignment.md](references/alignment.md) | none |
-| Get stock, images, icons, cutouts | [style.md §5](references/style.md#5-real-media) | `scripts/stock.py`, skill `media-use` |
-| Add a sound outside the cue set | [audio-mix.md](references/audio-mix.md#sounds-outside-the-cue-set-openverse) | skill `media-use` |
-| Find each moment in a render and place a real recorded sound effect on its exact frame | [audio-mix.md](references/audio-mix.md#real-recorded-sounds-on-each-moment-real-sfx) | skill `real-sfx` |
-| Compose scenes in `parts/` | theme guide, [traps.md](references/traps.md) | skills `hyperframes` and `motion-doctrine`, which routes to `cut-the-curve`, `seam-craft`, `oversized-cursor` |
-| Build or reuse a 3D character or object for neon3d, toon3d, macro3d, or papercraft | theme guide, "Models" section: [neon3d.md](references/themes/neon3d.md), [toon3d.md](references/themes/toon3d.md), [macro3d.md](references/themes/macro3d.md), [papercraft.md](references/themes/papercraft.md) | sub-agent `model-builder`, which uses skill `3dviz-pro-max` |
-| Compose 3D vignettes for neon3d, toon3d, macro3d, or papercraft | theme guide, [traps.md](references/traps.md) | sub-agent `scene-composer` |
-| Build cleanui cards, tiles, and the mascot | [cleanui.md](references/themes/cleanui.md) | none |
-| Build stickman scenes from the kit drawings | [stickman.md](references/themes/stickman.md) | none |
-| Plan promptcanvas shots, cards, and effects on the camera canvas | [promptcanvas.md](references/themes/promptcanvas.md) | none |
-| Plan launch shots, screens, and effects around the laptop | [launch.md](references/themes/launch.md) | none |
-| Plan chatflow shots, diagrams, app screens, and kinetic lines | [chatflow.md](references/themes/chatflow.md) | none |
-| Snapshot, preview, render | [verification.md](references/verification.md) | skill `hyperframes-cli` |
-| Review motion, consistency, and sync in a built video | [verification.md](references/verification.md), skill `motion-doctrine` | sub-agent `video-reviewer` |
-| Mix audio | [audio-mix.md](references/audio-mix.md) | none |
-| Write post caption and hashtags | none | sub-agent `caption-writer` |
-| Share a reviewed render to the community showcase | [showcase.md](references/showcase.md) | none |
-| Clone a reference video into a new theme | all theme guides | sub-agent `theme-designer` |
-| Break down how a reference video was made, or write its VIDEO.md package for `theme-designer` | none | skill `rea-video` |
-| Make a stickman video | [Stickman videos](#stickman-videos) | none |
-
-Theme guides: [neon3d.md](references/themes/neon3d.md), [toon3d.md](references/themes/toon3d.md), [macro3d.md](references/themes/macro3d.md), [papercraft.md](references/themes/papercraft.md), [cleanui.md](references/themes/cleanui.md), [stickman.md](references/themes/stickman.md), [promptcanvas.md](references/themes/promptcanvas.md), [launch.md](references/themes/launch.md), [chatflow.md](references/themes/chatflow.md).
-
-### Sub-agent models
-
-Every sub-agent inherits the session's model unless the call names one. Name a cheaper model for routine work:
-
-| Sub-agent | Claude Code, Agent tool `model` | Codex, stated in the request | agy |
-|---|---|---|---|
-| `caption-writer` | `haiku` | `gpt-6-luna`, reasoning effort `high` | `flash`, set in the agent file |
-| `topic-scout`, `storyboard`, `scene-composer`, `model-builder`, `video-reviewer` | `sonnet` | `gpt-6.2-sol` | `flash`, set in the agent file |
-| `script-writer`, `fact-checker`, `theme-designer` | none | none | inherit |
-
-- Only step down. When the session already runs the listed model or a cheaper one, name none.
-- The author's choice wins. When the author names a model for the session or a sub-agent, use it.
-- When a sub-agent's result fails its check or the author rejects it, run it again once with no model named.
-- In Codex, name none when the author's plan or client does not offer the listed model.
+The author preference file is the nearest `AGENTS.md` above the project. Per-video feedback
+belongs in the project's `CLAUDE.md`. General rules are in [style.md](references/style.md).
 
 ## Setup
 
@@ -82,79 +42,23 @@ Run `python "<skill>/scripts/gpu-check.py"` once per machine. On `recommendation
 
 ## What ships with this skill
 
-| Folder | Contents |
-|---|---|
-| `template/` | shared starter files in `parts/`, plus one folder per theme in `themes/`; `new-project.py` copies the selected theme into `parts/` |
-| `scripts/` | the pipeline, copied into each project ([scripts/README.md](scripts/README.md)) |
-| `references/` | style rules, theme guides, alignment, audio mix, verification, traps |
-| `author/` | `AGENTS.template.md`, the starting author style file; not copied into projects |
-| `assets/fonts/` | Be Vietnam Pro, woff2 subsets under SIL OFL |
+`template/` contains shared starter files, `scripts/` the engine pipeline,
+`references/` the shared guidance, `author/` the optional author preferences starter,
+and `assets/fonts/` the licensed fonts. The chosen style template supplies its kit.
+See [scripts/README.md](scripts/README.md) for pipeline commands.
 
-No logo or mascot ships, and no sound file ships except the macro3d bed and boom and the papercraft paper foley, which `new-project.py` copies into projects of those themes. The storyboard picks the bed and each sound effect for every other theme, through `media-use` or `real-sfx`, and the project keeps them in `assets/audio/`. The brand logo comes from the channel's `brand/logos/`. Product marks come from their official source into the project's `assets/logos/`. The author may add a transparent `.webm`; its size and placement belong in the author's style file.
+## Script normalization
 
-## Order of work
-
-1. **Read the author style, then ask for the theme.** Read `AGENTS.md` in the folder that holds the author's projects, or the nearest `AGENTS.md` above the project, such as a channel folder from the `scene-flow-channel` skill. If it is missing, ask the author whether to create it from [author/AGENTS.template.md](author/AGENTS.template.md); see [Recording feedback](#recording-feedback). There is no default theme. Before creating any project, ask which of neon3d, toon3d, macro3d, papercraft, cleanui, stickman, promptcanvas, launch, or chatflow to use, and mark the latest project's theme as the suggestion when there is one. Never pick a theme the author has not named. Ask for the format in the same message: `9x16` for TikTok, Reels, and Shorts, or `16x9` for YouTube long-form; mark the latest project's `format` in `meta.json` as the suggestion. `16x9` exists for every theme; read [style.md §10](references/style.md#10-formats). Carry the latest project's other style choices forward.
-2. **Get the script.** `SCRIPT.md` holds one sentence per plain line, exactly as spoken. `plan-beats.py` skips lines starting with `#`, `-`, `>`, or `|`, so a markdown table yields zero sentences. `SCRIPT.md` knows no TTS provider. Three optional marks, read by `scripts/scriptmd.py`, state intent and never reach alignment or captions: a leading `[tense]`, `[normal]`, or `[calm]` sets the delivery; a `[pause:0.6s]` line sets the silence after the sentence above it; and `[laugh]`, `[sigh]`, or `[clear-throat]` inside a sentence is a non-verbal cue. `scriptmd.py` also reads `[cười]`, `[thở dài]`, and `[hắng giọng]` as those three cues. Each provider's markup goes in its provider copy; see [voice-sources.md](references/voice-sources.md). `pronounce.json` beside `SCRIPT.md`, such as `{"MCP": "em xi pi"}`, respells whole words for `tts.py` only. Captions and alignment keep the `SCRIPT.md` text. Do not add a term to `pronounce.json` unless TTS mispronounces it in the generated audio or the author asks for it.
-
-   The author may bring a script written anywhere, such as ChatGPT, in any shape: a scene table, labelled prose, or paragraphs. Normalize it into `SCRIPT.md` before step 3:
-   - Save the author's text unchanged as `SCRIPT.source.md`.
-   - Keep only the spoken words: the voiceover column of a table, or the body of prose. Drop beat labels such as `Hook:`, timestamps, list numbers, quotes around a line, markdown, and visual, camera, music, or sound notes; those stay in `SCRIPT.source.md` for the storyboard.
-   - Put one sentence per line, splitting at `.`, `?`, and `!`. Keep the author's words and their order. Change only numbers, times, percentages, and symbols into the words a speaker says, such as `90%` into "chín mươi phần trăm".
-   - Carry over what maps onto the marks: tone cues as `[tense]`, `[normal]`, or `[calm]`; a pause without a length as `[pause:0.6s]`; and a laugh, sigh, or throat clear as `[laugh]`, `[sigh]`, or `[clear-throat]`. Leave out marks the source does not suggest.
-   - Run `python "<skill>/scripts/scriptmd.py" SCRIPT.md`. It prints the sentences, or stops on lines that still hold markdown, timestamps, labels, or list numbers.
-   - Tell the author what changed, which sentences pass 20 syllables, and that the facts are not checked yet. Do not rewrite the script unless the author asks.
-3. **Get the voice.** If there is no recording yet, see [Voice sources](#voice-sources). Before `tts.py` runs, write the provider copy, as [voice-sources.md](references/voice-sources.md) describes.
-4. **Start the project.**
-   ```bash
-   python "<skill>/scripts/new-project.py" "<folder>" --name "Tên video" --voice "<recording>" --theme <theme> --format <format>
-   ```
-   `--theme` is required and takes the author's answer from step 1. `--format` is `9x16` by default; `16x9` copies the theme's `16x9/` layout over the theme files and is written to `meta.json`. Each project keeps one format. Each theme gets only its own assets, plus `vignettes.json` and `vignettes/`. The voice is leveled to -21.0 LUFS by plain gain (`prep-voice.py`).
-5. **Align.**
-   ```bash
-   python scripts/asr.py small          # -> asr-words.json; add --local for local speech
-   python scripts/plan-beats.py         # -> beats.json; group sentences in SCENES
-   python scripts/align-asr.py          # -> vo-alignment.json, syl-times.json, cut points in silence
-   ```
-   Trust the map only at 90% exact match or better; below that, rerun ASR with a larger model. Cross-check distinct brand names and numbers directly in `asr-words.json`.
-6. **Prepare media and models.** On neon3d, toon3d, macro3d, and papercraft, theme kits hold only the look and the stage; every character and object the storyboard needs is a model in the project's `vignettes/<name>/`. For each model the storyboard lists, reuse it from the channel library `<channel>/library/<theme>/<name>/` by copying the folder into `vignettes/`, or build it. Use the sub-agent `model-builder` where sub-agents exist; otherwise follow `agents/model-builder.md` in the plugin root yourself. Save a new model to the channel library only after the author agrees. The model contract is in the theme guide's "Models" section. Retime recordings and blur private data with `scripts/make-media.py`. Capture public pages with `node scripts/cdp.mjs shot <url> research/shots/x.png --w 1280 --dpr 2`. Use official logo files only; never generate or trace a logo. For pictures of an idea, use free stock through `scripts/stock.py` first, then HeyGen asset search through `media-use`; use text-to-image on the Colab media server or an image tool in the agent session only when no stock fits; see [style.md §5](references/style.md#5-real-media).
-7. **Compose.** Build scenes in `parts/` at syllable times from `syl-times.json`. On 3D themes, compose each vignette in `vignettes/<id>.js` with the sub-agent `scene-composer` where sub-agents exist; otherwise follow `agents/scene-composer.md` in the plugin root yourself. Per-project settings:
-
-   | File | Settings |
-   |---|---|
-   | `look.json` | colors and background: palette roles, background kind, caption colors; see the theme guide. Change colors here, never in `theme.css` or as raw hex in scenes |
-   | `scripts/build.py` | `SC` scene cuts, `STEPS` step counter, `BRAND_NAME`, `BRAND_LOGO`, `SLOGAN` |
-   | `scripts/karaoke.py` | captions: `SIDES`, `DARK`, `SKIP` |
-   | `scripts/add-sfx.py` | cues: `RISER`, `LASER`, `CLICK`, `POP`, `EXTRA`; gains are constants at the top of the file |
-
-   The end card lives in `template/themes/<theme>/timeline.js` and reads `BRAND_NAME`, `BRAND_LOGO`, and `SLOGAN` (placeholder `Slogan của bạn`).
-8. **Build and verify.**
-   ```bash
-   bash scripts/make.sh
-   npm run check
-   npx hyperframes snapshot --at 0.6,4.5,9.9 --no-end -o snapshots/v1
-   npx hyperframes snapshot --at 45.5 --no-end --zoom "#b-glyph" -o snapshots/zoom
-   node "<motion-doctrine>/scripts/seam-gate.mjs" verify --ledger ledger.json --url http://127.0.0.1:3002
-   ```
-   Snapshot 0.2 to 0.4 s after every cut, and zoom on every icon. Set `CHROME_PATH` to the HyperFrames headless Chrome for `seam-gate.mjs`. Verify sync against the recording with `scripts/audit-sync.py`, never against captions.
-9. **Hand over the preview.** Run `npx hyperframes preview --background` and give the author the URL.
-10. **Render only when the author asks.**
-    ```bash
-    npx --yes hyperframes@0.9.84 render --browser-gpu -o renders/<name>.mp4
-    ```
-    Add `--player-ready-timeout 180000`. The summary's second line must say `hardware gpu`; `software gpu` means the capture ran on the CPU. If render says "Chrome not found" while snapshot works, see the `~/.cache` entry in [traps.md](references/traps.md).
-11. **Publish only when the author asks.** See [Publishing via Postiz](#publishing-via-postiz).
-12. **Offer the showcase once.** After the author has reviewed a render, ask once whether to share the project to the community showcase. Share only when the author agrees; see [showcase.md](references/showcase.md).
+Save an author's original script as `SCRIPT.source.md`. Write spoken words in `SCRIPT.md`,
+one sentence per line, preserving their order and wording. Remove visual notes, labels and
+markdown; expand numbers and symbols as spoken. Preserve applicable tone, pause and nonverbal
+marks as described in `scripts/scriptmd.py`. Run `python scripts/scriptmd.py SCRIPT.md`,
+report changes and sentences over 20 syllables, and do not rewrite without a request. Keep
+provider markup in a separate provider copy; see [voice-sources.md](references/voice-sources.md).
 
 ## Voice sources
 
 When a script arrives without audio, offer these three options in this order. If the author says "dùng giọng AI miễn phí" or "tạo giọng luôn", go straight to option 3. The author's choice of provider is final: run its scripts without asking again, including services that charge credits and Colab sessions. The three options and their commands are in [voice-sources.md](references/voice-sources.md).
-
-## Stickman videos
-
-When the author asks for a stickman video, such as "video người que" or "stickman", suggest the `stickman` theme in step 1 and follow the order of work as for any theme. The theme draws a stick figure, a dog, and everyday props in code on a plain page, in 9:16 or 16:9. Read [stickman.md](references/themes/stickman.md) before composing scenes.
-
-Stickman videos made from AI-generated video clips are not supported yet. Tell the author so; do not route them elsewhere.
 
 ## Publishing via Postiz
 
@@ -167,7 +71,7 @@ python scripts/postiz.py renders/<file>.mp4
 ```
 
 - `POSTIZ_URL` and `POSTIZ_API_KEY` come from `~/.config/scene-flow/.env` (mode 600). Never ask the author to paste the key into the chat.
-- `postiz.json` holds `caption`, `hashtags`, `ai_generated` (`true` or `false`), `youtube_title`, and `channels`. The `caption-writer` sub-agent drafts the copy.
+- `postiz.json` holds `caption`, `hashtags`, `ai_generated` (`true` or `false`), `youtube_title`, and `channels`. Follow `style-sampling/references/post-captions.md` for the copy.
 - When `postiz-receipt.json` shows the file was already posted, `--schedule` and `--now` are refused unless `--again` is passed; a draft only warns.
 - Setup: [user guide §6](https://github.com/sitien173/scene-flow/blob/main/USER-GUIDE.md#6-publishing-with-postiz).
 
@@ -177,13 +81,13 @@ Rules live in three tiers. The more specific tier wins.
 
 | Tier | File | Write here when the feedback |
 |---|---|---|
-| Plugin | `references/style.md`, theme guides | never; these change only through the plugin repository |
+| Plugin | `references/style.md`, selected series guides | never; these change only through the plugin repository |
 | Author | `AGENTS.md` in the folder that holds the author's projects | should apply to every future video |
 | Project | `CLAUDE.md` in the project folder | applies to this video only |
 
 - If the author does not say which tier, ask: "Áp dụng cho mọi video sau, hay chỉ video này?"
 - Write one entry under the matching heading: the rule, then the reason in one line.
-- To create the author file, ask the author first. Copy `<skill>/author/AGENTS.template.md` to `<projects folder>/AGENTS.md` and write `<projects folder>/CLAUDE.md` containing only `@AGENTS.md`, so Claude Code loads it in every project below. On other hosts, step 1 of the order of work reads it. Never create it in the home folder or the filesystem root.
+- To create the author file, ask the author first. Copy `<skill>/author/AGENTS.template.md` to `<projects folder>/AGENTS.md` and write `<projects folder>/CLAUDE.md` containing only `@AGENTS.md`, so Claude Code loads it in every project below. On other hosts, the remix workflow reads it. Never create it in the home folder or the filesystem root.
 - Never write feedback into the plugin's install folder; a plugin update overwrites it.
 
 ## Reporting plugin gaps
@@ -191,7 +95,7 @@ Rules live in three tiers. The more specific tier wins.
 If an author requirement needs a change that scene-flow does not cover, make the change in the project only: its copy of `scripts/`, its `parts/`, or its kit files. Never edit the plugin's install folder; a plugin update overwrites it. Then propose a plugin issue, so a later version covers the case.
 
 1. Confirm that the project change works.
-2. Draft the issue in the shape of the repository's issue form. Use a feature request for a missing capability, with `Problem`, `Proposed change`, and `Alternatives considered`. Use a bug report for behavior that differs from this skill or its references, with the agent host, the scene-flow version from `<plugin>/plugin.json`, the theme, the steps, the expected and actual result, and the output.
+2. Draft the issue in the shape of the repository's issue form. Use a feature request for a missing capability, with `Problem`, `Proposed change`, and `Alternatives considered`. Use a bug report for behavior that differs from this skill or its references, with the agent host, the scene-flow version from `<plugin>/plugin.json`, the template and series, the steps, the expected and actual result, and the output.
 3. Describe the requirement in general terms and include the diff of the project change. Leave out keys, tokens, voiceover files, the full script, and personal data.
 4. Show the draft and ask: "Mình gửi đề xuất này lên repo scene-flow nhé?" Send nothing before the author agrees.
 5. If the author agrees and `gh auth status` succeeds, run `gh issue create --repo sitien173/scene-flow --title "<title>" --label enhancement --body-file <draft>`, or `--label bug` for a bug report, and give the author the issue URL. Otherwise, give the author the draft and https://github.com/sitien173/scene-flow/issues/new/choose.
@@ -205,7 +109,6 @@ If an author requirement needs a change that scene-flow does not cover, make the
 - **Studio rewrites `index.html` on preview load.** Edit `parts/` and rebuild with `make.sh`. For a file the author edited in Studio, patch through `scripts/edit_helpers.py` (`replace_el`, `retop`, `sub`). Write patch scripts with the file-editing tool, never with shell heredocs or `python -c`.
 - **Keys and tokens never enter a project file, a video, or the chat output.**
 - **Bundled skills stay in the plugin.** Use the copies under `<plugin>/skills/`, such as `hyperframes`, `media-use`, and `real-sfx`, even if a global copy exists. Never run `hyperframes skills`, `skills update`, or `npx skills add`, and pass `--skip-skills` to `hyperframes init`. The plugin update installs newer skills.
-- **Cleanui and stickman have a swoosh only on hard cuts, promptcanvas only on whip and zoom moves, launch only on rise, push, pull, and whip seams and the end pull, and chatflow only on slide, rise, morph, push, whip, and wipe shots.** Their seams or shots are set per row in `cues.json` and the theme guides override the every-cut rule. Read [references/themes/cleanui.md](references/themes/cleanui.md), [references/themes/stickman.md](references/themes/stickman.md), [references/themes/promptcanvas.md](references/themes/promptcanvas.md), [references/themes/launch.md](references/themes/launch.md), or [references/themes/chatflow.md](references/themes/chatflow.md) before writing a scene or choosing a sound. Macro3d has no swoosh; it plays its bundled boom before its big transitions, per [references/themes/macro3d.md](references/themes/macro3d.md). Papercraft has no swoosh; it plays its bundled paper flap, slap, and rustle on its transitions, per [references/themes/papercraft.md](references/themes/papercraft.md).
 
 ## Reading author feedback
 

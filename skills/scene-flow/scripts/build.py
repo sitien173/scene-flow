@@ -21,35 +21,26 @@ import unicodedata
 import look
 
 META = json.load(io.open("meta.json", encoding="utf-8"))
-THEME = META.get("theme", "neon3d")
-if THEME in ("dark", "paper", "world3d", "terra3d", "atlas3d", "clips"):
-    raise SystemExit("theme %s was removed; only neon3d, toon3d, macro3d, papercraft, cleanui, stickman, promptcanvas, launch and chatflow are supported" % THEME)
-if THEME not in ("neon3d", "toon3d", "macro3d", "papercraft", "cleanui", "stickman", "promptcanvas", "launch", "chatflow"):
-    raise SystemExit("unknown theme: " + THEME)
-CUED = THEME in ("cleanui", "stickman", "promptcanvas", "launch", "chatflow")   # themes whose scenes, beats and sounds come from cues.json
-PC = THEME == "promptcanvas"   # its cues.json scenes are camera shots on one canvas, not HyperFrames scenes
-LAUNCH = THEME == "launch"   # its cues.json scenes are shots of one product screen, drawn by assets/launch/kit
-CHATFLOW = THEME == "chatflow"   # its cues.json scenes are shots of an app film on one canvas, drawn by assets/chatflow/kit
-VIGNETTED = THEME in ("neon3d", "toon3d", "macro3d", "papercraft")   # 3D themes whose vignettes come from vignettes.json
-MACRO = THEME == "macro3d"   # toon3d's vignette rules with the macro3d transitions (assets/macro3d/kit/seams.js)
-PAPER = THEME == "papercraft"   # toon3d's vignette rules with hinge transitions (assets/papercraft/kit/index.js windows)
-LOOK = look.load(THEME)   # colours and background from look.json (scripts/look.py)
+if "theme" in META and "scene_format" not in META:
+    raise SystemExit("this project was made by an older scene-flow release; use that release to change it")
+SCENE_FORMAT = META.get("scene_format")
+if SCENE_FORMAT not in ("vignettes", "cues"):
+    raise SystemExit("unknown scene format: " + str(SCENE_FORMAT))
+CUED = SCENE_FORMAT == "cues"
+VIGNETTED = SCENE_FORMAT == "vignettes"
+LOOK = look.load(SCENE_FORMAT)   # colours and background from look.json
 FORMATS = {"9x16": (1080, 1920), "16x9": (1920, 1080)}   # meta.json "format" -> frame width, height in px
 FORMAT = META.get("format", "9x16")
 if FORMAT not in FORMATS:
     raise SystemExit("meta.json format must be one of %s, not %r" % (", ".join(FORMATS), FORMAT))
 W, H = FORMATS[FORMAT]
 if FORMAT != "9x16" and not os.path.isfile("parts/layout.css"):
-    raise SystemExit("format %s needs parts/layout.css; rerun new-project.py with --format %s on a theme that has one"
+    raise SystemExit("format %s needs parts/layout.css; rerun new-episode.py with --format %s on a template that has one"
                      % (FORMAT, FORMAT))
 
 # ── PER-PROJECT ──────────────────────────────────────────────────────────────────────────
-SC = [("neon", 0.00), ("ec", 24.20)]   # scene id, cut (s)
+SC = [("toon", 0.00), ("ec", 24.20)]   # scene id, cut (s)
 EC_DUR = 2.75                     # the house end card at 2x (5.5 s -> 2.75 s)
-if LAUNCH:   # measured: the reference end card runs 5.52 s from the end pull to its last frame
-    EC_DUR = 5.50
-if CHATFLOW:   # measured: the reference end card runs 2.67 s from the hard cut to its last frame
-    EC_DUR = 2.67
 STEPS = ["i-laptopdl", "i-code", "i-send"]       # the step tracker's icons (sprite ids); [] for none
 BRAND_NAME = "Soi Repo"
 BRAND_LOGO = ""                   # no logo; a channel's brand/logos file sets it
@@ -143,40 +134,17 @@ def anchor_time(anchor, who, fail):
     return float(time)
 
 
-# neon3d: banned in vignette and kit code, so every frame is a function of seek time (comments included)
-NEON_BANNED = [r"\brandom\b", r"\bDate\b", r"\bperformance\b", r"requestAnimationFrame", r"setAnimationLoop",
+# Banned in vignette and kit code, so every frame is a function of seek time (comments included)
+BANNED = [r"\brandom\b", r"\bDate\b", r"\bperformance\b", r"requestAnimationFrame", r"setAnimationLoop",
                r"setTimeout", r"setInterval", r"\bClock\b", r"\bTimer\b", r"getDelta", r"GlitchPass", r"FilmPass",
                r"\bfetch\b", r"XMLHttpRequest", r"WebSocket", r"\b(?:https?|wss?):"]
-NEON_KINDS = ("cut", "fly", "flash")
-FLY_DUR = 0.9
-# toon3d: kind -> (default dur, min, max) in seconds, measured on the reference (SPEC.md section 11): a move flies the
+# Vignette transition kind -> (default dur, min, max) in seconds, measured on the reference (SPEC.md section 11): a move flies the
 # camera over 13-41 frames (median 25), a light change ramps over 8-36 frames, the opening crane takes 76 frames.
 TOON_KINDS = {"cut": (0.0, 0.0, 0.0), "move": (25 / 30.0, 0.43, 1.37), "light": (0.6, 0.27, 1.2)}
 TOON_OPEN = (76 / 30.0, 1.0, 3.0)
 TOON_LIGHTS = ("day", "dusk", "night")
-CLEANUI_SOUNDS = ("pop", "laser", "click")   # the beat sounds a cleanui cues.json or a toon3d vignettes.json row may name
-POP_GAP = 3.0   # toon3d: seconds between two pops (style.md section 7: about one every 3 to 4 s)
-# macro3d: kind -> (default dur, min, max) in seconds, measured on the reference (research SHOTS.md section 7): the
-# opening pull-back about 1.5 s, a push 0.8 s, the state dissolve 9 frames, the iris 6, the zoom-through 12, the
-# defocus bridge 6 + 8, the blown-out pull-back 42.
-MACRO_KINDS = {"cut": (0.0, 0.0, 0.0), "open": (1.5, 1.0, 2.5), "push": (0.8, 0.4, 1.6), "dissolve": (0.3, 0.2, 0.6),
-               "iris": (0.2, 0.13, 0.5), "zoom": (0.4, 0.27, 0.8), "defocus": (14 / 30.0, 0.33, 0.8),
-               "blowout": (1.4, 0.8, 2.0)}
-MACRO_EASES = ("inOut", "stop", "soft", "long")
-MACRO_FLASHES = ("zoom", "blowout")   # a near-white full frame: at most 3 within 1 s (WCAG 2.3.1)
-MACRO_SOUNDS = ("boom", "pop", "click")
-BOOM_LEAD = 0.25   # the reference's booms land 0.17 to 0.43 s before the motion they mark
-BOOM_GAP = 3.0     # seconds between two booms; the reference spaces them 4.5 to 9 s apart
-# papercraft: kind -> (default dur, min, max) in seconds. A rise is upright after PAPER_UPRIGHT s and still after about
-# 1.05 s; a fold lies flat after PAPER_LAND s (FlapSpring in assets/papercraft/kit/paper-motion.js, measured), so a fold
-# needs the old pieces flat before the new ones rise.
-PAPER_KINDS = {"cut": (0.0, 0.0, 0.0), "open": (1.6, 1.0, 3.0), "glide": (1.2, 0.6, 2.5), "fold": (1.4, 1.0, 2.0)}
-PAPER_SOUNDS = ("flap", "slap", "rustle")
-PAPER_GAP = 0.5        # seconds between two paper sounds (papercraft SKILL.md law 11: sparse, one per gesture)
-PAPER_LAND = 0.68      # kit index.js LAND
-PAPER_UPRIGHT = 0.23   # a rising card snaps upright this long after it starts (FlapSpring)
-
-
+CUE_SOUNDS = ("pop", "laser", "click")   # the beat sounds a cues.json or vignettes.json row may name
+POP_GAP = 3.0   # Vignette seconds between two pops (style.md section 7: about one every 3 to 4 s)
 def vignette_error(problem, detail):
     raise SystemExit("vignettes.json %s: %s" % (problem, detail))
 
@@ -184,7 +152,7 @@ def vignette_error(problem, detail):
 def theme_sources():
     """Vignette modules, model modules in vignettes/<model>/, and the theme kit."""
     files = []
-    for top in ("vignettes", os.path.join("assets", THEME)):
+    for top in ("vignettes", os.path.join("assets", "toon3d")):
         for root, _, names in sorted(os.walk(top)):
             files += [os.path.join(root, f) for f in sorted(names) if f.endswith(".js")]
     return files
@@ -227,7 +195,7 @@ def quiet_windows():
 
 
 def toon_transition(vid, k, tr):
-    """toon3d in: cut | move {dur, ease, occlude, light, open} | light {to, dur, dim}; returns it with dur filled in."""
+    """Vignette in: cut | move {dur, ease, occlude, light, open} | light {to, dur, dim}; returns it with dur filled in."""
     if not isinstance(tr, dict) or tr.get("kind") not in TOON_KINDS:
         vignette_error("invalid transition", "%r in.kind must be one of %s" % (vid, ", ".join(TOON_KINDS)))
     kind = tr["kind"]
@@ -256,46 +224,6 @@ def toon_transition(vid, k, tr):
     return dict(tr, dur=float(tr.get("dur", default)))
 
 
-def macro_transition(vid, k, tr):
-    """macro3d in: open (first vignette only) | cut | push {dur, ease, occlude} | dissolve | iris | zoom | defocus |
-    blowout, each with an optional dur; returns it with dur filled in."""
-    if not isinstance(tr, dict) or tr.get("kind") not in MACRO_KINDS:
-        vignette_error("invalid transition", "%r in.kind must be one of %s" % (vid, ", ".join(MACRO_KINDS)))
-    kind = tr["kind"]
-    allowed = {"cut": {"kind"}, "push": {"kind", "dur", "ease", "occlude"}}.get(kind, {"kind", "dur"})
-    extra = sorted(set(tr) - allowed)
-    if extra:
-        vignette_error("invalid transition", "%r in.%s has unknown fields %s" % (vid, kind, ", ".join(extra)))
-    if (kind == "open") != (k == 0):
-        vignette_error("invalid transition", "%r: the first vignette, and only the first, opens with {\"kind\": \"open\"}" % vid)
-    default, lo, hi = MACRO_KINDS[kind]
-    if kind != "cut" and "dur" in tr and (isinstance(tr["dur"], bool) or not isinstance(tr["dur"], (int, float))
-                                          or not lo <= tr["dur"] <= hi):
-        vignette_error("invalid transition", "%r in.dur must be between %.2f and %.2f seconds" % (vid, lo, hi))
-    if "ease" in tr and tr["ease"] not in MACRO_EASES:
-        vignette_error("invalid transition", "%r in.ease must be one of %s" % (vid, ", ".join(MACRO_EASES)))
-    if "occlude" in tr and not (isinstance(tr["occlude"], bool) or (isinstance(tr["occlude"], str) and look.HEX.fullmatch(tr["occlude"]))):
-        vignette_error("invalid transition", "%r in.occlude must be true, false or a #RRGGBB colour" % vid)
-    return dict(tr, dur=float(tr.get("dur", default)))
-
-
-def paper_transition(vid, k, tr):
-    """papercraft in: open (first vignette only) | glide | fold | cut, each with an optional dur; returns it with dur filled in."""
-    if not isinstance(tr, dict) or tr.get("kind") not in PAPER_KINDS:
-        vignette_error("invalid transition", "%r in.kind must be one of %s" % (vid, ", ".join(PAPER_KINDS)))
-    kind = tr["kind"]
-    extra = sorted(set(tr) - ({"kind"} if kind == "cut" else {"kind", "dur"}))
-    if extra:
-        vignette_error("invalid transition", "%r in.%s has unknown fields %s" % (vid, kind, ", ".join(extra)))
-    if (kind == "open") != (k == 0):
-        vignette_error("invalid transition", "%r: the first vignette, and only the first, opens with {\"kind\": \"open\"}" % vid)
-    default, lo, hi = PAPER_KINDS[kind]
-    if kind != "cut" and "dur" in tr and (isinstance(tr["dur"], bool) or not isinstance(tr["dur"], (int, float))
-                                          or not lo <= tr["dur"] <= hi):
-        vignette_error("invalid transition", "%r in.dur must be between %.2f and %.2f seconds" % (vid, lo, hi))
-    return dict(tr, dur=float(tr.get("dur", default)), auto="dur" not in tr)
-
-
 def resolve_vignettes():
     try:
         data = json.load(io.open("vignettes.json", encoding="utf-8"))
@@ -306,7 +234,7 @@ def resolve_vignettes():
         vignette_error("invalid schema", "vignettes must be a non-empty list")
     seen = set()
     start_light = data.get("light", "day")
-    if THEME == "toon3d" and start_light not in TOON_LIGHTS:
+    if VIGNETTED and start_light not in TOON_LIGHTS:
         vignette_error("invalid light", "light must be one of %s" % ", ".join(TOON_LIGHTS))
     for k, v in enumerate(rows):
         if not isinstance(v, dict) or not isinstance(v.get("id"), str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", v["id"]):
@@ -316,7 +244,7 @@ def resolve_vignettes():
             vignette_error("duplicate vignette id", vid)
         seen.add(vid)
         anchors = [("anchor", v.get("anchor"))] if k else []
-        if THEME == "toon3d" and not k and "in" in v:
+        if VIGNETTED and not k and "in" in v:
             tr = v["in"]
             if not isinstance(tr, dict) or tr.get("kind") != "move" or tr.get("open") is not True:
                 vignette_error("invalid transition", "%r is the first vignette; its only in is {\"kind\": \"move\", \"open\": true}" % vid)
@@ -330,10 +258,10 @@ def resolve_vignettes():
             if not isinstance(a, dict) or isinstance(a.get("sentence"), bool) or not isinstance(a.get("sentence"), int) \
                     or a["sentence"] < 1 or not isinstance(a.get("word"), str) or not a["word"].strip():
                 vignette_error("invalid anchor", "%r %s needs a positive sentence and a word" % (vid, what))
-        tr = v.get("in", {"kind": "open"} if (MACRO or PAPER) and not k else {"kind": "cut"})
-        if THEME in ("toon3d", "macro3d", "papercraft"):
-            v["in"] = paper_transition(vid, k, tr) if PAPER else macro_transition(vid, k, tr) if MACRO else toon_transition(vid, k, tr)
-            sounds = PAPER_SOUNDS if PAPER else MACRO_SOUNDS if MACRO else CLEANUI_SOUNDS
+        tr = v.get("in", {"kind": "cut"})
+        if VIGNETTED:
+            v["in"] = toon_transition(vid, k, tr)
+            sounds = CUE_SOUNDS
             sfx = v.get("sfx", [])
             if not isinstance(sfx, list) or any(not isinstance(s, dict) or s.get("beat") not in beats
                                                 or s.get("sound") not in sounds for s in sfx):
@@ -342,18 +270,9 @@ def resolve_vignettes():
             if not os.path.isfile(os.path.join("vignettes", vid + ".js")):
                 vignette_error("missing vignette module", "%r: vignettes/%s.js" % (vid, vid))
             continue
-        if not isinstance(tr, dict) or tr.get("kind") not in NEON_KINDS:
-            vignette_error("invalid transition", "%r in.kind must be one of %s" % (vid, ", ".join(NEON_KINDS)))
-        if "dur" in tr and (isinstance(tr["dur"], bool) or not isinstance(tr["dur"], (int, float))
-                            or not 0.2 <= tr["dur"] <= 2.0):
-            vignette_error("invalid transition", "%r in.dur must be between 0.2 and 2.0 seconds" % vid)
-        default = FLY_DUR if tr["kind"] == "fly" else 0.3
-        v["in"] = dict(tr, dur=float(tr.get("dur", default)))
-        if not os.path.isfile(os.path.join("vignettes", vid + ".js")):
-            vignette_error("missing vignette module", "%r: vignettes/%s.js" % (vid, vid))
     for f in theme_sources():
         text = io.open(f, encoding="utf-8").read()
-        for pat in NEON_BANNED:
+        for pat in BANNED:
             m = re.search(pat, text)
             if m:
                 line = text.count("\n", 0, m.start()) + 1
@@ -373,7 +292,7 @@ def resolve_vignettes():
                            % (v["id"], v["t"], VO))
         v["beats"] = {name: anchor_time(a, "vignette %r beat %r" % (v["id"], name), fail) for name, a in v.get("beats", {}).items()}
         previous = v["t"]
-    if THEME == "toon3d":   # the light each vignette ramps from and to: { time: day | dusk | night, dim }
+    if VIGNETTED:   # the light each vignette ramps from and to: { time: day | dusk | night, dim }
         state = {"time": start_light, "dim": 1.0}
         for v in rows:
             tr, before = v["in"], dict(state)
@@ -386,7 +305,7 @@ def resolve_vignettes():
 
 
 def toon_cues(rows, ec):
-    """toon3d ledger cues for add-sfx.py: a swoosh on each hard cut, then each row's sfx beat at its recorded time.
+    """Vignette ledger cues for add-sfx.py: a swoosh on each hard cut, then each row's sfx beat at its recorded time.
     Pops are rationed (style.md section 7): one per POP_GAP seconds and none within 0.5 s of a swoosh; dropped ones are printed."""
     swooshes = [v["t"] for v in rows[1:] if v["in"]["kind"] == "cut"]
     cues, last = [{"t": t, "sound": "swoosh"} for t in swooshes], None
@@ -401,63 +320,13 @@ def toon_cues(rows, ec):
     return sorted(cues, key=lambda c: (c["t"], c["sound"]))
 
 
-def macro_cues(rows, ec):
-    """macro3d ledger cues for add-sfx.py: a boom BOOM_LEAD before each big move (the opening, the white frame of a
-    zoom-through, a blown-out cut, an iris), at least BOOM_GAP apart, then each row's sfx beat (a row may add a boom)."""
-    booms = []
-    for k, v in enumerate(rows):
-        kind, d = v["in"]["kind"], v["in"]["dur"]
-        moment = {"open": 0.10 + BOOM_LEAD, "zoom": v["t"] + round(d * 15) / 30.0, "blowout": v["t"], "iris": v["t"]}.get(kind)
-        if moment is None:
-            continue
-        t = round(max(0.0, moment - BOOM_LEAD), 3)
-        if booms and t - booms[-1] < BOOM_GAP:
-            print("  sfx: boom at %.2f dropped, %.2f s after the last boom" % (t, t - booms[-1]))
-            continue
-        booms.append(t)
-    cues = [{"t": t, "sound": "boom"} for t in booms]
-    cues += [{"t": v["beats"][s["beat"]], "sound": s["sound"]} for v in rows for s in v.get("sfx", [])]
-    return sorted(cues, key=lambda c: (c["t"], c["sound"]))
-
-
-def paper_cues(rows, ec):
-    """papercraft ledger cues for add-sfx.py: a flap when the first piece of an open snaps upright, a slap when a fold's
-    first piece lands and a flap when its new pieces snap upright, then each row's sfx beat. Paper sounds keep PAPER_GAP
-    apart: two author rows closer than that stop the build, an automatic cue closer than that to any other is dropped."""
-    auto = []
-    for v in rows:
-        kind, d = v["in"]["kind"], v["in"]["dur"]
-        if kind == "open":
-            auto.append((v["t"] + 0.1 + PAPER_UPRIGHT, "flap"))
-        elif kind == "fold":
-            auto += [(v["t"] + PAPER_LAND - 0.08, "slap"), (v["t"] + 0.2 * d + PAPER_LAND + PAPER_UPRIGHT, "flap")]
-    rows_sfx = sorted((v["beats"][s["beat"]], s["sound"], v["id"]) for v in rows for s in v.get("sfx", []))
-    for (a, _, va), (b, _, vb) in zip(rows_sfx, rows_sfx[1:]):
-        if b - a < PAPER_GAP:
-            vignette_error("sfx too close", "%r at %.2f and %r at %.2f are %.2f s apart; paper sounds need %.1f s"
-                           % (va, a, vb, b, b - a, PAPER_GAP))
-    cues = [{"t": round(t, 3), "sound": s} for t, s, _ in rows_sfx]
-    for t, sound in sorted(auto):
-        t = round(t, 3)
-        near = [c for c in cues if abs(c["t"] - t) < PAPER_GAP] + ([{"t": ec}] if abs(ec - t) < PAPER_GAP else [])
-        if near:
-            print("  sfx: %s at %.2f dropped, within %.1f s of the sound at %.2f" % (sound, t, PAPER_GAP, near[0]["t"]))
-            continue
-        cues.append({"t": t, "sound": sound})
-    return sorted(cues, key=lambda c: (c["t"], c["sound"]))
-
-
 def check_vignettes(rows, ec):
     quiet = None
-    flashes = []
     for k, v in enumerate(rows):
         v["end"] = rows[k + 1]["t"] if k + 1 < len(rows) else ec
-        if THEME == "toon3d" and v["in"].get("open") and v["in"]["dur"] == TOON_OPEN[0]:  # the default crane shortens to fit a short first sentence
+        if VIGNETTED and v["in"].get("open") and v["in"]["dur"] == TOON_OPEN[0]:  # the default crane shortens to fit a short first sentence
             v["in"]["dur"] = max(TOON_OPEN[1], min(TOON_OPEN[0], int((v["end"] - v["t"]) * 60) / 100.0))
-        if PAPER and v["in"].pop("auto") and v["in"]["kind"] != "cut":   # a default dur shortens to fit a short vignette
-            lo = PAPER_KINDS[v["in"]["kind"]][1]
-            v["in"]["dur"] = max(lo, min(v["in"]["dur"], int((v["end"] - v["t"]) * 60) / 100.0))
-        if THEME in ("toon3d", "macro3d", "papercraft") and v["in"]["kind"] != "cut" and v["in"]["dur"] > (v["end"] - v["t"]) * 0.6:
+        if VIGNETTED and v["in"]["kind"] != "cut" and v["in"]["dur"] > (v["end"] - v["t"]) * 0.6:
             vignette_error("transition too long", "%r %s of %.2fs exceeds 60%% of the vignette (%.2fs)"
                            % (v["id"], v["in"]["kind"], v["in"]["dur"], v["end"] - v["t"]))
         for name, t in v["beats"].items():
@@ -468,31 +337,16 @@ def check_vignettes(rows, ec):
             continue
         prev = rows[k - 1]
         kind = v["in"]["kind"]
-        if THEME in ("toon3d", "papercraft") and kind != "cut":
+        if VIGNETTED and kind != "cut":
             continue   # these transitions play inside the incoming vignette and need no portal or silence
-        if MACRO and kind != "cut":
-            if kind in MACRO_FLASHES:
-                flashes.append((v["t"], v["id"]))
-            continue   # every macro3d transition but the cut plays inside the incoming vignette
-        if kind == "fly":
-            if not re.search(r"\bportal\s*[:(]", io.open(os.path.join("vignettes", prev["id"] + ".js"), encoding="utf-8").read()):
-                vignette_error("fly without portal", "%r flies out of %r, whose build returns no portal()" % (v["id"], prev["id"]))
-            if v["in"]["dur"] > (v["t"] - prev["t"]) * 0.6:
-                vignette_error("fly too long", "%r fly of %.2fs exceeds 60%% of %r (%.2fs)"
-                               % (v["id"], v["in"]["dur"], prev["id"], v["t"] - prev["t"]))
-        elif kind == "cut":
+        if kind == "cut":
             if quiet is None:
                 quiet = quiet_windows()
             lo, hi = max(0, int((v["t"] - 0.4) / 0.02)), int(v["t"] / 0.02)
             if not any(quiet[lo:hi + 1]):
                 vignette_error("cut outside silence", "%r: no quiet 20 ms window in the 0.4 s before %.2f; "
                                "move the anchor or use another transition" % (v["id"], v["t"]))
-        else:
-            flashes.append((v["t"], v["id"]))
-    for k in range(len(flashes) - 3):
-        if flashes[k + 3][0] - flashes[k][0] < 1.0:
-            vignette_error("too many flashes", "%r: more than 3 flash transitions within 1 s (WCAG 2.3.1)" % flashes[k + 3][1])
-    print("%s vignette table:" % THEME)
+    print("vignette table:")
     print("  vignette | in    | anchor                    | start | end")
     for v in rows:
         a = v.get("anchor")
@@ -504,79 +358,31 @@ VIGNETTES = resolve_vignettes() if VIGNETTED else None
 if VIGNETTED:
     spoken_end = max((x["e"] for x in syl), default=VO - 0.30)
     ec = round(max(VIGNETTES[-1]["t"] + 2.50, spoken_end + 0.30), 2)   # the end card waits for the last spoken syllable
-    SC = [({"toon3d": "toon", "macro3d": "macro", "papercraft": "paper"}.get(THEME, SC[0][0]), 0.00), ("ec", ec)]
+    SC = [("toon", 0.00), ("ec", ec)]
     START = dict(SC)
     END = round(SC[-1][1] + EC_DUR, 2)
     NEXT = {sid: (SC[k + 1][1] if k + 1 < len(SC) else END) for k, (sid, _) in enumerate(SC)}
     DUR = {sid: round(NEXT[sid] - START[sid], 2) for sid in START}
     check_vignettes(VIGNETTES, ec)
 
-# cleanui and stickman: a 2D flow with no vignettes. cues.json lists the scenes in order; each scene after the first opens on the
+# Cues: a 2D flow with no vignettes. cues.json lists the scenes in order; each scene after the first opens on the
 # recorded time of its anchor word, with its `in` kind. A beat is a named anchor word the timeline reads as @@t:name@@;
 # it is named <scene>-<what> and must sit inside its scene. Beat sounds go to the ledger as cues (add-sfx.py).
 # in kind -> seam: a slide goes left (blurred), a fade dissolves (blur-free opacity), a cut is hard (type "hard": visibility only).
 # A band is where the caption box sits, inside the 9:16 safe zone: "top" is y 290, x 192 to 888, centred;
 # "mid" is y 980 (between a tile above and a panel below), x 120 to 780, because the safe zone ends at x 780 below y 840.
 # A 16:9 frame has no bands; its subtitles always sit at the bottom.
-CLEANUI_IN = {
+CUES_IN = {
     "slide": {"kind": "slide", "axis": "x", "dir": -1, "exit": 0.20, "dur": 0.47, "swoosh": False, "blur": 8, "technique": "slide left, blur"},
     "fade": {"kind": "fade", "axis": "x", "dir": -1, "exit": 0.23, "dur": 0.27, "swoosh": False, "blur": 0, "technique": "dissolve"},
     "cut": {"kind": "cut", "axis": "x", "dir": -1, "swoosh": True, "blur": 0, "technique": "hard cut"},
 }
-CLEANUI_BANDS = {"top": {"top": 290, "left": 192, "right": 192}, "mid": {"top": 980, "left": 120, "right": 300}}
-# promptcanvas: each cues.json scene is a camera shot on one canvas (assets/promptcanvas/kit/camera.js moves the camera).
-# in -> frames of the move at 30 fps, measured on the reference (research SPEC.md), the shot kinds it may open, whether it
-# stays at the same station, and whether it plays a swoosh. tilt settles over 13 more frames after its 11.
-PC_IN = {
-    "tilt": {"frames": 24, "into": "card", "same": True, "swoosh": False},
-    "rise": {"frames": 15, "into": "card", "same": True, "swoosh": False},
-    "push": {"frames": 11, "into": "card", "same": True, "swoosh": False},
-    "zoom": {"frames": 11, "into": "card", "same": True, "swoosh": True},
-    "whip": {"frames": 14, "into": "station", "same": False, "swoosh": True},
-    "lift": {"frames": 13, "into": "prompt", "same": False, "swoosh": False},
-    "travel": {"frames": 22, "into": "prompt", "same": False, "swoosh": False},
-    "overview": {"frames": 28, "into": "overview", "same": None, "swoosh": False},
-    "collapse": {"frames": 15, "into": "mark", "same": None, "swoosh": False},
-}
-PC_CARDS = ("result", "ask", "reply", "publish")   # a card stands behind its station's floor label
-PC_KINDS = ("prompt",) + PC_CARDS + ("overview", "mark")
-# launch: each cues.json scene is a shot drawn by assets/launch/kit/shots.js. in -> frames of the seam at 60 fps, measured on
-# the reference promo, and whether it plays a swoosh. A shrink keeps the screens before it as corner thumbnails.
-LAUNCH_IN = {
-    "fade": {"frames": 14, "swoosh": False},
-    "rise": {"frames": 28, "swoosh": True},
-    "push": {"frames": 27, "swoosh": True},
-    "pull": {"frames": 39, "swoosh": True},
-    "whip": {"frames": 29, "swoosh": True},
-    "shrink": {"frames": 18, "swoosh": False},
-    "recap": {"frames": 24, "swoosh": False},
-    "cut": {"frames": 0, "swoosh": False},
-}
-LAUNCH_KINDS = ("title", "screen", "device", "recap")
-# chatflow: each cues.json scene is a shot drawn by assets/chatflow/kit/shots.js. in -> frames of the seam at 30 fps, measured
-# on the reference (research SPEC.md), and whether it plays a swoosh. wipe opens the dark kinetic shot; iris leaves it.
-CHATFLOW_IN = {
-    "fade": {"frames": 6, "swoosh": False},
-    "slide": {"frames": 10, "swoosh": True},
-    "rise": {"frames": 10, "swoosh": True},
-    "morph": {"frames": 16, "swoosh": True},
-    "zoom": {"frames": 7, "swoosh": False},
-    "push": {"frames": 12, "swoosh": True},
-    "pull": {"frames": 15, "swoosh": False},
-    "whip": {"frames": 18, "swoosh": True},
-    "pan": {"frames": 22, "swoosh": False},
-    "wipe": {"frames": 14, "swoosh": True},
-    "iris": {"frames": 8, "swoosh": False},
-    "cut": {"frames": 0, "swoosh": False},
-}
-CHATFLOW_KINDS = ("title", "diagram", "app", "kinetic")
-
-
+CUES_BANDS = {"top": {"top": 290, "left": 192, "right": 192}, "mid": {"top": 980, "left": 120, "right": 300}}
 def cues_error(problem, detail):
     raise SystemExit("cues.json %s: %s" % (problem, detail))
 
 
-def resolve_cleanui():
+def resolve_cues():
     data = json.load(io.open("cues.json", encoding="utf-8"))
     rows = data.get("scenes") if isinstance(data, dict) else None
     if not isinstance(rows, list) or not rows:
@@ -586,18 +392,12 @@ def resolve_cleanui():
         sid = row.get("id") if isinstance(row, dict) else None
         if not isinstance(sid, str) or not re.fullmatch(r"[a-z][a-z0-9]*", sid) or sid == "ec" or sid in kinds:
             cues_error("invalid scene id", "entry %d: %r needs a unique id of lowercase letters or digits, not ec" % (k, sid))
-        media = THEME == "cleanui" and "media" in row   # a footage card sits above the mid band
-        if PC and "band" in row:
-            cues_error("invalid band", "%r has a band; promptcanvas captions always sit in the top band (bottom in 16x9)" % sid)
-        if LAUNCH and "band" in row:
-            cues_error("invalid band", "%r has a band; launch captions always sit under the screen (bottom in 16x9)" % sid)
-        if CHATFLOW and "band" in row:
-            cues_error("invalid band", "%r has a band; chatflow captions always sit in the top band (bottom in 16x9)" % sid)
+        media = CUED and "media" in row   # a footage card sits above the mid band
         if FORMAT == "16x9":   # subtitles always sit at the bottom of a 16:9 frame
             if "band" in row:
                 cues_error("invalid band", "%r has a band, but 16x9 subtitles always sit at the bottom; remove band" % sid)
-        elif row.get("band", "mid" if media else "top") not in CLEANUI_BANDS:
-            cues_error("invalid band", "%r band must be one of %s" % (sid, ", ".join(CLEANUI_BANDS)))
+        elif row.get("band", "mid" if media else "top") not in CUES_BANDS:
+            cues_error("invalid band", "%r band must be one of %s" % (sid, ", ".join(CUES_BANDS)))
         else:
             bands[sid] = row.get("band", "mid" if media else "top")
             if media and bands[sid] != "mid":
@@ -607,7 +407,7 @@ def resolve_cleanui():
                 cues_error("invalid first scene", "%r starts at 0; remove its in and at" % sid)
             t = 0.0
         else:
-            table = PC_IN if PC else LAUNCH_IN if LAUNCH else CHATFLOW_IN if CHATFLOW else CLEANUI_IN
+            table = CUES_IN
             if row.get("in") not in table:
                 cues_error("invalid in", "%r in must be one of %s" % (sid, ", ".join(table)))
             if not isinstance(row.get("at"), dict):
@@ -636,148 +436,32 @@ def resolve_cleanui():
         beats[name] = t
     sfx = []
     for row in data.get("sfx", []):
-        if not isinstance(row, dict) or row.get("beat") not in beats or row.get("sound") not in CLEANUI_SOUNDS:
-            cues_error("invalid sfx", "each sfx needs beat (a beat name) and sound (one of %s)" % ", ".join(CLEANUI_SOUNDS))
+        if not isinstance(row, dict) or row.get("beat") not in beats or row.get("sound") not in CUE_SOUNDS:
+            cues_error("invalid sfx", "each sfx needs beat (a beat name) and sound (one of %s)" % ", ".join(CUE_SOUNDS))
         sfx.append({"t": beats[row["beat"]], "sound": row["sound"]})
     kinds["ec"] = "cut"
-    shots = pc_shots(rows, scenes, kinds, ec) if PC else launch_shots(rows, scenes, kinds, ec) if LAUNCH \
-        else chatflow_shots(rows, scenes, kinds, ec) if CHATFLOW else []
-    for shot in shots:   # a promptcanvas whip or zoom-through, a launch rise, push, pull or whip, or a chatflow seam flagged swoosh
-        if (PC_IN if PC else LAUNCH_IN if LAUNCH else CHATFLOW_IN).get(shot["in"], {}).get("swoosh"):
-            sfx.append({"t": shot["t"], "sound": "swoosh"})
-    return {"scenes": scenes + [("ec", ec)], "in": kinds, "bands": bands, "beats": beats, "shots": shots,
+    return {"scenes": scenes + [("ec", ec)], "in": kinds, "bands": bands, "beats": beats,
             "sfx": sorted(sfx, key=lambda c: (c["t"], c["sound"]))}
 
 
-def pc_shots(rows, scenes, kinds, ec):
-    """promptcanvas: the shot list the kit reads. A prompt opens a station; a card stands at the latest station, or at the
-    earlier prompt its station names. Each shot's move must fit what it opens and where it goes (PC_IN)."""
-    shots, prompts = [], []
-    for k, (row, (sid, t)) in enumerate(zip(rows, scenes)):
-        kind = row.get("kind")
-        if kind not in PC_KINDS:
-            cues_error("invalid kind", "%r kind must be one of %s" % (sid, ", ".join(PC_KINDS)))
-        if k == 0 and kind != "prompt":
-            cues_error("invalid first scene", "%r must be a prompt: the video opens on a typed sentence" % sid)
-        station = None
-        if kind == "prompt":
-            if "station" in row:
-                cues_error("invalid station", "%r is a prompt, which opens its own station; remove station" % sid)
-            station = sid
-            prompts.append(sid)
-        elif kind in PC_CARDS:
-            station = row.get("station", prompts[-1])
-            if station not in prompts:
-                cues_error("invalid station", "%r station must name an earlier prompt: %s" % (sid, ", ".join(prompts)))
-        elif "station" in row:
-            cues_error("invalid station", "%r is %s, which has no station; remove station" % (sid, kind))
-        frames = 0
-        if k:
-            spec, prev = PC_IN[kinds[sid]], shots[-1]
-            into = {"card": PC_CARDS, "prompt": ("prompt",), "station": ("prompt",) + PC_CARDS}.get(spec["into"], (spec["into"],))
-            if kind not in into:
-                cues_error("invalid in", "%r in %s opens %s, not %s" % (sid, kinds[sid], " or ".join(into), kind))
-            if spec["same"] is not None and (station == prev["station"]) != spec["same"]:
-                cues_error("invalid in", "%r in %s %s; it is at %s after %s" % (
-                    sid, kinds[sid], "stays at one station" if spec["same"] else "moves to another station",
-                    station, prev["station"] or prev["kind"]))
-            if kinds[sid] in ("tilt", "rise") and prev["kind"] != "prompt":
-                cues_error("invalid in", "%r in %s raises the result of the prompt just before it; %r is %s"
-                           % (sid, kinds[sid], prev["id"], prev["kind"]))
-            if kind == "mark" and prev["kind"] != "overview":
-                cues_error("invalid in", "%r is the mark: it collapses out of the overview, so an overview comes just before it" % sid)
-            if kind == "overview" and any(s["kind"] == "overview" for s in shots):
-                cues_error("invalid kind", "%r: one overview per video" % sid)
-            frames = spec["frames"]
-        if shots and shots[-1]["kind"] == "mark":
-            cues_error("invalid kind", "%r follows the mark; the mark is the last shot" % sid)
-        shots.append({"id": sid, "kind": kind, "in": kinds[sid] if k else "open", "t": t,
-                      "dur": round(frames / 30.0, 4), "station": station})
-    for a, b in zip(shots, shots[1:] + [{"t": ec}]):
-        a["end"] = b["t"]
-        if a["dur"] > a["end"] - a["t"]:
-            cues_error("shot too short", "%r lasts %.2fs, shorter than its %s move of %.2fs" % (a["id"], a["end"] - a["t"], a["in"], a["dur"]))
-    return shots
-
-
-def launch_shots(rows, scenes, kinds, ec):
-    """launch: the shot list the kit reads. A shrink opens a screen and keeps the screens before it as corner thumbnails,
-    at most four in a row; a recap lays those screens out as a grid, so it follows a screen. Each seam fits its shot."""
-    shots, run = [], 0
-    for k, (row, (sid, t)) in enumerate(zip(rows, scenes)):
-        kind, move = row.get("kind"), kinds[sid] if k else "open"
-        if kind not in LAUNCH_KINDS:
-            cues_error("invalid kind", "%r kind must be one of %s" % (sid, ", ".join(LAUNCH_KINDS)))
-        if move in ("shrink", "recap") and shots[-1]["kind"] != "screen":
-            cues_error("invalid in", "%r in %s keeps the screen before it, but %r is %s" % (sid, move, shots[-1]["id"], shots[-1]["kind"]))
-        if move == "shrink" and kind != "screen":
-            cues_error("invalid in", "%r in shrink opens a screen, not %s" % (sid, kind))
-        if (kind == "recap") != (move == "recap"):
-            cues_error("invalid in", "%r: a recap opens with in recap, and in recap opens a recap" % sid)
-        run = run + 1 if move == "shrink" else 0
-        if run > 4:
-            cues_error("invalid in", "%r is the fifth shrink in a row; the screen has four corners" % sid)
-        shots.append({"id": sid, "kind": kind, "in": move, "t": t, "dur": round(LAUNCH_IN[move]["frames"] / 60.0, 4) if k else 0.0})
-    for a, b in zip(shots, shots[1:] + [{"t": ec}]):
-        a["end"] = b["t"]
-        if a["dur"] > a["end"] - a["t"]:
-            cues_error("shot too short", "%r lasts %.2fs, shorter than its %s seam of %.2fs" % (a["id"], a["end"] - a["t"], a["in"], a["dur"]))
-    return shots
-
-
-def chatflow_shots(rows, scenes, kinds, ec):
-    """chatflow: the shot list the kit reads. wipe opens the dark kinetic shot, iris opens a light shot out of it, and zoom
-    grows an element of the shot before it, so it follows a diagram or an app. Each seam fits its shot (CHATFLOW_IN)."""
-    shots = []
-    for k, (row, (sid, t)) in enumerate(zip(rows, scenes)):
-        kind, move = row.get("kind"), kinds[sid] if k else "open"
-        if kind not in CHATFLOW_KINDS:
-            cues_error("invalid kind", "%r kind must be one of %s" % (sid, ", ".join(CHATFLOW_KINDS)))
-        if move == "wipe" and kind != "kinetic":
-            cues_error("invalid in", "%r in wipe slides the dark panel in, so it opens a kinetic shot, not %s" % (sid, kind))
-        if move == "iris" and (shots[-1]["kind"] != "kinetic" or kind == "kinetic"):
-            cues_error("invalid in", "%r in iris opens a light shot out of a kinetic one; %r is %s" % (sid, shots[-1]["id"], shots[-1]["kind"]))
-        if move == "zoom" and shots[-1]["kind"] not in ("diagram", "app"):
-            cues_error("invalid in", "%r in zoom grows an element of a diagram or app shot; %r is %s" % (sid, shots[-1]["id"], shots[-1]["kind"]))
-        shots.append({"id": sid, "kind": kind, "in": move, "t": t, "dur": round(CHATFLOW_IN[move]["frames"] / 30.0, 4) if k else 0.0})
-    for a, b in zip(shots, shots[1:] + [{"t": ec}]):
-        a["end"] = b["t"]
-        if a["dur"] > a["end"] - a["t"]:
-            cues_error("shot too short", "%r lasts %.2fs, shorter than its %s seam of %.2fs" % (a["id"], a["end"] - a["t"], a["in"], a["dur"]))
-    return shots
-
-
-CLEANUI = resolve_cleanui() if CUED else {}
+CUES = resolve_cues() if CUED else {}
 if CUED:
-    SC = CLEANUI["scenes"]
-    if PC or LAUNCH or CHATFLOW:   # one canvas clip carries every shot; the camera, not a HyperFrames seam, moves between them
-        SC = [("canvas", 0.00), SC[-1]]
+    SC = CUES["scenes"]
     START = dict(SC)
     END = round(SC[-1][1] + EC_DUR, 2)
     NEXT = {sid: (SC[k + 1][1] if k + 1 < len(SC) else END) for k, (sid, _) in enumerate(SC)}
     DUR = {sid: round(NEXT[sid] - START[sid], 2) for sid in START}
-    if LAUNCH:   # the laptop pulls back under the end card, so the canvas lasts to the end
-        DUR["canvas"] = round(END - START["canvas"], 2)
-
-
-def cleanui_seams():
+def cue_seams():
     """One ledger row per scene change. A slide is a seam-stamp `cut` row (x, dir -1) with blur tweens in SLIDES.
     A fade and a hard cut are type "hard" rows (visibility only); a fade also gets an opacity tween in SLIDES.
     A swoosh follows the spec's swoosh flag."""
     seams, slides = [], []
     for k in range(1, len(SC)):
         a, b = SC[k - 1][0], SC[k][0]
-        spec = CLEANUI_IN[CLEANUI["in"][b]]
-        if PC or CHATFLOW:   # the cut into the end card is silent (measured)
-            spec = dict(spec, swoosh=False)
-        if CHATFLOW:   # the kit blurs the last shot for 4 frames before the cut
-            spec = dict(spec, technique="blur cut")
+        spec = CUES_IN[CUES["in"][b]]
         exit_side = {"selector": "#w-" + a, "axis": spec["axis"], "dir": spec["dir"]}
         entry_side = {"selector": "#w-" + b, "axis": spec["axis"], "dir": spec["dir"]}
         row = {"id": "%s->%s" % (a, b), "cut": SC[k][1], "swoosh": spec["swoosh"], "technique": spec["technique"]}
-        if LAUNCH:   # the end pull: the canvas stays on screen under the end card, so the seam hides nothing
-            del exit_side["selector"]
-            row["technique"] = "end pull"
         if spec["kind"] in ("fade", "cut"):
             row["type"] = "hard"
         if spec["kind"] != "cut":
@@ -790,7 +474,7 @@ def cleanui_seams():
 
 
 if CUED:
-    CLEANUI_SEAMS, CLEANUI_SLIDES = cleanui_seams()
+    CUE_SEAMS, CUE_SLIDES = cue_seams()
 
 
 
@@ -824,45 +508,21 @@ def pinned_file(sid, clip, what):
 
 
 def resolve_media():
-    """cleanui: a scene may show one media card, the author's muted clip or image, filled into its @@media:<id>@@ slot."""
+    """Cues: a scene may show one media card, the author's muted clip or image, filled into its @@media:<id>@@ slot."""
     return {row["id"]: pinned_file(row["id"], row["media"], "media")
             for row in json.load(io.open("cues.json", encoding="utf-8"))["scenes"] if "media" in row}
 
 
-MEDIA = resolve_media() if THEME == "cleanui" else {}
-
-PC_FILES = sorted(os.path.join("assets/promptcanvas/kit", f) for f in os.listdir("assets/promptcanvas/kit")
-                  if f.endswith(".js")) if PC and os.path.isdir("assets/promptcanvas/kit") else []
-if PC and not PC_FILES:
-    raise SystemExit("assets/promptcanvas/kit is missing; copy it from the skill's assets/promptcanvas")
-LAUNCH_FILES = sorted(os.path.join("assets/launch/kit", f) for f in os.listdir("assets/launch/kit")
-                      if f.endswith(".js") and f != "glb.js") if LAUNCH and os.path.isdir("assets/launch/kit") else []
-if LAUNCH and not LAUNCH_FILES:
-    raise SystemExit("assets/launch/kit is missing; copy it from the skill's assets/launch")
-CHATFLOW_FILES = sorted(os.path.join("assets/chatflow/kit", f) for f in os.listdir("assets/chatflow/kit")
-                        if f.endswith(".js") and f != "glb.js") if CHATFLOW and os.path.isdir("assets/chatflow/kit") else []
-if CHATFLOW and not CHATFLOW_FILES:
-    raise SystemExit("assets/chatflow/kit is missing; copy it from the skill's assets/chatflow")
-if THEME in ("stickman", "promptcanvas", "launch", "chatflow"):   # the kit and the timeline must draw from seek time only, as neon3d's vignettes do
-    for f in {"stickman": ["assets/stickman/kit.js", "parts/timeline.js"],
-              "promptcanvas": PC_FILES + ["parts/timeline.js", "parts/stage.part"],
-              "launch": LAUNCH_FILES + ["parts/timeline.js", "parts/stage.part"],
-              "chatflow": CHATFLOW_FILES + ["parts/timeline.js", "parts/stage.part"]}.get(THEME, ["parts/timeline.js"]):
-        text = io.open(f, encoding="utf-8").read()
-        for pat in NEON_BANNED:
-            m = re.search(pat, text)
-            if m:
-                cues_error("banned API", "%s:%d uses %r; frames must depend on seek time only"
-                           % (f, text.count("\n", 0, m.start()) + 1, m.group(0)))
+MEDIA = resolve_media() if CUED else {}
 
 def look_css():
     """The look as CSS: --<role> per palette colour, --bg-<key> per background colour, --caption-<key> per caption colour.
-    cleanui and stickman also get their page pattern (#bg) from background.kind; neon3d draws its background from --bg-* in theme.css."""
+    The cues format gets its page pattern (#bg) from background.kind."""
     def vars_of(section, prefix=""):
         return " ".join("--%s%s:%s;" % (prefix, k, v) for k, v in LOOK[section].items() if isinstance(v, str) and look.HEX.fullmatch(v))
     rules = ["      :root {", "        " + vars_of("palette"), "        " + vars_of("background", "bg-"),
              "        " + vars_of("caption", "caption-"), "      }"]
-    if CUED and not LAUNCH and not CHATFLOW:   # launch and chatflow draw their #bg in theme.css
+    if CUED:
         bg, pitch = LOOK["background"], LOOK["background"]["pitch"]
         if bg["kind"] == "dots":
             body = ("background-image:radial-gradient(circle, var(--bg-color) 3px, transparent 3.5px); "
@@ -905,7 +565,7 @@ html = html.replace("/* @geo */", "var GEO = %s;" % json.dumps({"tk": TK_X}), 1)
 if VIGNETTED:
     assert html.count("@@vignettes@@") == 1
     vignette_data = [{"id": v["id"], "t": v["t"], "end": v["end"], "in": v["in"], "beats": v["beats"]} for v in VIGNETTES]
-    if THEME == "toon3d":
+    if VIGNETTED:
         for row, v in zip(vignette_data, VIGNETTES):
             row["light"] = v["light"]
     html = html.replace("@@vignettes@@", json.dumps(vignette_data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"), 1)
@@ -924,62 +584,36 @@ for sid, (f, start) in MEDIA.items():   # the scene that holds a video stays unt
 if "@@media@@" in html:
     html = html.replace("@@media@@", json.dumps([["#m-" + s, START[s]] for s in MEDIA], separators=(",", ":")), 1)
 elif MEDIA:
-    cues_error("invalid media", "parts/ has no @@media@@ token; copy timeline.js from the cleanui template")
+    cues_error("invalid media", "parts/ has no @@media@@ token; copy timeline.js from the AI Workflow Explainers template")
 html = html.replace("@@vo@@", "%.2f" % min(VO, START["ec"])).replace("@@end@@", "%.2f" % END)   # trailing silence stops at the end card
 if CUED:
-    for name, t in CLEANUI["beats"].items():
+    for name, t in CUES["beats"].items():
         html = html.replace("@@t:%s@@" % name, "%.3f" % t)
-if PC:
-    for shot in CLEANUI["shots"]:   # every shot needs its element: a station for a prompt, a card for a card
-        el = "st-" if shot["kind"] == "prompt" else "c-" if shot["kind"] in PC_CARDS else None
-        if el and html.count('id="%s%s"' % (el, shot["id"])) != 1:
-            cues_error("missing shot element", "%r is a %s, so parts/scenes.part needs exactly one id=\"%s%s\""
-                       % (shot["id"], shot["kind"], el, shot["id"]))
-    assert html.count("@@shots@@") == 1
-    html = html.replace("@@shots@@", json.dumps(CLEANUI["shots"], ensure_ascii=False, separators=(",", ":")), 1)
-elif LAUNCH or CHATFLOW:
-    for shot in CLEANUI["shots"]:   # every shot needs its element
-        if html.count('id="s-%s"' % shot["id"]) != 1:
-            cues_error("missing shot element", "%r needs exactly one id=\"s-%s\" in parts/scenes.part" % (shot["id"], shot["id"]))
-    assert html.count("@@shots@@") == 1
-    html = html.replace("@@shots@@", json.dumps(CLEANUI["shots"], ensure_ascii=False, separators=(",", ":")), 1)
-elif CUED:
+if CUED:
     assert html.count("@@slides@@") == 1
-    html = html.replace("@@slides@@", json.dumps(CLEANUI_SLIDES, separators=(",", ":")))
+    html = html.replace("@@slides@@", json.dumps(CUE_SLIDES, separators=(",", ":")))
     assert html.count("@@bands@@") == 1
-    html = html.replace("@@bands@@", json.dumps([[START[s], CLEANUI_BANDS[v]] for s, v in CLEANUI["bands"].items()],
+    html = html.replace("@@bands@@", json.dumps([[START[s], CUES_BANDS[v]] for s, v in CUES["bands"].items()],
                                                 separators=(",", ":")))
 assert "@@" not in html, "unfilled token: " + html[html.index("@@") - 40: html.index("@@") + 40]
 assert "<!-- @" not in html and "/* @" not in html, "unfilled placeholder"
 io.open("index.html", "w", encoding="utf-8").write(html)
 
-# the seam ledger: every cut is a Z blur push, except cleanui's slides and hard cuts (cleanui_seams)
+# the seam ledger: every cut is a Z blur push, except cue slides and hard cuts (cue_seams)
 seams = []
 if CUED:
-    seams = CLEANUI_SEAMS
+    seams = CUE_SEAMS
 else:
     for k in range(1, len(SC)):
         a, b = SC[k - 1][0], SC[k][0]
         seams.append({"id": "%s->%s" % (a, b), "cut": SC[k][1], "technique": "blur push", "blur": 10,
                       "exit": {"selector": "#w-" + a, "axis": "z", "dir": 1},
                       "entry": {"selector": "#w-" + b, "axis": "z", "dir": 1}})
-if MACRO:   # the kit fades the last shot to black (seams.js fadeOut, P29); the end card then cuts in, silent
-    for s in seams:
-        s.update(swoosh=False, type="hard", technique="fade to black")
-        s["exit"]["axis"] = s["entry"]["axis"] = "x"   # a hard switch: seam-stamp gives a z row a blurred, scaled entry
 ledger = {"fps": 30, "seams": seams}
 if CUED:  # add-sfx.py reads these: each beat sound, at its recorded time
-    ledger["cues"] = CLEANUI["sfx"]
-if THEME == "toon3d":  # add-sfx.py reads these: a swoosh per hard cut and the rationed row sfx
+    ledger["cues"] = CUES["sfx"]
+if VIGNETTED:  # add-sfx.py reads these: a swoosh per hard cut and the rationed row sfx
     ledger["cues"] = toon_cues(VIGNETTES, START["ec"])
-if MACRO:  # add-sfx.py reads these: a boom per big move and the row sfx
-    ledger["cues"] = macro_cues(VIGNETTES, START["ec"])
-if PAPER:  # add-sfx.py reads these: a flap or slap per hinge move and the row sfx
-    ledger["cues"] = paper_cues(VIGNETTES, START["ec"])
-if PC:  # camera moves between shots live inside the canvas: not HyperFrames seams
-    ledger["shots"] = [{k: s[k] for k in ("id", "kind", "in", "t", "end", "dur", "station")} for s in CLEANUI["shots"]]
-if LAUNCH or CHATFLOW:  # shot seams live inside the canvas: not HyperFrames seams
-    ledger["shots"] = [{k: s[k] for k in ("id", "kind", "in", "t", "end", "dur")} for s in CLEANUI["shots"]]
 if VIGNETTED:  # vignette transitions live inside the theme's 3D scene: not HyperFrames seams
     ledger["vignettes"] = [{k: v[k] for k in ("id", "t", "end", "in")} for v in VIGNETTES]
 io.open("ledger.json", "w", encoding="utf-8").write(json.dumps(ledger, ensure_ascii=False, indent=1))

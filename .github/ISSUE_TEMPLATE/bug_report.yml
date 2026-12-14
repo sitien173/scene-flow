@@ -20,10 +20,10 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: theme
+    id: template
     attributes:
-      label: Theme
-      options: [neon3d, toon3d, macro3d, papercraft, cleanui, stickman, promptcanvas, launch, chatflow, Not theme related]
+      label: Template and series
+      options: [everyday-science/how-things-work, ai-workflow-explainers/tool-workflows, Not template related]
   - type: input
     id: os
     attributes:

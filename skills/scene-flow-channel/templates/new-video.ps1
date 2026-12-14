@@ -1,9 +1,9 @@
 # Create videos\<yyyy-mm>-<slug>\ with scene-flow, then apply the branding from brand\brand.json.
-# usage: powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <neon3d|toon3d|macro3d|papercraft|cleanui|stickman|promptcanvas|launch|chatflow> [voice-recording] [-Format 9x16|16x9]
+# usage: powershell -ExecutionPolicy Bypass -File .\new-video.ps1 <slug> "Video name" <template-slug/series> [voice-recording] [-Format 9x16|16x9]
 param(
   [Parameter(Mandatory = $true)][ValidatePattern('^[a-z0-9]+(-[a-z0-9]+)*$')][string]$Slug,
   [Parameter(Mandatory = $true)][string]$Name,
-  [Parameter(Mandatory = $true)][ValidateSet('neon3d', 'toon3d', 'macro3d', 'papercraft', 'cleanui', 'stickman', 'promptcanvas', 'launch', 'chatflow')][string]$Theme,
+  [Parameter(Mandatory = $true)][string]$Template,
   [string]$Voice,
   [ValidateSet('9x16', '16x9')][string]$Format = '9x16'
 )
@@ -28,12 +28,13 @@ try {
       Select-Object -Last 1 -ExpandProperty FullName
   }
   if (-not $skill) { $skill = '__SCENE_FLOW_SKILL__' }
-  if (-not (Test-Path (Join-Path $skill 'scripts/new-project.py'))) { throw 'scene-flow skill not found; set SCENE_FLOW_SKILL in ~/.config/scene-flow/.env' }
+  $sampling = Join-Path (Split-Path $skill -Parent) 'style-sampling'
+  if (-not (Test-Path (Join-Path $sampling 'scripts/new-episode.py'))) { throw 'scene-flow skill not found; set SCENE_FLOW_SKILL in ~/.config/scene-flow/.env' }
 
-  $projectArgs = @((Join-Path $skill 'scripts/new-project.py'), $dest, '--name', $Name, '--theme', $Theme, '--format', $Format)
+  $projectArgs = @((Join-Path $sampling 'scripts/new-episode.py'), $dest, '--name', $Name, '--template', $Template, '--format', $Format)
   if ($Voice) { $projectArgs += @('--voice', $Voice) }
   & python @projectArgs
-  if ($LASTEXITCODE -ne 0) { throw "new-project.py failed with exit code $LASTEXITCODE" }
+  if ($LASTEXITCODE -ne 0) { throw "new-episode.py failed with exit code $LASTEXITCODE" }
   Copy-Item -Path 'brand/logos/*' -Destination (Join-Path $dest 'assets/logos') -Recurse -Force
 
   $branding = @'

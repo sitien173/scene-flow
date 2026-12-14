@@ -158,7 +158,6 @@ run twice and confirm the element count does not change.
 
 ## Type
 
-- **Neon3d uses Be Vietnam Pro 600, 700 and 800.**
 - **Never use DM Mono on Vietnamese.** DM Mono has no Vietnamese subset.
 - **`line-height` under 1.14 on Vietnamese** stacks tone marks into the line above.
   Prompt cards want 1.42.

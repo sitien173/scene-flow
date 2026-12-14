@@ -41,7 +41,10 @@ jobs:
       - name: Agent Skills spec
         run: python3 tests/spec-check.py
 
-      - name: Theme guides teach style, not pixels
+      - name: New episode tests
+        run: python3 tests/new-episode-test.py
+
+      - name: Template guides teach style, not pixels
         run: python3 tests/guide-style-check.py
 
       # Tests skills/scene-flow/scripts/postiz.py; ffmpeg and ffprobe come from Install tools.
@@ -71,89 +74,26 @@ jobs:
           grep -q " NOTICE" /tmp/pack.txt
           ! grep -E " (tests|docs|\.github)/|references/videos/" /tmp/pack.txt
 
-      - name: Theme fixture hash
+      - name: Template fixture hash
         run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check" | tail -1)"
+          got="$(bash tests/template-fixture.sh "$RUNNER_TEMP/sf-check" | tail -1)"
           echo "$got"
-          test "$got" = a19efe35c663982de3bf18e9557bf5f97d37341c9c8fb0e97aed0e5e3759667e
-
-      - name: Neon3d build checks
-        run: python3 tests/neon3d-build-test.py
+          test "$got" = de8050a5256a66fdfb17482ede6fbea42e8c978e0dbd5150eda6d9b45790470c
 
       - name: GLB loader checks
         run: node tests/glb-test.mjs
 
-      - name: Cleanui build checks
-        run: python3 tests/cleanui-build-test.py
+      - name: AI workflow build checks
+        run: python3 tests/ai-workflow-explainers-build-test.py
 
-      - name: Cleanui fixture hash
+      - name: AI workflow fixture hash
         run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-cleanui" --theme cleanui | tail -1)"
+          got="$(bash tests/template-fixture.sh "$RUNNER_TEMP/sf-check-workflow" --template ai-workflow-explainers/tool-workflows | tail -1)"
           echo "$got"
           test "$got" = 0615c83b96d2b0c87590b3598890919b47c50ee7d5a5d69cb21cd8e6be260d89
 
-      - name: Stickman build checks
-        run: python3 tests/stickman-build-test.py
-
-      - name: Stickman fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-stickman" --theme stickman | tail -1)"
-          echo "$got"
-          test "$got" = b68bbf7de19403660e60b4a3832f6e0aaf75c428d145f8771d65c909b6decb01
-
-      - name: Toon3d build checks
-        run: python3 tests/toon3d-build-test.py
-
-      - name: Toon3d fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-toon3d" --theme toon3d | tail -1)"
-          echo "$got"
-          test "$got" = de8050a5256a66fdfb17482ede6fbea42e8c978e0dbd5150eda6d9b45790470c
-
-      - name: Macro3d build checks
-        run: python3 tests/macro3d-build-test.py
-
-      - name: Macro3d fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-macro3d" --theme macro3d | tail -1)"
-          echo "$got"
-          test "$got" = 32a7c4a1c2d24ef35d90ece6953da2590c865a157e72f1950dba36fad9df4a2f
-
-      - name: Papercraft build checks
-        run: python3 tests/papercraft-build-test.py
-
-      - name: Papercraft fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-papercraft" --theme papercraft | tail -1)"
-          echo "$got"
-          test "$got" = 5375c73c60bb431cc10548312a3d1152320a3ffcc82c64f187251511e5423982
-
-      - name: Promptcanvas build checks
-        run: python3 tests/promptcanvas-build-test.py
-
-      - name: Promptcanvas fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-promptcanvas" --theme promptcanvas | tail -1)"
-          echo "$got"
-          test "$got" = d04b1752f7dbc45acc1f73a89f73ab5d98492d52c400a966784128cd31fb6193
-
-      - name: Launch build checks
-        run: python3 tests/launch-build-test.py
-
-      - name: Launch fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-launch" --theme launch | tail -1)"
-          echo "$got"
-          test "$got" = 299ae24c57330c0b3919864999dd0aecc6b1e05a02b01c2574f81bc40c319e10
-
-      - name: Chatflow build checks
-        run: python3 tests/chatflow-build-test.py
-
-      - name: Chatflow fixture hash
-        run: |
-          got="$(bash tests/theme-fixture.sh "$RUNNER_TEMP/sf-check-chatflow" --theme chatflow | tail -1)"
-          echo "$got"
-          test "$got" = 74d4345adfa577decc4b88ef4aca5abc4423922dc9a20718cd18e51fceac3d27
+      - name: Everyday science build checks
+        run: python3 tests/everyday-science-build-test.py
 
   actionlint:
     runs-on: ubuntu-24.04
