@@ -1,0 +1,123 @@
+      /* paper-explainers. Colours come from look.json as CSS variables (build.py). Roles in this kit:
+         --paper cream ground, --surface chip and card fill, --ink outlines and text, --accent crimson,
+         --mascot bright crimson on the night ground, --face trace lines on paper, --term the night ground,
+         --term-text trace lines on night, --term-dim the dark card, --line axes and rules, --unread dim marks. */
+      :root {
+        --serif:"Noto Serif Display","Georgia",serif;
+        --sans:"Montserrat","Arial Black",sans-serif;
+        --halo:0 0 0 6px var(--surface), 0 14px 28px rgba(0,0,0,0.20);
+        --trace:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27720%27%20height%3D%27720%27%20viewBox%3D%270%200%20720%20720%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%273%27%3E%3Cpath%20d%3D%27M70%20-10%20L70%20180%20L200%20310%20L200%20420%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%27427%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M92%20-10%20L92%20180%20L222%20310%20L222%20420%27%2F%3E%3Ccircle%20cx%3D%27222%27%20cy%3D%27427%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M114%20-10%20L114%20180%20L244%20310%20L244%20420%27%2F%3E%3Ccircle%20cx%3D%27244%27%20cy%3D%27427%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M136%20-10%20L136%20180%20L266%20310%20L266%20420%27%2F%3E%3Ccircle%20cx%3D%27266%27%20cy%3D%27427%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M470%20-10%20L470%2060%20L400%20130%20L400%20170%27%2F%3E%3Ccircle%20cx%3D%27400%27%20cy%3D%27177%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M492%20-10%20L492%2060%20L422%20130%20L422%20170%27%2F%3E%3Ccircle%20cx%3D%27422%27%20cy%3D%27177%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M514%20-10%20L514%2060%20L444%20130%20L444%20170%27%2F%3E%3Ccircle%20cx%3D%27444%27%20cy%3D%27177%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M560%20330%20L560%20450%20L650%20540%20L650%20680%27%2F%3E%3Ccircle%20cx%3D%27650%27%20cy%3D%27687%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M582%20330%20L582%20450%20L672%20540%20L672%20680%27%2F%3E%3Ccircle%20cx%3D%27672%27%20cy%3D%27687%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M604%20330%20L604%20450%20L694%20540%20L694%20680%27%2F%3E%3Ccircle%20cx%3D%27694%27%20cy%3D%27687%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M626%20330%20L626%20450%20L716%20540%20L716%20680%27%2F%3E%3Ccircle%20cx%3D%27716%27%20cy%3D%27687%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M260%20560%20L260%20600%20L200%20660%20L200%20710%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%27717%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M282%20560%20L282%20600%20L222%20660%20L222%20710%27%2F%3E%3Ccircle%20cx%3D%27222%27%20cy%3D%27717%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M304%20560%20L304%20600%20L244%20660%20L244%20710%27%2F%3E%3Ccircle%20cx%3D%27244%27%20cy%3D%27717%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M720%20250%20L600%20250%20L540%20190%20L420%20190%27%2F%3E%3Ccircle%20cx%3D%27413%27%20cy%3D%27190%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M720%20272%20L590%20272%20L530%20212%20L420%20212%27%2F%3E%3Ccircle%20cx%3D%27413%27%20cy%3D%27212%27%20r%3D%276%27%2F%3E%3Cpath%20d%3D%27M0%20600%20L120%20600%20L170%20650%20L230%20650%27%2F%3E%3Ccircle%20cx%3D%27237%27%20cy%3D%27650%27%20r%3D%276%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+      }
+      html, body { width:1080px; height:1920px; margin:0; padding:0; overflow:hidden; background:var(--paper); }
+      body { color:var(--ink); font-family:var(--serif); font-stretch:68%; -webkit-font-smoothing:antialiased; }
+      #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--paper); }
+      #bg { position:absolute; inset:0; }
+
+      .scene { position:absolute; inset:0; z-index:1; }
+      .wrap { position:absolute; inset:0; will-change:transform, opacity; }
+
+      /* grounds: a paper scene shows the page and its #bg pattern; night and red scenes are opaque */
+      .g-night { background:var(--term); }
+      .g-red { background:var(--accent); }
+      .pat { position:absolute; inset:0; pointer-events:none; }
+      .pat.traces { background:var(--face); -webkit-mask-image:var(--trace); mask-image:var(--trace);
+                    -webkit-mask-size:720px 720px; mask-size:720px 720px; }
+      .g-night .pat.traces { background:var(--term-text); }
+      .g-red .pat.traces { background:color-mix(in srgb, var(--ink) 18%, transparent); }
+      .pat.grain { background-image:radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 1.6px, transparent 2px);
+                   background-size:11px 11px; }
+      .glow { position:absolute; left:50%; top:50%; width:1400px; height:1400px; margin:-700px 0 0 -700px; border-radius:50%;
+              background:radial-gradient(circle, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 62%); }
+      /* the seam veils: kit seams fade them in over the outgoing scene */
+      .veil { position:absolute; inset:0; opacity:0; pointer-events:none; }
+      .veil.mul { mix-blend-mode:multiply; }
+
+      /* the content box: every scene centres its content here. In 9:16 it sits under the top caption band and keeps
+         clear of TikTok's action rail, which narrows the safe zone below 840 px */
+      .stage { position:absolute; left:120px; right:300px; top:470px; bottom:680px; display:flex; flex-direction:column;
+               align-items:center; justify-content:center; gap:40px; }
+      .line { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:28px 40px; }
+      .head { position:absolute; left:0; top:-12px; display:flex; align-items:center; gap:24px; }
+
+      /* type */
+      .hero { font-family:var(--sans); font-weight:800; font-size:200px; line-height:0.95; letter-spacing:-2px; color:var(--ink); }
+      .hero.lite { color:var(--surface); }
+      .label { font-style:italic; font-size:80px; line-height:1.05; color:var(--accent); white-space:nowrap; }
+      .label.lite { color:var(--mascot); }
+      .label.soft { color:var(--surface); }
+      .note { font-style:italic; font-size:56px; line-height:1.1; color:var(--ink); }
+
+      /* step badge: crimson disc, ink ring, white halo */
+      .badge { width:120px; height:120px; border-radius:50%; background:var(--accent); border:5px solid var(--ink);
+               box-shadow:var(--halo); display:flex; align-items:center; justify-content:center; flex:none;
+               font-family:var(--sans); font-weight:800; font-size:76px; color:var(--on-accent); }
+
+      /* token chips: serif words in outlined white chips; .hot is the crimson chip */
+      .row { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+      .chip { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; height:80px; padding:0 14px;
+              border:4px solid var(--ink); border-radius:16px; background:var(--surface); color:var(--ink);
+              font-size:52px; line-height:1; white-space:nowrap; box-shadow:var(--halo); }
+      .chip.hot { background:var(--accent); color:var(--on-accent); }
+      /* an equal-column row: arcs and bars line up with its cells */
+      .eq { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; justify-items:center; width:100%; }
+      .arcs { width:100%; height:300px; overflow:visible; }
+      .arcs path { fill:none; stroke:var(--unread); stroke-width:4; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+      .arcs path.hot { stroke:var(--accent); stroke-width:9; }
+      .g-night .arcs path.hot { stroke:var(--mascot); }
+      .bars { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; justify-items:center; align-items:end; width:100%; height:220px; }
+      .bar { width:36px; border:4px solid var(--ink); border-radius:8px; background:var(--unread); box-sizing:border-box; }
+      .bar.hot { background:var(--accent); }
+      .g-night .bar { border-color:var(--surface); }
+
+      /* dark card with a bold label; .card.lite is the white card */
+      .card { display:flex; align-items:center; justify-content:center; box-sizing:border-box; padding:0 56px; height:180px;
+              border:5px solid var(--ink); border-radius:26px; background:var(--term-dim); box-shadow:var(--halo);
+              font-family:var(--sans); font-weight:800; font-size:80px; color:var(--surface); white-space:nowrap; }
+      .card.lite { background:var(--surface); color:var(--ink); }
+      .deck { display:flex; gap:28px; justify-content:center; perspective:1400px; }
+      .deck .card { width:150px; height:200px; padding:0; }
+      .deck svg { width:110px; height:110px; }
+
+      /* callout pill and its leader */
+      .pill { display:inline-flex; align-items:center; box-sizing:border-box; height:116px; padding:0 56px; border:5px solid var(--ink);
+              border-radius:58px; background:var(--accent); color:var(--on-accent); font-size:68px; white-space:nowrap; box-shadow:var(--halo); }
+      .leader { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+      .leader path { fill:none; stroke:var(--accent); stroke-width:6; stroke-linecap:round; }
+
+      /* stickers: drawn art or a photo with a white border, a shadow and a slight tilt */
+      .sticker { display:inline-flex; padding:14px; border-radius:20px; background:var(--surface); box-shadow:0 16px 34px rgba(0,0,0,0.26); }
+      .sticker svg { width:240px; height:300px; }
+      .people { display:flex; gap:14px; }
+      .people svg { width:120px; height:130px; }
+
+      /* diagrams: SVG in a fixed viewBox, scaled to the stage width */
+      .diagram { width:100%; height:auto; overflow:visible; }
+      .net .edge { stroke:var(--ink); stroke-width:3; opacity:0.35; }
+      .net .node { fill:var(--surface); stroke:var(--ink); stroke-width:6; }
+      .net .x { stroke:var(--accent); stroke-width:9; stroke-linecap:round; }
+      .net .path { fill:none; stroke:var(--accent); stroke-width:12; stroke-linecap:round; stroke-linejoin:round; }
+      .chart .axis { fill:none; stroke:var(--ink); stroke-width:6; stroke-linecap:round; }
+      .chart .tip { fill:var(--ink); }
+      .chart .ln { fill:none; stroke:var(--unread); stroke-width:8; stroke-linecap:round; }
+      .chart .ln.hot { stroke:var(--accent); }
+      .chart .dot { fill:var(--accent); stroke:var(--ink); stroke-width:5; }
+      .chart text { font-family:var(--serif); font-style:italic; font-size:52px; fill:var(--ink); }
+      .chart text.hot { fill:var(--accent); }
+
+      /* media card (cues.json "media"): the author's photo or clip as a tilted sticker */
+      .media { position:absolute; left:240px; top:560px; width:600px; height:450px; object-fit:cover; box-sizing:border-box;
+               border:14px solid var(--surface); border-radius:12px; box-shadow:0 16px 34px rgba(0,0,0,0.26); }
+
+      /* captions in 9:16: word-lit lines on a paper pill, readable on every ground */
+      .kc { position:absolute; z-index:5; left:192px; right:192px; top:290px; height:160px; line-height:1.25; text-align:center; }
+      .kin { display:inline-block; padding:4px 30px 10px; border-radius:22px; background:color-mix(in srgb, var(--paper) 94%, transparent);
+             color:var(--ink); font-size:58px; line-height:1.25; white-space:nowrap; opacity:0; }
+      .kw { position:relative; display:inline-block; padding:0 6px; margin:0; }
+      .kb { position:relative; color:var(--caption-unlit); }
+
+      /* end card on the night ground */
+      #ec-logo { position:absolute; top:600px; left:420px; display:block; width:240px; height:240px; object-fit:contain; }
+      #ec-brand { position:absolute; top:880px; left:72px; width:936px; color:var(--surface); font-style:italic; font-size:120px;
+                  line-height:1.1; text-align:center; }
+      #ec-slogan { position:absolute; top:1030px; left:84px; width:912px; color:var(--mascot); font-family:var(--sans); font-weight:800;
+                   font-size:44px; line-height:1.4; text-align:center; }

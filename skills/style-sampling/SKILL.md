@@ -20,6 +20,7 @@ say so and suggest the nearest fitting angle.
 | Tech Explainers | `tech-explainers` | `neon-vignettes` | Dark neon 3D technology explainers | Topic and narration or a voice choice |
 | Everyday Science | `everyday-science` | `how-things-work` | Cartoon 3D explanations of physical processes | Topic and narration or a voice choice |
 | AI Workflow Explainers | `ai-workflow-explainers` | `tool-workflows` | Clear interface-led explanations of tools and workflows | Topic, narration or a voice choice, and relevant screen material |
+| Paper Explainers | `paper-explainers` | `research-papers` | Editorial diagram explainers of research papers and mechanisms on paper, night and crimson grounds | Topic or paper, narration or a voice choice, and optional illustrations or photos |
 
 For a style without a template, request a reference video and follow
 [the new-template guide](references/new-template.md). For a bundled template, follow

@@ -29,7 +29,8 @@ Do one step at a time and wait for the author's answer.
    - three first-video topics.
    Prefer niches where the author can show real footage or real expertise. Follow
    `style-sampling/references/topics.md` to check current topics. Offer the bundled
-   `everyday-science/how-things-work`, `ai-workflow-explainers/tool-workflows`, and `tech-explainers/neon-vignettes` templates
+   `everyday-science/how-things-work`, `ai-workflow-explainers/tool-workflows`, `tech-explainers/neon-vignettes`, and
+   `paper-explainers/research-papers` templates
    when they fit the channel.
 
 2. **Collect the channel values.** Ask for any that are missing:

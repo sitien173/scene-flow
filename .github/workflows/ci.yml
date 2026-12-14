@@ -92,6 +92,15 @@ jobs:
           echo "$got"
           test "$got" = 0615c83b96d2b0c87590b3598890919b47c50ee7d5a5d69cb21cd8e6be260d89
 
+      - name: Paper Explainers build checks
+        run: python3 tests/paper-explainers-build-test.py
+
+      - name: Paper Explainers fixture hash
+        run: |
+          got="$(bash tests/template-fixture.sh "$RUNNER_TEMP/sf-paper" --template paper-explainers/research-papers | tail -1)"
+          echo "$got"
+          test "$got" = 95b668062b9df2b3c258a87e24eadb7cf8f1165de8bea3cd5c201be05c477ba6
+
       - name: Everyday science build checks
         run: python3 tests/everyday-science-build-test.py
 

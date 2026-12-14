@@ -1,0 +1,135 @@
+      <div class="scene clip" id="sc-hook" data-start="@@start:hook@@" data-duration="@@dur:hook@@" data-track-index="1">
+        <div class="wrap g-night" id="w-hook">
+          <div class="pat traces"></div>
+          <div class="glow"></div>
+          <div class="stage">
+            <div class="line">
+              <div class="piece" style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+                <div class="hero lite" id="hook-year">2014</div>
+                <div class="label lite" id="hook-label">Toronto</div>
+              </div>
+              <div class="sticker" id="hook-doc" style="transform:rotate(-4deg);"><svg viewBox="0 0 240 300" aria-hidden="true"><use href="#pp-doc"/></svg></div>
+            </div>
+            <div class="people" id="hook-people"><svg id="hook-p0" viewBox="0 0 120 130" aria-hidden="true"><use href="#pp-person"/></svg><svg id="hook-p1" viewBox="0 0 120 130" aria-hidden="true"><use href="#pp-person"/></svg><svg id="hook-p2" viewBox="0 0 120 130" aria-hidden="true"><use href="#pp-person"/></svg><svg id="hook-p3" viewBox="0 0 120 130" aria-hidden="true"><use href="#pp-person"/></svg><svg id="hook-p4" viewBox="0 0 120 130" aria-hidden="true"><use href="#pp-person"/></svg></div>
+          </div>
+          <div class="veil"></div>
+          <div class="veil mul"></div>
+        </div>
+      </div>
+
+      <div class="scene clip" id="sc-idea" data-start="@@start:idea@@" data-duration="@@dur:idea@@" data-track-index="1">
+        <div class="wrap" id="w-idea">
+          <div class="stage">
+            <div class="head" id="idea-head"><div class="badge" id="idea-badge">1</div><div class="label" id="idea-label">dropout</div></div>
+            <svg class="diagram net" id="idea-net" viewBox="0 0 900 520" aria-hidden="true">
+              <g><line class="edge" x1="150" y1="110" x2="450" y2="60"/><line class="edge" x1="150" y1="110" x2="450" y2="160"/><line class="edge" x1="150" y1="110" x2="450" y2="260"/><line class="edge" x1="150" y1="110" x2="450" y2="360"/><line class="edge" x1="150" y1="110" x2="450" y2="460"/><line class="edge" x1="150" y1="210" x2="450" y2="60"/><line class="edge" x1="150" y1="210" x2="450" y2="160"/><line class="edge" x1="150" y1="210" x2="450" y2="260"/><line class="edge" x1="150" y1="210" x2="450" y2="360"/><line class="edge" x1="150" y1="210" x2="450" y2="460"/><line class="edge" x1="150" y1="310" x2="450" y2="60"/><line class="edge" x1="150" y1="310" x2="450" y2="160"/><line class="edge" x1="150" y1="310" x2="450" y2="260"/><line class="edge" x1="150" y1="310" x2="450" y2="360"/><line class="edge" x1="150" y1="310" x2="450" y2="460"/><line class="edge" x1="150" y1="410" x2="450" y2="60"/><line class="edge" x1="150" y1="410" x2="450" y2="160"/><line class="edge" x1="150" y1="410" x2="450" y2="260"/><line class="edge" x1="150" y1="410" x2="450" y2="360"/><line class="edge" x1="150" y1="410" x2="450" y2="460"/><line class="edge" x1="450" y1="60" x2="750" y2="110"/><line class="edge" x1="450" y1="60" x2="750" y2="210"/><line class="edge" x1="450" y1="60" x2="750" y2="310"/><line class="edge" x1="450" y1="60" x2="750" y2="410"/><line class="edge" x1="450" y1="160" x2="750" y2="110"/><line class="edge" x1="450" y1="160" x2="750" y2="210"/><line class="edge" x1="450" y1="160" x2="750" y2="310"/><line class="edge" x1="450" y1="160" x2="750" y2="410"/><line class="edge" x1="450" y1="260" x2="750" y2="110"/><line class="edge" x1="450" y1="260" x2="750" y2="210"/><line class="edge" x1="450" y1="260" x2="750" y2="310"/><line class="edge" x1="450" y1="260" x2="750" y2="410"/><line class="edge" x1="450" y1="360" x2="750" y2="110"/><line class="edge" x1="450" y1="360" x2="750" y2="210"/><line class="edge" x1="450" y1="360" x2="750" y2="310"/><line class="edge" x1="450" y1="360" x2="750" y2="410"/><line class="edge" x1="450" y1="460" x2="750" y2="110"/><line class="edge" x1="450" y1="460" x2="750" y2="210"/><line class="edge" x1="450" y1="460" x2="750" y2="310"/><line class="edge" x1="450" y1="460" x2="750" y2="410"/></g>
+              <g></g>
+              <g><circle class="node off" id="idea-net-n00" cx="150" cy="110" r="34"/><circle class="node" cx="150" cy="210" r="34"/><circle class="node" cx="150" cy="310" r="34"/><circle class="node" cx="150" cy="410" r="34"/><circle class="node" cx="450" cy="60" r="34"/><circle class="node" cx="450" cy="160" r="34"/><circle class="node off" id="idea-net-n12" cx="450" cy="260" r="34"/><circle class="node" cx="450" cy="360" r="34"/><circle class="node off" id="idea-net-n14" cx="450" cy="460" r="34"/><circle class="node" cx="750" cy="110" r="34"/><circle class="node off" id="idea-net-n21" cx="750" cy="210" r="34"/><circle class="node" cx="750" cy="310" r="34"/><circle class="node" cx="750" cy="410" r="34"/></g>
+              <g><path class="x" id="idea-net-x00" d="M130 90 L170 130 M170 90 L130 130"/><path class="x" id="idea-net-x12" d="M430 240 L470 280 M470 240 L430 280"/><path class="x" id="idea-net-x14" d="M430 440 L470 480 M470 440 L430 480"/><path class="x" id="idea-net-x21" d="M730 190 L770 230 M770 190 L730 230"/></g>
+            </svg>
+          </div>
+          <div class="veil"></div>
+          <div class="veil mul"></div>
+        </div>
+      </div>
+
+      <div class="scene clip" id="sc-memo" data-start="@@start:memo@@" data-duration="@@dur:memo@@" data-track-index="1">
+        <div class="wrap" id="w-memo">
+          <div class="pat traces"></div>
+          <div class="stage">
+            <div class="row" id="memo-a"><span class="chip" id="memo-a0">the</span><span class="chip" id="memo-a1">cat</span><span class="chip" id="memo-a2">sat</span><span class="chip" id="memo-a3">on</span><span class="chip" id="memo-a4">the</span><span class="chip" id="memo-a5">mat</span></div>
+            <div class="row" id="memo-b"><span class="chip" id="memo-b0">the</span><span class="chip" id="memo-b1">cat</span><span class="chip" id="memo-b2">sat</span><span class="chip" id="memo-b3">on</span><span class="chip" id="memo-b4">the</span><span class="chip" id="memo-b5">mat</span></div>
+            <div class="pill" id="memo-pill">copies, not rules</div>
+          </div>
+          <div class="veil"></div>
+          <div class="veil mul"></div>
+        </div>
+      </div>
+
+      <div class="scene clip" id="sc-half" data-start="@@start:half@@" data-duration="@@dur:half@@" data-track-index="1">
+        <div class="wrap g-red" id="w-half">
+          <div class="pat grain"></div>
+          <div class="stage">
+            <div class="hero lite" id="half-count">0%</div>
+            <div class="label soft" id="half-label">of the hidden units</div>
+          </div>
+          <div class="veil"></div>
+          <div class="veil mul"></div>
+        </div>
+      </div>
+
+      <div class="scene clip" id="sc-alone" data-start="@@start:alone@@" data-duration="@@dur:alone@@" data-track-index="1">
+        <div class="wrap g-night" id="w-alone">
+          <div class="pat traces"></div>
+          <div class="stage">
+            <svg class="arcs" id="alone-arcs" aria-hidden="true"></svg>
+            <div class="eq" id="alone-row"><span class="chip" id="alone-c0">fur</span><span class="chip" id="alone-c1">ear</span><span class="chip" id="alone-c2">eye</span><span class="chip" id="alone-c3">paw</span><span class="chip" id="alone-c4">tail</span><span class="chip hot" id="alone-c5">cat</span></div>
+            <div class="bars" id="alone-bars"><div class="bar" id="alone-b0" style="height:52%;"></div><div class="bar" id="alone-b1" style="height:46%;"></div><div class="bar" id="alone-b2" style="height:58%;"></div><div class="bar" id="alone-b3" style="height:44%;"></div><div class="bar" id="alone-b4" style="height:50%;"></div><div></div></div>
+          </div>
+          <div class="veil"></div>
+          <div class="veil mul"></div>
+        </div>
+      </div>
+
+      <div class="scene clip" id="sc-paths" data-start="@@start:paths@@" data-duration="@@dur:paths@@" data-track-index="1">
+        <div class="wrap" id="w-paths">
+          <div class="stage">
+            <div class="head piece" id="paths-head"><div class="badge" id="paths-badge">2</div><div class="label" id="paths-label">backup paths</div></div>
+            <div class="piece" style="width:100%;"><svg class="diagram net" id="paths-net" viewBox="0 0 900 520" aria-hidden="true">
+              <g><line class="edge" x1="150" y1="110" x2="450" y2="60"/><line class="edge" x1="150" y1="110" x2="450" y2="160"/><line class="edge" x1="150" y1="110" x2="450" y2="260"/><line class="edge" x1="150" y1="110" x2="450" y2="360"/><line class="edge" x1="150" y1="110" x2="450" y2="460"/><line class="edge" x1="150" y1="210" x2="450" y2="60"/><line class="edge" x1="150" y1="210" x2="450" y2="160"/><line class="edge" x1="150" y1="210" x2="450" y2="260"/><line class="edge" x1="150" y1="210" x2="450" y2="360"/><line class="edge" x1="150" y1="210" x2="450" y2="460"/><line class="edge" x1="150" y1="310" x2="450" y2="60"/><line class="edge" x1="150" y1="310" x2="450" y2="160"/><line class="edge" x1="150" y1="310" x2="450" y2="260"/><line class="edge" x1="150" y1="310" x2="450" y2="360"/><line class="edge" x1="150" y1="310" x2="450" y2="460"/><line class="edge" x1="150" y1="410" x2="450" y2="60"/><line class="edge" x1="150" y1="410" x2="450" y2="160"/><line class="edge" x1="150" y1="410" x2="450" y2="260"/><line class="edge" x1="150" y1="410" x2="450" y2="360"/><line class="edge" x1="150" y1="410" x2="450" y2="460"/><line class="edge" x1="450" y1="60" x2="750" y2="110"/><line class="edge" x1="450" y1="60" x2="750" y2="210"/><line class="edge" x1="450" y1="60" x2="750" y2="310"/><line class="edge" x1="450" y1="60" x2="750" y2="410"/><line class="edge" x1="450" y1="160" x2="750" y2="110"/><line class="edge" x1="450" y1="160" x2="750" y2="210"/><line class="edge" x1="450" y1="160" x2="750" y2="310"/><line class="edge" x1="450" y1="160" x2="750" y2="410"/><line class="edge" x1="450" y1="260" x2="750" y2="110"/><line class="edge" x1="450" y1="260" x2="750" y2="210"/><line class="edge" x1="450" y1="260" x2="750" y2="310"/><line class="edge" x1="450" y1="260" x2="750" y2="410"/><line class="edge" x1="450" y1="360" x2="750" y2="110"/><line class="edge" x1="450" y1="360" x2="750" y2="210"/><line class="edge" x1="450" y1="360" x2="750" y2="310"/><line class="edge" x1="450" y1="360" x2="750" y2="410"/><line class="edge" x1="450" y1="460" x2="750" y2="110"/><line class="edge" x1="450" y1="460" x2="750" y2="210"/><line class="edge" x1="450" y1="460" x2="750" y2="310"/><line class="edge" x1="450" y1="460" x2="750" y2="410"/></g>
+              <g><path class="path" id="paths-net-p0" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M150 110 L450 160 L750 210"/><path class="path" id="paths-net-p1" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M150 310 L450 260 L750 310"/><path class="path" id="paths-net-p2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M150 410 L450 460 L750 410"/></g>
+              <g><circle class="node" cx="150" cy="110" r="34"/><circle class="node" cx="150" cy="210" r="34"/><circle class="node" cx="150" cy="310" r="34"/><circle class="node" cx="150" cy="410" r="34"/><circle class="node" cx="450" cy="60" r="34"/><circle class="node" cx="450" cy="160" r="34"/><circle class="node" cx="450" cy="260" r="34"/><circle class="node" cx="450" cy="360" r="34"/><circle class="node" cx="450" cy="460" r="34"/><circle class="node" cx="750" cy="110" r="34"/><circle class="node" cx="750" cy="210" r="34"/><circle class="node" cx="750" cy="310" r="34"/><circle class="node" cx="750" cy="410" r="34"/></g>
+              <g></g>
+            </svg></div>
+          </div>
+          <div class="veil"></div>
+          <div class="veil mul"></div>
+        </div>
+      </div>
+
+      <div class="scene clip" id="sc-bench" data-start="@@start:bench@@" data-duration="@@dur:bench@@" data-track-index="1">
+        <div class="wrap" id="w-bench">
+          <div class="pat traces"></div>
+          <div class="stage">
+            <svg class="diagram chart" id="bench-chart" viewBox="0 0 900 560" aria-hidden="true">
+              <path class="axis" id="bench-axes" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M90 40 L90 500 L860 500"/>
+              <path class="tip" id="bench-tipy" d="M90 22 L74 52 L106 52 Z"/>
+              <path class="tip" id="bench-tipx" d="M878 500 L848 484 L848 516 Z"/>
+              <text x="120" y="60" id="bench-ty">error</text>
+              <text x="860" y="550" text-anchor="end" id="bench-tx">training</text>
+              <path class="ln" id="bench-l0" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M110 120 C260 330 420 380 540 360 S760 200 820 150"/>
+              <path class="ln hot" id="bench-l1" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M110 120 C280 360 480 430 820 440"/>
+              <circle class="dot" id="bench-dot" cx="820" cy="440" r="18"/>
+              <text x="760" y="140" text-anchor="end" id="bench-n0">without</text>
+              <text x="600" y="478" text-anchor="middle" class="hot" id="bench-n1">with dropout</text>
+            </svg>
+          </div>
+          <div class="veil"></div>
+          <div class="veil mul"></div>
+        </div>
+      </div>
+
+      <div class="scene clip" id="sc-today" data-start="@@start:today@@" data-duration="@@dur:today@@" data-track-index="1">
+        <div class="wrap g-night" id="w-today">
+          <div class="pat traces"></div>
+          <div class="stage">
+            <div class="card" id="today-card">dropout</div>
+            <div class="deck" id="today-deck"><div class="card lite" id="today-d0"><svg viewBox="0 0 110 110" aria-hidden="true"><use href="#pp-net"/></svg></div><div class="card lite" id="today-d1"><svg viewBox="0 0 110 110" aria-hidden="true"><use href="#pp-net"/></svg></div><div class="card lite" id="today-d2"><svg viewBox="0 0 110 110" aria-hidden="true"><use href="#pp-net"/></svg></div><div class="card lite" id="today-d3"><svg viewBox="0 0 110 110" aria-hidden="true"><use href="#pp-net"/></svg></div></div>
+          </div>
+          <div class="veil"></div>
+          <div class="veil mul"></div>
+        </div>
+      </div>
+
+      <div class="scene clip" id="sc-ec" data-start="@@start:ec@@" data-duration="@@dur:ec@@" data-track-index="1">
+        <div class="wrap g-night" id="w-ec">
+          <div class="pat traces"></div>
+          <img id="ec-logo" src="@@logo@@" alt="">
+          <div id="ec-brand">@@brand@@</div>
+          <div id="ec-slogan">@@slogan@@</div>
+        </div>
+      </div>
+
+      <div id="kara" data-layout-allow-overlap="true"></div>
+      <audio id="vo" class="clip" data-start="0" data-duration="@@vo@@" data-track-index="8" src="assets/audio/voiceover.mp3" data-volume="1" data-audio-group="voiceover"></audio>
+      <!-- sfx cues are written by scripts/add-sfx.py -->
