@@ -12,7 +12,7 @@ Thanks for helping. This guide covers local checks, commit messages, and pull re
 
 ## Local checks
 
-You need Node 22+, Python 3.10+, ffmpeg, and jq. Install the Python packages:
+You need Node 22.19+, Python 3.10+, ffmpeg, and jq. Install the Python packages:
 
 ```bash
 pip install pyyaml -r skills/scene-flow/requirements.txt

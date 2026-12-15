@@ -5,9 +5,9 @@
 $ErrorActionPreference = 'Stop'
 $Repo = 'sitien173/scene-flow'
 $Raw = "https://raw.githubusercontent.com/$Repo/main"
-$Hyperframes = 'hyperframes@0.9.84'
+$Hyperframes = 'hyperframes@0.10.45'
 $MinPython = [version]'3.10'
-$MinNode = [version]'22.0'
+$MinNode = [version]'22.19'
 $MinBlender = [version]'4.2'
 
 function Ok($m) { Write-Host "  [ok]      $m" }
