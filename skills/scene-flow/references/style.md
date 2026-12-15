@@ -197,7 +197,7 @@ is set, go to row 4. Write the query in English.
 ```bash
 python scripts/stock.py search "empty piggy bank"
 python scripts/stock.py get pexels:2014422
-npx --yes hyperframes@0.9.84 media-use resolve --type image --from research/stock/pexels-2014422.jpg --intent "empty piggy bank" --project .
+npx --yes hyperframes@0.10.45 media-use resolve --type image --from research/stock/pexels-2014422.jpg --intent "empty piggy bank" --project .
 ```
 `search` queries Pexels, then Pixabay. It writes `candidates.json` and a numbered `sheet.jpg` to
 `research/stock/<query>/`. Look at the sheet, then zoom into the pick as for icons (§4). `get` downloads
@@ -210,17 +210,17 @@ hotlinked images, but a render uses a downloaded copy. Tell the author once that
 carries this licence risk.
 
 Search HeyGen assets with the bundled `media-use` skill when free stock has no fit. It needs a free HyperFrames sign-in. Check
-sign-in with `npx --yes hyperframes@0.9.84 auth status` first. If the author is signed out, ask
-them to run `npx --yes hyperframes@0.9.84 auth login` themselves, because it is interactive.
+sign-in with `npx --yes hyperframes@0.10.45 auth status` first. If the author is signed out, ask
+them to run `npx --yes hyperframes@0.10.45 auth login` themselves, because it is interactive.
 `--provider heygen` pins resolution to HeyGen asset search. Use it on every `--type image`
 request; without it, a catalog miss can fall through to a local generator.
 ```bash
-npx --yes hyperframes@0.9.84 media-use resolve --type icon --intent "person digging with a spade" --project .
-npx --yes hyperframes@0.9.84 media-use resolve --type image --intent "empty piggy bank" --provider heygen --project .
+npx --yes hyperframes@0.10.45 media-use resolve --type icon --intent "person digging with a spade" --project .
+npx --yes hyperframes@0.10.45 media-use resolve --type image --intent "empty piggy bank" --provider heygen --project .
 ```
 A picture found on a site that states its licence, such as Openverse or Wikimedia Commons, comes
 in by direct URL:
-`npx --yes hyperframes@0.9.84 media-use resolve --type image --from "<image url>" --intent "<what it shows>" --project .`.
+`npx --yes hyperframes@0.10.45 media-use resolve --type image --from "<image url>" --intent "<what it shows>" --project .`.
 Never take a picture from a search-engine results page or a site with no stated licence.
 
 Generate only when no search returns a fitting picture. Use the Colab media server or an image tool
@@ -236,7 +236,7 @@ python "<skill>/scripts/colab-session.py" down
 of git.
 
 Start the prompt with the selected template's image prefix. Then ingest the file with
-`npx --yes hyperframes@0.9.84 media-use resolve --type image --from <file>` so it lands in the
+`npx --yes hyperframes@0.10.45 media-use resolve --type image --from <file>` so it lands in the
 ledger.
 
 - A generated picture illustrates; it never proves. Never generate a product interface, a logo,

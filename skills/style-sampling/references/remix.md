@@ -46,7 +46,7 @@
    was requested:
 
    ```bash
-   npx --yes hyperframes@0.9.84 render --browser-gpu --player-ready-timeout 180000 -o renders/<name>.mp4
+   npx --yes hyperframes@0.10.45 render --browser-gpu --player-ready-timeout 180000 -o renders/<name>.mp4
    ```
 
    The second line

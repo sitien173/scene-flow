@@ -6,9 +6,9 @@ set -euo pipefail
 
 REPO=sitien173/scene-flow
 RAW=https://raw.githubusercontent.com/$REPO/main
-HYPERFRAMES=hyperframes@0.9.84
+HYPERFRAMES=hyperframes@0.10.45
 MIN_PYTHON=3.10
-MIN_NODE=22.0
+MIN_NODE=22.19
 MIN_BLENDER=4.2
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || pwd)
 export PATH="$HOME/.local/bin:$PATH"
