@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.3](https://github.com/sitien173/scene-flow/compare/v0.15.2...v0.15.3) (2026-12-15)
+
+
+### Features
+
+* update bundled upstream skills and HyperFrames to 0.10.45 ([#104](https://github.com/sitien173/scene-flow/issues/104)) ([755bbcd](https://github.com/sitien173/scene-flow/commit/755bbcd639d7eafd8fb447efaa53da74e3241507))
+
 ## [0.15.2](https://github.com/sitien173/scene-flow/compare/v0.15.1...v0.15.2) (2026-12-14)
 
 
